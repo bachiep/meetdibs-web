@@ -27,6 +27,8 @@ test('TC-1-19 a new administrator sees the user menu', async ({ page, browser })
   await dialog.getByLabel('Quản trị viên').check();
   await dialog.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByRole('status')).toHaveText(`Đã lưu vai trò của ${ORGANIZER.name}.`);
+  const button = page.getByRole('button', { name: `Đổi vai trò của ${ORGANIZER.name}` });
+  await expect(button).toBeFocused();
   await other.reload();
   await expect(other.getByRole('link', { name: 'Người dùng' })).toBeVisible();
   await other.close();
