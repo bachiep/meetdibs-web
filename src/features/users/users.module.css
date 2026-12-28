@@ -35,27 +35,6 @@
   font-weight: 600;
 }
 
-.page fieldset {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
-.choice {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  min-height: var(--tap);
-  cursor: pointer;
-}
-
-.choice input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
-}
-
 .actions {
   display: flex;
   gap: var(--s2);

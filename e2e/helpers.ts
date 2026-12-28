@@ -48,10 +48,10 @@ export async function openRoles(page: Page, name: string) {
 export async function checkFit(page: Page) {
   const { overflow, small } = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - window.innerWidth,
-    // A checkbox is tapped through its label.
+    // A checkbox or radio is tapped through its label.
     small: [
       ...document.querySelectorAll(
-        'button, a, select, textarea, input:not([type=checkbox]), label:has(input)',
+        'button, a, select, textarea, input:not([type=checkbox], [type=radio]), label:has(input)',
       ),
     ]
       .filter((element) => element.getBoundingClientRect().height < 44)

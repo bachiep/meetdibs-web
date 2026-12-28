@@ -7,6 +7,8 @@ import { Field, LongField } from '../../shared/ui/field';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
+import { listTooLarge, type Upcoming } from '../upcoming/upcoming-api';
+import { UpcomingList } from '../upcoming/upcoming-list';
 import { addRoom, changeRoom, roomKey, roomsKey, type Room, type RoomInput } from './rooms-api';
 import styles from './rooms.module.css';
 import { WithRoom } from './with-room';
@@ -30,16 +32,26 @@ function RoomForm({ room }: { room?: Room }) {
   const [location, setLocation] = useState(room?.location ?? '');
   const [description, setDescription] = useState(room?.description ?? '');
   const [isChecked, setChecked] = useState(false);
+  const [tooLarge, setTooLarge] = useState<{ capacity: number; upcoming: Upcoming } | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const capacityInput = useRef<HTMLInputElement>(null);
 
   const save = useSubmit({
     mutationFn: async (input: RoomInput) => {
       if (!before) return addRoom(input);
+      const { capacity } = input;
+      if (capacity < before.capacity && tooLarge?.capacity !== capacity) {
+        const upcoming = await listTooLarge(before.id, capacity);
+        if (upcoming.total > 0) {
+          setTooLarge({ capacity, upcoming });
+          return null; // asks first; saving again goes through
+        }
+      }
       const changes = changedFields(before, input);
       return Object.keys(changes).length > 0 ? changeRoom(before.id, changes) : before;
     },
     onSuccess: async (saved) => {
+      if (!saved) return;
       client.setQueryData(roomKey(saved.id), saved);
       await navigate(`/rooms/${saved.id}`, { replace: true, state: { isSaved: true } });
       await client.invalidateQueries({ queryKey: roomsKey });
@@ -49,6 +61,7 @@ function RoomForm({ room }: { room?: Room }) {
     },
   });
 
+  const warning = tooLarge?.capacity === Number(capacity) ? tooLarge : null;
   const cancelPath = room ? `/rooms/${room.id}` : '/rooms';
   const nameError =
     isChecked && !name.trim()
@@ -115,9 +128,16 @@ function RoomForm({ room }: { room?: Room }) {
         {save.error && !isTaken(save.error, 'name') && (
           <Notice kind="error">{save.error.message}</Notice>
         )}
+        {warning && (
+          <UpcomingList
+            upcoming={warning.upcoming}
+            kind="warning"
+            message={`${warning.upcoming.total} cuộc họp đã đặt có nhiều người hơn ${warning.capacity} chỗ. Lưu thì các cuộc họp này vẫn giữ nguyên.`}
+          />
+        )}
         <div className={styles.actions}>
           <Button kind="primary" type="submit" sending={save.isSending}>
-            {before ? 'Lưu' : 'Thêm phòng'}
+            {warning ? 'Vẫn lưu' : before ? 'Lưu' : 'Thêm phòng'}
           </Button>
           <ButtonLink to={cancelPath}>Hủy</ButtonLink>
         </div>

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { isTaken } from '../../shared/field-problem';
 import { Button } from '../../shared/ui/button';
@@ -73,7 +73,6 @@ interface DeviceFormProps extends FormProps {
 }
 
 function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: DeviceFormProps) {
-  const client = useQueryClient();
   const [typeId, setTypeId] = useState('');
   const [assetCode, setAssetCode] = useState(device?.assetCode ?? '');
   const [name, setName] = useState(device?.name ?? '');
@@ -93,11 +92,7 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
       };
       return Object.keys(changes).length > 0 ? changeDevice(device.id, changes) : device;
     },
-    onSuccess: async (saved) => {
-      onSaved(saved);
-      await client.invalidateQueries({ queryKey: equipmentKey });
-      await client.invalidateQueries({ queryKey: roomsKey }); // rooms list what is built in
-    },
+    onSuccess: onSaved,
     onError: (error) => {
       if (isTaken(error, 'assetCode')) codeInput.current?.focus();
     },
