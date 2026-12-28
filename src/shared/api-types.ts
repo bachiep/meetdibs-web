@@ -763,6 +763,7 @@ export interface paths {
                     endAt: string;
                     attendees: number;
                     excludeMeetingId?: string;
+                    equipment?: string[];
                 };
                 header?: never;
                 path?: never;
@@ -790,8 +791,16 @@ export interface paths {
                                     type: string;
                                     count: number;
                                 }[];
+                                builtIn: {
+                                    type: string;
+                                    count: number;
+                                }[];
+                                toBring: {
+                                    type: string;
+                                    count: number;
+                                }[];
                             }[];
-                            noneBecause: ("TOO_SMALL" | "BUSY") | null;
+                            noneBecause: ("TOO_SMALL" | "BUSY" | "NO_EQUIPMENT") | null;
                         };
                     };
                 };

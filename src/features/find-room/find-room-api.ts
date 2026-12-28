@@ -7,9 +7,13 @@ import { Room } from '../rooms/rooms-api';
 type ApiAvailability =
   paths['/api/v1/rooms/availability']['get']['responses'][200]['content']['application/json'];
 
+const Devices = z.array(z.object({ type: z.string(), count: z.number().int() }));
+const Suggestion = Room.extend({ builtIn: Devices, toBring: Devices });
+type Suggestion = z.infer<typeof Suggestion>;
+
 const Availability = z.object({
-  rooms: z.array(Room),
-  noneBecause: z.enum(['TOO_SMALL', 'BUSY']).nullable(),
+  rooms: z.array(Suggestion),
+  noneBecause: z.enum(['TOO_SMALL', 'BUSY', 'NO_EQUIPMENT']).nullable(),
 }) satisfies z.ZodType<ApiAvailability>;
 export type Availability = z.infer<typeof Availability>;
 
@@ -19,11 +23,17 @@ export const Search = z.object({
   time: z.string().regex(/^([01]\d|2[0-3]):(00|15|30|45)$/),
   minutes: z.coerce.number().multipleOf(15).min(15).max(480),
   people: z.coerce.number().int().min(1).max(1000),
+  /** Written the way the API takes it: `<type id>:<count>`, once for each type. */
+  equipment: z.array(z.string().regex(/^[0-9a-f-]{36}:([1-9][0-9]?|100)$/)),
 });
 export type Search = z.infer<typeof Search>;
 
+/** Reads the search from the address, or gives nothing when there is none. */
+export const searchIn = (address: URLSearchParams) =>
+  Search.safeParse({ ...Object.fromEntries(address), equipment: address.getAll('equipment') }).data;
+
 /** Given as a length and not an end, a meeting may go past midnight but never end too early. */
-export function periodOf({ date, time, minutes }: Omit<Search, 'people'>) {
+export function periodOf({ date, time, minutes }: Pick<Search, 'date' | 'time' | 'minutes'>) {
   const start = fromVietnam(date, time);
   const end = new Date(start.getTime() + minutes * 60_000);
   return { startAt: start.toISOString(), endAt: end.toISOString() };
@@ -31,5 +41,27 @@ export function periodOf({ date, time, minutes }: Omit<Search, 'people'>) {
 
 export function findRooms(search: Search): Promise<Availability> {
   const query = new URLSearchParams({ ...periodOf(search), attendees: String(search.people) });
+  for (const need of search.equipment) query.append('equipment', need);
   return callApi(`/rooms/availability?${query.toString()}`, Availability);
+}
+
+const listed = new Intl.ListFormat('vi', { type: 'conjunction' });
+const names = (devices: Suggestion['builtIn'], write: (count: number) => string) =>
+  listed.format(
+    devices.map(({ type, count }) => write(count) + type.charAt(0).toLowerCase() + type.slice(1)),
+  );
+
+/** For example "10 chỗ, có sẵn máy chiếu". */
+export function reasonText({
+  capacity,
+  builtIn,
+  toBring,
+}: Pick<Suggestion, 'capacity' | 'builtIn' | 'toBring'>): string {
+  return [
+    `${capacity} chỗ`,
+    builtIn.length > 0 && `có sẵn ${names(builtIn, (count) => (count > 1 ? `${count} ` : ''))}`,
+    toBring.length > 0 && `mang tới ${names(toBring, (count) => `${count} `)}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
