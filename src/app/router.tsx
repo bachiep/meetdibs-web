@@ -3,6 +3,7 @@ import { AccountPage } from '../features/auth/account-page';
 import { LoginPage } from '../features/auth/login-page';
 import { useSession } from '../features/auth/session';
 import { EquipmentPage } from '../features/equipment/equipment-page';
+import { FindRoomPage } from '../features/find-room/find-room-page';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
 import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
           { index: true, Component: Home },
           { path: '/account', Component: AccountPage },
           { path: '/rooms', Component: RoomsPage },
+          { path: '/rooms/find', Component: FindRoomPage },
           { path: '/rooms/:id', Component: RoomPage },
           {
             path: '/rooms/new',

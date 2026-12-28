@@ -12,6 +12,23 @@ const time = new Intl.DateTimeFormat('vi-VN', {
   hourCycle: 'h23',
 });
 
+const weekday = new Intl.DateTimeFormat('vi-VN', { timeZone: ZONE, weekday: 'long' });
+
+/** Vietnam is seven hours ahead all year. */
+const OFFSET_HOURS = 7;
+
+/** The moment a clock in Vietnam shows this day (`2026-12-29`) and time (`09:15`). */
+export const fromVietnam = (date: string, clock: string) =>
+  new Date(`${date}T${clock}:00+0${OFFSET_HOURS}:00`);
+
+/** What a calendar and a clock in Vietnam show, in the form that `fromVietnam` reads. */
+export function toVietnam(moment: Date): { date: string; time: string } {
+  const text = new Date(moment.getTime() + OFFSET_HOURS * 3_600_000).toISOString();
+  return { date: text.slice(0, 10), time: text.slice(11, 16) };
+}
+
+export const formatWeekday = (date: string) => weekday.format(fromVietnam(date, '12:00'));
+
 /** For example `29/12/2026, 09:00–10:00`. Always Vietnam time, whatever the device is set to. */
 export function formatRange(startAt: string, endAt: string): string {
   const [start, end] = [new Date(startAt), new Date(endAt)];

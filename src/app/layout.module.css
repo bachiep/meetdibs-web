@@ -37,6 +37,11 @@
 }
 
 @media (max-width: 859px) {
+  /* What the keyboard moves to stops above the menu, not behind it. */
+  :global(html) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
   .nav {
     position: fixed;
     inset: auto 0 0;

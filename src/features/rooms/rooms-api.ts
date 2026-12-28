@@ -8,7 +8,7 @@ type ApiRoomInput = paths['/api/v1/rooms']['post']['requestBody']['content']['ap
 
 export const PAGE_SIZE = 20;
 
-const Room = z.object({
+export const Room = z.object({
   id: z.uuid(),
   name: z.string(),
   location: z.string().nullable(),

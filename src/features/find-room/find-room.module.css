@@ -1,0 +1,45 @@
+.page {
+  display: grid;
+  gap: var(--s4);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--s4);
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* The day and the number of people get a row of their own on a phone. */
+.form > :first-child,
+.form > :nth-child(4) {
+  grid-column: 1 / -1;
+}
+
+.send {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  color: var(--muted);
+}
+
+.summary {
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .form {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .form > :first-child,
+  .form > :nth-child(4) {
+    grid-column: auto;
+  }
+}
