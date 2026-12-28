@@ -749,6 +749,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startAt: string;
+                    endAt: string;
+                    attendees: number;
+                    excludeMeetingId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            rooms: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                location: string | null;
+                                capacity: number;
+                                description: string | null;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                                equipment: {
+                                    type: string;
+                                    count: number;
+                                }[];
+                            }[];
+                            noneBecause: ("TOO_SMALL" | "BUSY") | null;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rooms/{id}": {
         parameters: {
             query?: never;

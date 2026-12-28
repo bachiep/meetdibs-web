@@ -1,0 +1,110 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+
+const HOUR = 3_600_000;
+const vietnam = (moment: number) => new Date(moment + 7 * HOUR).toISOString();
+const dayFromNow = (days: number) => vietnam(Date.now() + days * 24 * HOUR).slice(0, 10);
+
+interface Search {
+  date: string;
+  time: string;
+  length?: string;
+  people: string;
+}
+async function search(page: Page, { date, time, length = '1 giờ', people }: Search) {
+  await page.getByLabel('Ngày').fill(date);
+  await page.getByLabel('Bắt đầu').selectOption(time);
+  await page.getByLabel('Kéo dài').selectOption(length);
+  await page.getByLabel('Số người').fill(people);
+  await page.getByRole('button', { name: 'Tìm phòng' }).click();
+}
+const room = (page: Page, name: string) => page.getByRole('link', { name, exact: true });
+
+/** The start of the next meeting of a sample room. Only administrators can ask for it. */
+async function nextMeeting(page: Page, name: string) {
+  const list = await page.request.get('/api/v1/rooms?pageSize=100');
+  const { items } = (await list.json()) as { items: { id: string; name: string }[] };
+  const { id } = items.find((item) => item.name === name)!;
+  const answer = await page.request.get(`/api/v1/rooms/${id}/upcoming-bookings`);
+  const upcoming = (await answer.json()) as { items: { startAt: string }[] };
+  // Not the first: that one may be over before the search is sent.
+  const start = vietnam(Date.parse(upcoming.items[1]!.startAt));
+  return { date: start.slice(0, 10), time: start.slice(11, 16) };
+}
+
+test('TC-2-76 finds free rooms and keeps them after looking at one', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms');
+  await page.getByRole('link', { name: 'Tìm phòng trống' }).click();
+  await expect(heading(page, 'Tìm phòng trống')).toBeVisible();
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '9' });
+  const [year, month, day] = dayFromNow(80).split('-');
+  await expect(page.getByRole('status')).toContainText(`${day}/${month}/${year}, 10:00–11:00`);
+  // The least spare seats first; Hoa Mai has 8 seats and Phượng Vỹ is under maintenance.
+  await expect(page.getByRole('listitem').first()).toContainText('Hoa Cúc');
+  await expect(room(page, 'Hoa Mai')).toHaveCount(0);
+  await expect(room(page, 'Phượng Vỹ')).toHaveCount(0);
+
+  await room(page, 'Hoa Cúc').click();
+  await expect(heading(page, 'Hoa Cúc')).toBeVisible();
+  await page.goBack();
+  await expect(room(page, 'Hoa Cúc')).toBeVisible();
+  await expect(page.getByLabel('Số người')).toHaveValue('9');
+  await expect(page.getByLabel('Ngày')).toHaveValue(dayFromNow(80));
+});
+
+test('TC-2-77 leaves out a room that is taken', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  const meeting = await nextMeeting(page, 'Hoa Lan');
+  await page.goto('/rooms/find');
+  await search(page, { ...meeting, length: '15 phút', people: '5' });
+  await expect(page.getByRole('listitem').first()).toBeVisible();
+  await expect(room(page, 'Hoa Lan')).toHaveCount(0);
+});
+
+test('TC-2-78 says why there is no room', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  const meeting = await nextMeeting(page, 'Hội Trường Lớn');
+  await page.goto('/rooms/find');
+  await search(page, { ...meeting, people: '1000' });
+  await expect(page.getByRole('status')).toContainText('Không có phòng nào đủ 1000 chỗ');
+  await search(page, { ...meeting, length: '15 phút', people: '60' });
+  await expect(page.getByRole('status')).toContainText('đều đã có người đặt');
+});
+
+test('TC-2-79 explains a wrong time next to the field', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  let sent = 0;
+  page.on('request', (request) => (sent += request.url().includes('/availability') ? 1 : 0));
+  await search(page, { date: '', time: '10:00', people: '0' });
+  await expect(page.getByLabel('Ngày')).toHaveAccessibleDescription('Chọn ngày.');
+  await expect(page.getByLabel('Số người')).toHaveAccessibleDescription('Nhập từ 1 đến 1000.');
+  expect(sent).toBe(0);
+
+  await search(page, { date: dayFromNow(-1), time: '10:00', people: '5' });
+  await expect(page.getByLabel('Bắt đầu')).toHaveAccessibleDescription(/đã qua/);
+  await search(page, { date: dayFromNow(91), time: '10:00', people: '5' });
+  await expect(page.getByLabel('Ngày')).toHaveAccessibleDescription(/90 ngày/);
+});
+
+test('TC-2-80 a failed search can be sent again', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  await page.route('**/availability?*', (route) => route.fulfill({ status: 500, body: 'oops' }));
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '9' });
+  await expect(page.getByRole('alert')).toContainText('Hệ thống gặp lỗi');
+  await page.unroute('**/availability?*');
+  await page.getByRole('button', { name: 'Tìm phòng' }).click();
+  await expect(room(page, 'Hoa Cúc')).toBeVisible();
+});
+
+test('TC-2-81 the search fits the screen and is easy to tap', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  await search(page, { date: '', time: '10:00', people: '' });
+  await checkFit(page);
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '9' });
+  await room(page, 'Hoa Cúc').waitFor();
+  await checkFit(page);
+});

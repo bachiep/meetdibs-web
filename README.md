@@ -2,7 +2,7 @@
 
 Giao diện của MeetDibs, nền tảng đặt phòng họp nội bộ. API, database và phần giới thiệu dự án ở repo [meetdibs-api](https://github.com/bachiep/meetdibs-api).
 
-**Trạng thái:** có đăng nhập, tài khoản, danh sách người dùng, đổi vai trò, quản lý phòng và thiết bị. Chưa có đặt phòng.
+**Trạng thái:** có đăng nhập, tài khoản, danh sách người dùng, đổi vai trò, quản lý phòng và thiết bị, tìm phòng trống. Chưa có đặt phòng.
 
 React + Vite. Nginx phục vụ trang web và chuyển `/api` sang API, nên trình duyệt chỉ thấy một địa chỉ: cookie đăng nhập hoạt động bình thường, không cần CORS.
 

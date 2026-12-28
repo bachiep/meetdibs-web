@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { ButtonLink } from '../../shared/ui/button';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import { useSession } from '../auth/session';
-import { equipmentText, listRooms, PAGE_SIZE, roomsKey, statusNames, type Room } from './rooms-api';
+import { RoomCards } from './room-cards';
+import { listRooms, PAGE_SIZE, roomsKey, type Room } from './rooms-api';
 import styles from './rooms.module.css';
 
 export function RoomsPage() {
@@ -17,15 +18,16 @@ export function RoomsPage() {
     <section className={styles.page}>
       <div className={styles.head}>
         <PageTitle>Phòng họp</PageTitle>
-        {user?.roles.includes('ADMIN') && (
-          <ButtonLink kind="primary" to="/rooms/new">
-            Thêm phòng
+        <div className={styles.actions}>
+          <ButtonLink kind="primary" to="/rooms/find">
+            Tìm phòng trống
           </ButtonLink>
-        )}
+          {user?.roles.includes('ADMIN') && <ButtonLink to="/rooms/new">Thêm phòng</ButtonLink>}
+        </div>
       </div>
       {rooms.data ? (
         <>
-          <RoomCards rooms={rooms.data.items} page={page} />
+          <RoomsOnPage rooms={rooms.data.items} page={page} />
           <Pages path="/rooms" page={page} total={rooms.data.total} pageSize={PAGE_SIZE} />
         </>
       ) : rooms.error ? (
@@ -37,7 +39,7 @@ export function RoomsPage() {
   );
 }
 
-function RoomCards({ rooms, page }: { rooms: Room[]; page: number }) {
+function RoomsOnPage({ rooms, page }: { rooms: Room[]; page: number }) {
   if (rooms.length === 0) {
     return (
       <PageState>
@@ -46,20 +48,5 @@ function RoomCards({ rooms, page }: { rooms: Room[]; page: number }) {
       </PageState>
     );
   }
-  return (
-    <ul className={styles.list}>
-      {rooms.map((room) => (
-        <li key={room.id}>
-          <Link to={`/rooms/${room.id}`} className={styles.name}>
-            {room.name}
-          </Link>
-          {room.status !== 'ACTIVE' && <p className={styles.closed}>{statusNames[room.status]}</p>}
-          <p>{[room.location, `${room.capacity} chỗ`].filter(Boolean).join(', ')}</p>
-          {room.equipment.length > 0 && (
-            <p className={styles.muted}>{equipmentText(room.equipment)}</p>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
+  return <RoomCards rooms={rooms} />;
 }
