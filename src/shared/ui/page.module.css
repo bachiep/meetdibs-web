@@ -1,0 +1,33 @@
+.state {
+  padding: var(--s8) var(--s4);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--s3);
+  justify-items: center;
+}
+
+.state p {
+  color: var(--muted);
+}
+
+.loading {
+  display: grid;
+  gap: var(--s2);
+}
+
+.loading span {
+  height: 72px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--shimmer), var(--bg), var(--shimmer));
+  background-size: 200% 100%;
+  animation: slide 1.4s linear infinite;
+}
+
+@keyframes slide {
+  to {
+    background-position: -200% 0;
+  }
+}

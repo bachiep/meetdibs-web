@@ -1,0 +1,54 @@
+.login {
+  max-width: 408px;
+  margin: 0 auto;
+  padding: 8vh var(--s4) var(--s8);
+  display: grid;
+  gap: var(--s6);
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.form {
+  display: grid;
+  gap: var(--s4);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.account {
+  display: grid;
+  gap: var(--s4);
+  max-width: 560px;
+}
+
+.details {
+  margin: 0;
+  padding: var(--s4);
+  display: grid;
+  gap: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.details dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}

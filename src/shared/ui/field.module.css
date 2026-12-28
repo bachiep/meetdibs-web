@@ -1,0 +1,35 @@
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+
+.field label {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.row {
+  display: flex;
+  gap: var(--s2);
+}
+
+.field input {
+  font: inherit;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.error {
+  color: var(--danger);
+  font-size: 14px;
+}
