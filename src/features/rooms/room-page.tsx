@@ -1,39 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router';
-import { ApiFailure } from '../../shared/api';
+import { useLocation } from 'react-router';
 import { ButtonLink } from '../../shared/ui/button';
-import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
-import { equipmentText, getRoom, roomsKey, statusNames, type Room } from './rooms-api';
+import { Notice } from '../../shared/ui/notice';
+import { PageTitle } from '../../shared/ui/page';
+import { useSession } from '../auth/session';
+import { equipmentText, statusNames, type Room } from './rooms-api';
 import styles from './rooms.module.css';
+import { WithRoom } from './with-room';
 
-export function RoomPage() {
-  const { id = '' } = useParams();
-  const room = useQuery({ queryKey: [...roomsKey, 'one', id], queryFn: () => getRoom(id) });
-
-  if (room.data) return <RoomDetails room={room.data} />;
-  if (!room.error) return <Loading />;
-  if (isMissing(room.error)) return <NoSuchRoom />;
-  return <LoadFailed error={room.error} onRetry={() => void room.refetch()} />;
-}
-
-/** A mistyped address is refused as invalid; to the reader that is also a room that is not there. */
-const isMissing = (error: Error) =>
-  error instanceof ApiFailure && ['NOT_FOUND', 'VALIDATION_FAILED'].includes(error.code);
-
-function NoSuchRoom() {
-  return (
-    <PageState>
-      <PageTitle>Không tìm thấy phòng</PageTitle>
-      <p>Đường dẫn sai hoặc phòng không còn được dùng.</p>
-      <ButtonLink to="/rooms">Tất cả phòng</ButtonLink>
-    </PageState>
-  );
-}
+export const RoomPage = () => <WithRoom>{(room) => <RoomDetails room={room} />}</WithRoom>;
 
 function RoomDetails({ room }: { room: Room }) {
+  const { user } = useSession();
+  const { isSaved } = (useLocation().state ?? {}) as { isSaved?: boolean };
   return (
     <section className={styles.room}>
       <PageTitle>{room.name}</PageTitle>
+      {isSaved && <Notice kind="done">Đã lưu phòng.</Notice>}
       <dl className={styles.details}>
         <div>
           <dt>Trạng thái</dt>
@@ -61,6 +43,9 @@ function RoomDetails({ room }: { room: Room }) {
         )}
       </dl>
       <div className={styles.actions}>
+        {user?.roles.includes('ADMIN') && (
+          <ButtonLink to={`/rooms/${room.id}/edit`}>Sửa phòng</ButtonLink>
+        )}
         <ButtonLink to="/rooms">Tất cả phòng</ButtonLink>
       </div>
     </section>

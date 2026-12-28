@@ -3,17 +3,26 @@ import { Link, useSearchParams } from 'react-router';
 import { ButtonLink } from '../../shared/ui/button';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
+import { useSession } from '../auth/session';
 import { equipmentText, listRooms, PAGE_SIZE, roomsKey, statusNames, type Room } from './rooms-api';
 import styles from './rooms.module.css';
 
 export function RoomsPage() {
+  const { user } = useSession();
   const [search] = useSearchParams();
   const page = readPage(search.get('page'));
   const rooms = useQuery({ queryKey: [...roomsKey, page], queryFn: () => listRooms(page) });
 
   return (
     <section className={styles.page}>
-      <PageTitle>Phòng họp</PageTitle>
+      <div className={styles.head}>
+        <PageTitle>Phòng họp</PageTitle>
+        {user?.roles.includes('ADMIN') && (
+          <ButtonLink kind="primary" to="/rooms/new">
+            Thêm phòng
+          </ButtonLink>
+        )}
+      </div>
       {rooms.data ? (
         <>
           <RoomCards rooms={rooms.data.items} page={page} />

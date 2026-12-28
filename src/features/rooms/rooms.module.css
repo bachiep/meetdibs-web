@@ -3,6 +3,19 @@
   gap: var(--s4);
 }
 
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.form {
+  display: grid;
+  gap: var(--s4);
+}
+
 .muted {
   color: var(--muted);
   font-size: 14px;

@@ -4,6 +4,8 @@ import type { paths } from '../../shared/api-types';
 
 type ApiRoomList = paths['/api/v1/rooms']['get']['responses'][200]['content']['application/json'];
 
+type ApiRoomInput = paths['/api/v1/rooms']['post']['requestBody']['content']['application/json'];
+
 export const PAGE_SIZE = 20;
 
 const Room = z.object({
@@ -23,11 +25,20 @@ const RoomList = z.object({
 export type Room = z.infer<typeof Room>;
 
 export const roomsKey = ['rooms'] as const;
+export const roomKey = (id: string) => [...roomsKey, 'one', id] as const;
 
 export const listRooms = (page: number) =>
   callApi(`/rooms?page=${page}&pageSize=${PAGE_SIZE}`, RoomList);
 
 export const getRoom = (id: string) => callApi(`/rooms/${encodeURIComponent(id)}`, Room);
+
+/** Every field an administrator can fill in; `null` means left empty. */
+export type RoomInput = Required<ApiRoomInput>;
+
+export const addRoom = (body: RoomInput) => callApi('/rooms', Room, { method: 'POST', body });
+
+export const changeRoom = (id: string, body: Partial<RoomInput>) =>
+  callApi(`/rooms/${id}`, Room, { method: 'PATCH', body });
 
 export const statusNames: Record<Room['status'], string> = {
   ACTIVE: 'Đang hoạt động',
