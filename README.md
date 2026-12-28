@@ -2,7 +2,7 @@
 
 Giao diện của MeetDibs, nền tảng đặt phòng họp nội bộ. API, database và phần giới thiệu dự án ở repo [meetdibs-api](https://github.com/bachiep/meetdibs-api).
 
-**Trạng thái:** mới có khung, chưa có màn hình nào.
+**Trạng thái:** có đăng nhập, tài khoản, danh sách người dùng và đổi vai trò. Chưa có phòng và đặt phòng.
 
 React + Vite. Nginx phục vụ trang web và chuyển `/api` sang API, nên trình duyệt chỉ thấy một địa chỉ: cookie đăng nhập hoạt động bình thường, không cần CORS.
 
@@ -29,16 +29,26 @@ npm ci
 npm run dev
 ```
 
+Mở http://localhost:5173. Các yêu cầu `/api` được chuyển sang API ở cổng 3000, nên cần chạy API trước bằng `npm run dev` ở repo `meetdibs-api`.
+
 ### Kiểm tra
 
 ```sh
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ./docker/smoke-test.sh http://localhost:8080   # khi cả hệ thống đang chạy
 ```
 
-CI không cần tới repo API: `docker/fake-api.mjs` đứng thay để kiểm tra Nginx.
+Test trình duyệt cần cả hệ thống đang chạy và có dữ liệu mẫu (README của `meetdibs-api`). Test có đổi vai trò của tài khoản mẫu rồi trả lại như cũ, nên chỉ chạy trên dữ liệu mẫu:
+
+```sh
+npx playwright install chromium   # lần đầu
+npm run test:e2e
+```
+
+Test này chưa chạy trong CI, nên chạy ở máy trước khi mở PR. CI không cần tới repo API: `docker/fake-api.mjs` đứng thay để kiểm tra Nginx.
 
 ### Khi API thay đổi
 
