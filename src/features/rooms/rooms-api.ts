@@ -1,0 +1,39 @@
+import { z } from 'zod';
+import { callApi } from '../../shared/api';
+import type { paths } from '../../shared/api-types';
+
+type ApiRoomList = paths['/api/v1/rooms']['get']['responses'][200]['content']['application/json'];
+
+export const PAGE_SIZE = 20;
+
+const Room = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  location: z.string().nullable(),
+  capacity: z.number().int(),
+  description: z.string().nullable(),
+  status: z.enum(['ACTIVE', 'MAINTENANCE', 'INACTIVE']),
+  equipment: z.array(z.object({ type: z.string(), count: z.number().int() })),
+});
+const RoomList = z.object({
+  items: z.array(Room),
+  total: z.number().int(),
+}) satisfies z.ZodType<ApiRoomList>;
+
+export type Room = z.infer<typeof Room>;
+
+export const roomsKey = ['rooms'] as const;
+
+export const listRooms = (page: number) =>
+  callApi(`/rooms?page=${page}&pageSize=${PAGE_SIZE}`, RoomList);
+
+export const getRoom = (id: string) => callApi(`/rooms/${encodeURIComponent(id)}`, Room);
+
+export const statusNames: Record<Room['status'], string> = {
+  ACTIVE: 'Đang hoạt động',
+  MAINTENANCE: 'Đang bảo trì',
+  INACTIVE: 'Đã ngừng dùng',
+};
+
+export const equipmentText = (equipment: Room['equipment']) =>
+  equipment.map(({ type, count }) => (count > 1 ? `${type} (${count})` : type)).join(', ');

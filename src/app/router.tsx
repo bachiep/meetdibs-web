@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { AccountPage } from '../features/auth/account-page';
 import { LoginPage } from '../features/auth/login-page';
 import { useSession } from '../features/auth/session';
+import { RoomPage } from '../features/rooms/room-page';
+import { RoomsPage } from '../features/rooms/rooms-page';
 import { UsersPage } from '../features/users/users-page';
 import { Layout } from './layout';
 import { Broken, NotFound } from './messages';
@@ -22,6 +24,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: Home },
           { path: '/account', Component: AccountPage },
+          { path: '/rooms', Component: RoomsPage },
+          { path: '/rooms/:id', Component: RoomPage },
           {
             path: '/users',
             element: (

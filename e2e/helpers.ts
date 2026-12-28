@@ -43,3 +43,16 @@ export async function openRoles(page: Page, name: string) {
   await button.click();
   return page.getByRole('dialog', { name: `Vai trò của ${name}` });
 }
+
+/** No sideways scrolling, and everything that can be tapped is at least 44 px high. */
+export async function checkFit(page: Page) {
+  const { overflow, small } = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    // A checkbox is tapped through its label.
+    small: [...document.querySelectorAll('button, a, input:not([type=checkbox]), label:has(input)')]
+      .filter((element) => element.getBoundingClientRect().height < 44)
+      .map((element) => element.textContent),
+  }));
+  expect(overflow).toBeLessThanOrEqual(0);
+  expect(small).toEqual([]);
+}

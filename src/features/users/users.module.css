@@ -35,13 +35,6 @@
   font-weight: 600;
 }
 
-.pages {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s4);
-}
-
 .dialog {
   width: min(440px, calc(100vw - 32px));
   padding: var(--s6) var(--s4);

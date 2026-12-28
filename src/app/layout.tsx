@@ -28,6 +28,7 @@ export function Layout() {
           MeetDibs
         </Link>
         <nav aria-label="Chính" className={styles.nav}>
+          <NavLink to="/rooms">Phòng</NavLink>
           {user.roles.includes('ADMIN') && <NavLink to="/users">Người dùng</NavLink>}
           <NavLink to="/account">Tài khoản</NavLink>
         </nav>
