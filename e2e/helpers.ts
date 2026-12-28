@@ -1,0 +1,45 @@
+import { expect, type Page } from '@playwright/test';
+
+/** Shared password of the sample accounts, public in the API repository (src/seed/seed.ts). */
+export const PASSWORD = 'meetdibs sample data';
+export const ADMIN = { email: 'admin@meetdibs.test', name: 'Quản Trị Mẫu' };
+export const ORGANIZER = { email: 'nv01@meetdibs.test', name: 'Nguyễn Minh Anh' };
+
+export async function fillSignIn(page: Page, email: string, password = PASSWORD) {
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
+}
+
+export async function signIn(page: Page, email: string, path = '/login') {
+  await page.goto(path);
+  await fillSignIn(page, email);
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+}
+
+export const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
+
+/** Sets roles straight through the API, to prepare a test or to put things back. */
+export async function setRoles(page: Page, name: string, roles: string[]) {
+  const list = await page.request.get('/api/v1/users?pageSize=100');
+  const { items } = (await list.json()) as { items: { id: string; fullName: string }[] };
+  const user = items.find((item) => item.fullName === name);
+  if (!user) throw new Error(`No sample account named ${name}`);
+  const response = await page.request.put(`/api/v1/users/${user.id}/roles`, {
+    data: { roles },
+    headers: { Origin: new URL(page.url()).origin },
+  });
+  expect(response.ok()).toBe(true);
+}
+
+/** Opens the role dialog, going through the pages until the person is found. */
+export async function openRoles(page: Page, name: string) {
+  const button = page.getByRole('button', { name: `Đổi vai trò của ${name}` });
+  for (let number = 1; number <= 3; number++) {
+    await page.goto(`/users?page=${number}`);
+    await page.getByRole('list').waitFor();
+    if (await button.isVisible()) break;
+  }
+  await button.click();
+  return page.getByRole('dialog', { name: `Vai trò của ${name}` });
+}
