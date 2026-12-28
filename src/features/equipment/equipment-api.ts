@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { callApi } from '../../shared/api';
 import type { paths } from '../../shared/api-types';
+import type { Status } from '../rooms/rooms-api';
 
 type Api = paths['/api/v1/equipment'];
 type ApiDeviceList = Api['get']['responses'][200]['content']['application/json'];
@@ -41,3 +42,10 @@ export const addDevice = (body: NewDevice) =>
 
 export const changeDevice = (id: string, body: DeviceChanges) =>
   callApi(`/equipment/${id}`, Device, { method: 'PATCH', body });
+
+export const setDeviceStatus = (id: string, status: Status) =>
+  callApi(`/equipment/${id}/status`, Device, { method: 'PUT', body: { status } });
+
+/** `null` lets it move around. */
+export const moveDevice = (id: string, roomId: string | null) =>
+  callApi(`/equipment/${id}/room`, Device, { method: 'PUT', body: { roomId } });

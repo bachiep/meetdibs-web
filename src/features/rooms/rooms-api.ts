@@ -23,6 +23,8 @@ const RoomList = z.object({
 }) satisfies z.ZodType<ApiRoomList>;
 
 export type Room = z.infer<typeof Room>;
+/** Equipment has the same three. */
+export type Status = Room['status'];
 
 export const roomsKey = ['rooms'] as const;
 export const roomKey = (id: string) => [...roomsKey, 'one', id] as const;
@@ -50,7 +52,10 @@ export const addRoom = (body: RoomInput) => callApi('/rooms', Room, { method: 'P
 export const changeRoom = (id: string, body: Partial<RoomInput>) =>
   callApi(`/rooms/${id}`, Room, { method: 'PATCH', body });
 
-export const statusNames: Record<Room['status'], string> = {
+export const setRoomStatus = (id: string, status: Status) =>
+  callApi(`/rooms/${id}/status`, Room, { method: 'PUT', body: { status } });
+
+export const statusNames: Record<Status, string> = {
   ACTIVE: 'Đang hoạt động',
   MAINTENANCE: 'Đang bảo trì',
   INACTIVE: 'Đã ngừng dùng',

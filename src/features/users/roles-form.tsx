@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { ApiFailure } from '../../shared/api';
 import { Button } from '../../shared/ui/button';
+import { Choice, Choices } from '../../shared/ui/choice';
 import { Dialog } from '../../shared/ui/dialog';
 import { Notice } from '../../shared/ui/notice';
 import { useSubmit } from '../../shared/use-submit';
@@ -53,19 +54,18 @@ export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
   return (
     <Dialog ref={dialog} title={title} onClose={onClose}>
       <form onSubmit={onSubmit}>
-        <fieldset aria-label={title}>
+        <Choices label={title}>
           {Role.options.map((role) => (
-            <label key={role} className={styles.choice}>
-              <input
-                type="checkbox"
-                checked={roles.includes(role)}
-                disabled={save.isSending}
-                onChange={() => toggle(role)}
-              />
-              {roleNames[role]}
-            </label>
+            <Choice
+              key={role}
+              type="checkbox"
+              label={roleNames[role]}
+              checked={roles.includes(role)}
+              disabled={save.isSending}
+              onChange={() => toggle(role)}
+            />
           ))}
-        </fieldset>
+        </Choices>
         {isEmptyRefused && <Notice kind="error">Chọn ít nhất một vai trò.</Notice>}
         {save.error && <Notice kind="error">{save.error.message}</Notice>}
         <div className={styles.actions}>
