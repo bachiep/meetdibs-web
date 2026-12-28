@@ -47,10 +47,7 @@ export function UsersPage() {
         <RolesForm
           key={edited.id}
           user={edited}
-          onSaved={() => {
-            setSavedName(edited.fullName);
-            setEdited(null);
-          }}
+          onSaved={() => setSavedName(edited.fullName)}
           onClose={() => setEdited(null)}
         />
       )}

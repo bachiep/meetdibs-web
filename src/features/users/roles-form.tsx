@@ -23,16 +23,16 @@ export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
   const [isEmptyRefused, setEmptyRefused] = useState(false);
 
   // The browser's own dialog keeps focus inside, closes on Esc and gives focus back.
+  // No close() on cleanup: in development React runs effects twice, which would close it at once.
   useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
+    if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 
   const save = useSubmit({
     mutationFn: (next: Role[]) => replaceRoles(user.id, next),
     onSuccess: async () => {
       onSaved();
+      dialog.current?.close();
       // The session too: people may change their own roles.
       await client.invalidateQueries({ queryKey: sessionKey });
       await client.invalidateQueries({ queryKey: usersKey });
