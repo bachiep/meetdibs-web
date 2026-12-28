@@ -38,6 +38,10 @@ npm run build
 
 CI không cần tới repo API: `docker/fake-api.mjs` đứng thay để kiểm tra Nginx.
 
+### Khi API thay đổi
+
+`api/openapi.json` là bản chép từ repo `meetdibs-api`. Chép bản mới vào rồi chạy `npm run api:types` để sinh lại kiểu dữ liệu; chỗ nào dùng sai API sẽ không biên dịch được.
+
 ## Đóng góp
 
 Xem [CONTRIBUTING.md](CONTRIBUTING.md).
