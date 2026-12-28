@@ -33,6 +33,17 @@ export function LongField({ label, error, ...input }: LongFieldProps) {
   );
 }
 
+interface SelectFieldProps extends Shared, Omit<ComponentProps<'select'>, 'id' | 'className'> {}
+
+export function SelectField({ label, error, ...input }: SelectFieldProps) {
+  const id = useId();
+  return (
+    <Frame id={id} label={label} error={error}>
+      <select {...input} {...describe(id, error)} />
+    </Frame>
+  );
+}
+
 const describe = (id: string, error: string | undefined) => ({
   id,
   'aria-invalid': error !== undefined,

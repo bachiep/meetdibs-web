@@ -49,7 +49,11 @@ export async function checkFit(page: Page) {
   const { overflow, small } = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     // A checkbox is tapped through its label.
-    small: [...document.querySelectorAll('button, a, input:not([type=checkbox]), label:has(input)')]
+    small: [
+      ...document.querySelectorAll(
+        'button, a, select, textarea, input:not([type=checkbox]), label:has(input)',
+      ),
+    ]
       .filter((element) => element.getBoundingClientRect().height < 44)
       .map((element) => element.textContent),
   }));

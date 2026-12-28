@@ -14,6 +14,7 @@
 }
 
 .field input,
+.field select,
 .field textarea {
   font: inherit;
   flex: 1;
@@ -31,7 +32,8 @@
   resize: vertical;
 }
 
-.field input[aria-invalid='true'] {
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'] {
   border-color: var(--danger);
 }
 

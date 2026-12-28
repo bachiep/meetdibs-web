@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { AccountPage } from '../features/auth/account-page';
 import { LoginPage } from '../features/auth/login-page';
 import { useSession } from '../features/auth/session';
+import { EquipmentPage } from '../features/equipment/equipment-page';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
 import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
@@ -40,6 +41,14 @@ export const router = createBrowserRouter([
             element: (
               <RequireRole role="ADMIN">
                 <EditRoomPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: '/equipment',
+            element: (
+              <RequireRole role="ADMIN">
+                <EquipmentPage />
               </RequireRole>
             ),
           },

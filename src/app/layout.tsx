@@ -29,6 +29,7 @@ export function Layout() {
         </Link>
         <nav aria-label="Chính" className={styles.nav}>
           <NavLink to="/rooms">Phòng</NavLink>
+          {user.roles.includes('ADMIN') && <NavLink to="/equipment">Thiết bị</NavLink>}
           {user.roles.includes('ADMIN') && <NavLink to="/users">Người dùng</NavLink>}
           <NavLink to="/account">Tài khoản</NavLink>
         </nav>
