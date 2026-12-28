@@ -108,3 +108,27 @@ test('TC-2-81 the search fits the screen and is easy to tap', async ({ page }) =
   await room(page, 'Hoa Cúc').waitFor();
   await checkFit(page);
 });
+
+test('TC-2-82 goes to the wrong field and drops the message once it is changed', async ({
+  page,
+}) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  await search(page, { date: '', time: '10:00', people: '' });
+  await expect(page.getByLabel('Ngày')).toBeFocused();
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '0' });
+  await expect(page.getByLabel('Số người')).toBeFocused();
+
+  await search(page, { date: dayFromNow(-1), time: '10:00', people: '5' });
+  await expect(page.getByLabel('Bắt đầu')).toBeFocused();
+  await page.getByLabel('Ngày').fill(dayFromNow(80));
+  await expect(page.getByLabel('Bắt đầu')).toHaveAccessibleDescription('');
+
+  await search(page, { date: dayFromNow(91), time: '10:00', people: '5' });
+  await expect(page.getByLabel('Ngày')).toBeFocused();
+  await page.getByLabel('Ngày').fill(dayFromNow(80));
+  await expect(page.getByLabel('Ngày')).toHaveAccessibleDescription('');
+
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '1000' });
+  await expect(page.getByRole('status')).toContainText('Thử ít người hơn');
+});

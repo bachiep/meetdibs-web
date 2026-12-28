@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { hasProblem } from '../../shared/field-problem';
 import { formatRange, formatWeekday, toVietnam } from '../../shared/time';
@@ -44,15 +44,30 @@ export function FindRoomPage() {
   const [minutes, setMinutes] = useState(asked?.minutes ?? 60);
   const [people, setPeople] = useState(asked ? String(asked.people) : '');
   const [isChecked, setChecked] = useState(false);
+  const dateInput = useRef<HTMLInputElement>(null);
+  const timeInput = useRef<HTMLSelectElement>(null);
+  const peopleInput = useRef<HTMLInputElement>(null);
+
+  // Each refused search counts, also when the same one is sent twice.
+  useEffect(() => {
+    if (isPast) timeInput.current?.focus();
+    if (isTooFar) dateInput.current?.focus();
+  }, [isPast, isTooFar, result.errorUpdatedAt]);
 
   const form = Search.safeParse({ date, time, minutes, people });
+  // What the API refused no longer applies once the day or the time is changed.
+  const isSameStart = date === asked?.date && time === asked.time;
   const isWrong = (field: keyof Search) =>
     form.error?.issues.some(({ path }) => path[0] === field) === true;
 
   const onSubmit = (event: SyntheticEvent) => {
     event.preventDefault();
     setChecked(true);
-    if (!form.success) return;
+    if (!form.success) {
+      if (isWrong('date')) dateInput.current?.focus();
+      else peopleInput.current?.focus();
+      return;
+    }
     const next = new URLSearchParams({ date, time, minutes: String(minutes), people });
     // The same search again: someone may have booked or cancelled meanwhile.
     if (next.toString() === address.toString()) void result.refetch();
@@ -66,11 +81,12 @@ export function FindRoomPage() {
         <Field
           label="Ngày"
           type="date"
+          ref={dateInput}
           value={date}
           error={
             isChecked && isWrong('date')
               ? 'Chọn ngày.'
-              : isTooFar
+              : isTooFar && isSameStart
                 ? 'Chỉ đặt trước được tối đa 90 ngày.'
                 : undefined
           }
@@ -78,8 +94,9 @@ export function FindRoomPage() {
         />
         <SelectField
           label="Bắt đầu"
+          ref={timeInput}
           value={time}
-          error={isPast ? 'Giờ này đã qua.' : undefined}
+          error={isPast && isSameStart ? 'Giờ này đã qua.' : undefined}
           onChange={(event) => setTime(event.target.value)}
         >
           {TIMES.map((option) => (
@@ -100,6 +117,7 @@ export function FindRoomPage() {
         <Field
           label="Số người"
           inputMode="numeric"
+          ref={peopleInput}
           value={people}
           error={isChecked && isWrong('people') ? 'Nhập từ 1 đến 1000.' : undefined}
           onChange={(event) => setPeople(event.target.value)}
@@ -137,7 +155,7 @@ function Found({ search, rooms, noneBecause }: Availability & { search: Search }
     <>
       <p role="status" className={styles.summary}>
         {noneBecause === 'TOO_SMALL'
-          ? `Không có phòng nào đủ ${search.people} chỗ.`
+          ? `Không có phòng nào đủ ${search.people} chỗ. Thử ít người hơn.`
           : noneBecause === 'BUSY'
             ? `Các phòng đủ ${search.people} chỗ đều đã có người đặt: ${describe(search)}. Thử giờ khác.`
             : `${rooms.length} phòng trống: ${describe(search)}`}
