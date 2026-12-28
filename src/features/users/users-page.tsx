@@ -4,17 +4,11 @@ import { useSearchParams } from 'react-router';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
+import { Pages, readPage } from '../../shared/ui/pages';
 import { roleNames } from '../auth/role-names';
 import { RolesForm } from './roles-form';
 import { listUsers, PAGE_SIZE, usersKey, type User } from './users-api';
 import styles from './users.module.css';
-
-const MAX_PAGE = 10_000;
-
-function readPage(value: string | null): number {
-  const page = Number(value ?? 1);
-  return Number.isInteger(page) && page >= 1 && page <= MAX_PAGE ? page : 1;
-}
 
 export function UsersPage() {
   const [search] = useSearchParams();
@@ -36,7 +30,7 @@ export function UsersPage() {
               setEdited(user);
             }}
           />
-          <Pages page={page} last={Math.max(1, Math.ceil(users.data.total / PAGE_SIZE))} />
+          <Pages path="/users" page={page} total={users.data.total} pageSize={PAGE_SIZE} />
         </>
       ) : users.error ? (
         <LoadFailed error={users.error} onRetry={() => void users.refetch()} />
@@ -79,18 +73,5 @@ function UserList({ users, onEdit }: { users: User[]; onEdit: (user: User) => vo
         </li>
       ))}
     </ul>
-  );
-}
-
-function Pages({ page, last }: { page: number; last: number }) {
-  if (last === 1 || page > last) return null;
-  return (
-    <nav aria-label="Phân trang" className={styles.pages}>
-      {page > 1 && <ButtonLink to={`/users?page=${page - 1}`}>Trang trước</ButtonLink>}
-      <span>
-        Trang {page}/{last}
-      </span>
-      {page < last && <ButtonLink to={`/users?page=${page + 1}`}>Trang sau</ButtonLink>}
-    </nav>
   );
 }

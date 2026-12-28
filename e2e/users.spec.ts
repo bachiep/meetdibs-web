@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, heading, openRoles, ORGANIZER, PASSWORD, setRoles, signIn } from './helpers';
+import {
+  ADMIN,
+  checkFit,
+  heading,
+  openRoles,
+  ORGANIZER,
+  PASSWORD,
+  setRoles,
+  signIn,
+} from './helpers';
 
 test('TC-1-17 the page number survives a reload', async ({ page }) => {
   await signIn(page, ADMIN.email);
@@ -156,16 +165,4 @@ async function tabTo(page: Page, name: string) {
     await page.keyboard.press('Tab');
   }
   throw new Error(`Tab never reached "${name}"`);
-}
-
-async function checkFit(page: Page) {
-  const { overflow, small } = await page.evaluate(() => ({
-    overflow: document.documentElement.scrollWidth - window.innerWidth,
-    // A checkbox is tapped through its label.
-    small: [...document.querySelectorAll('button, a, input:not([type=checkbox]), label:has(input)')]
-      .filter((element) => element.getBoundingClientRect().height < 44)
-      .map((element) => element.textContent),
-  }));
-  expect(overflow).toBeLessThanOrEqual(0);
-  expect(small).toEqual([]);
 }
