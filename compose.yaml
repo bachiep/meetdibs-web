@@ -1,0 +1,14 @@
+# The web app and Nginx: http://localhost:8080
+# The API runs from the meetdibs-api repository and creates this network, so start it first.
+name: meetdibs-web
+
+services:
+  web:
+    build: .
+    ports:
+      - '127.0.0.1:8080:8080'
+    networks: [meetdibs]
+
+networks:
+  meetdibs:
+    external: true

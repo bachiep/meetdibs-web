@@ -1,0 +1,51 @@
+# Internal documents and AI agent rules (kept on this machine only)
+docs-local/
+/AGENTS.md
+/CLAUDE.md
+.claude/
+.codex/
+*.local.md
+graphify-out/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials*.json
+secrets/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Tests and logs
+coverage/
+test-results/
+playwright-report/
+logs/
+*.log
+
+# Local data
+*.dump
+*.bak
+backups/
+pgdata/
+docker-data/
+uploads/
+
+# IDE and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.tmp
+scratch/
+tmp/
