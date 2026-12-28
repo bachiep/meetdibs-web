@@ -7,7 +7,15 @@ import { Button } from '../../shared/ui/button';
 import { Field, SelectField } from '../../shared/ui/field';
 import { LoadFailed, Loading, PageTitle } from '../../shared/ui/page';
 import { RoomCards } from '../rooms/room-cards';
-import { findRooms, periodOf, Search, type Availability } from './find-room-api';
+import { EquipmentNeeds } from './equipment-needs';
+import {
+  findRooms,
+  periodOf,
+  reasonText,
+  Search,
+  searchIn,
+  type Availability,
+} from './find-room-api';
 import styles from './find-room.module.css';
 
 const QUARTERS = ['00', '15', '30', '45'];
@@ -30,7 +38,7 @@ function currentQuarter() {
 
 export function FindRoomPage() {
   const [address, setAddress] = useSearchParams();
-  const asked = Search.safeParse(Object.fromEntries(address)).data;
+  const asked = searchIn(address);
   const result = useQuery({
     queryKey: ['availability', asked],
     queryFn: asked ? () => findRooms(asked) : skipToken,
@@ -43,6 +51,7 @@ export function FindRoomPage() {
   const [time, setTime] = useState(asked?.time ?? now.time);
   const [minutes, setMinutes] = useState(asked?.minutes ?? 60);
   const [people, setPeople] = useState(asked ? String(asked.people) : '');
+  const [equipment, setEquipment] = useState(asked?.equipment ?? []);
   const [isChecked, setChecked] = useState(false);
   const dateInput = useRef<HTMLInputElement>(null);
   const timeInput = useRef<HTMLSelectElement>(null);
@@ -54,7 +63,7 @@ export function FindRoomPage() {
     if (isTooFar) dateInput.current?.focus();
   }, [isPast, isTooFar, result.errorUpdatedAt]);
 
-  const form = Search.safeParse({ date, time, minutes, people });
+  const form = Search.safeParse({ date, time, minutes, people, equipment });
   // What the API refused no longer applies once the day or the time is changed.
   const isSameStart = date === asked?.date && time === asked.time;
   const isWrong = (field: keyof Search) =>
@@ -69,6 +78,7 @@ export function FindRoomPage() {
       return;
     }
     const next = new URLSearchParams({ date, time, minutes: String(minutes), people });
+    for (const need of equipment) next.append('equipment', need);
     // The same search again: someone may have booked or cancelled meanwhile.
     if (next.toString() === address.toString()) void result.refetch();
     else setAddress(next, { replace: true });
@@ -122,6 +132,7 @@ export function FindRoomPage() {
           error={isChecked && isWrong('people') ? 'Nhập từ 1 đến 1000.' : undefined}
           onChange={(event) => setPeople(event.target.value)}
         />
+        <EquipmentNeeds value={equipment} onChange={setEquipment} />
         <div className={styles.send}>
           <Button kind="primary" type="submit" sending={result.isFetching}>
             Tìm phòng
@@ -145,7 +156,7 @@ export function FindRoomPage() {
   );
 }
 
-function describe(search: Omit<Search, 'people'>): string {
+function describe(search: Pick<Search, 'date' | 'time' | 'minutes'>): string {
   const { startAt, endAt } = periodOf(search);
   return `${formatWeekday(search.date)}, ${formatRange(startAt, endAt)}`;
 }
@@ -158,9 +169,11 @@ function Found({ search, rooms, noneBecause }: Availability & { search: Search }
           ? `Không có phòng nào đủ ${search.people} chỗ. Thử ít người hơn.`
           : noneBecause === 'BUSY'
             ? `Các phòng đủ ${search.people} chỗ đều đã có người đặt: ${describe(search)}. Thử giờ khác.`
-            : `${rooms.length} phòng trống: ${describe(search)}`}
+            : noneBecause === 'NO_EQUIPMENT'
+              ? `Có phòng trống đủ ${search.people} chỗ nhưng không đủ thiết bị: ${describe(search)}. Thử bớt thiết bị hoặc chọn giờ khác.`
+              : `${rooms.length} phòng trống: ${describe(search)}`}
       </p>
-      {rooms.length > 0 && <RoomCards rooms={rooms} />}
+      {rooms.length > 0 && <RoomCards rooms={rooms} describe={reasonText} />}
     </>
   );
 }

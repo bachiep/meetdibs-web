@@ -20,6 +20,42 @@
   grid-column: 1 / -1;
 }
 
+.needs {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+
+.needs summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+  min-height: var(--tap);
+  padding-block: var(--s2);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.needs summary::before {
+  content: '▸';
+}
+
+.needs[open] summary::before {
+  content: '▾';
+}
+
+.chosen {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--s3) var(--s4);
+}
+
 .send {
   grid-column: 1 / -1;
   display: flex;

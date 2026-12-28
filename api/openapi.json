@@ -1181,6 +1181,19 @@
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}:([1-9][0-9]?|100)$"
+              }
+            }
           }
         ],
         "responses": {
@@ -1236,6 +1249,42 @@
                               "required": ["type", "count"],
                               "additionalProperties": false
                             }
+                          },
+                          "builtIn": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": ["type", "count"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "toBring": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "count": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": ["type", "count"],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -1245,7 +1294,9 @@
                           "capacity",
                           "description",
                           "status",
-                          "equipment"
+                          "equipment",
+                          "builtIn",
+                          "toBring"
                         ],
                         "additionalProperties": false
                       }
@@ -1254,7 +1305,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": ["TOO_SMALL", "BUSY"]
+                          "enum": ["TOO_SMALL", "BUSY", "NO_EQUIPMENT"]
                         },
                         {
                           "type": "null"

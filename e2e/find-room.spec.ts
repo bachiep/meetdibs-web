@@ -132,3 +132,54 @@ test('TC-2-82 goes to the wrong field and drops the message once it is changed',
   await search(page, { date: dayFromNow(80), time: '10:00', people: '1000' });
   await expect(page.getByRole('status')).toContainText('Thử ít người hơn');
 });
+
+const card = (page: Page, name: string) =>
+  page.getByRole('listitem').filter({ has: room(page, name) });
+async function need(page: Page, type: string, count: string) {
+  await page.getByLabel(type).selectOption(count);
+}
+const openNeeds = (page: Page) => page.getByText('Thiết bị cần dùng').click();
+
+test('TC-2-85 finds rooms by equipment, says why, and keeps the choice', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  await openNeeds(page);
+  await need(page, 'Máy chiếu', '1');
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '5' });
+  await expect(card(page, 'Hoa Cúc')).toContainText('10 chỗ, có sẵn máy chiếu');
+  await expect(card(page, 'Hoa Lan')).toContainText('6 chỗ, mang tới 1 máy chiếu');
+
+  await room(page, 'Hoa Cúc').click();
+  await expect(heading(page, 'Hoa Cúc')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel('Máy chiếu')).toHaveValue('1');
+  await expect(card(page, 'Hoa Cúc')).toContainText('có sẵn máy chiếu');
+
+  await need(page, 'Máy chiếu', 'Không cần');
+  await page.getByRole('button', { name: 'Tìm phòng' }).click();
+  await expect(card(page, 'Hoa Cúc')).not.toContainText('có sẵn');
+});
+
+test('TC-2-86 says that equipment is what is missing', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  await openNeeds(page);
+  await need(page, 'Webcam', '10');
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '5' });
+  await expect(page.getByRole('status')).toContainText('không đủ thiết bị');
+  await expect(page.getByRole('status')).toContainText('Thử bớt thiết bị');
+});
+
+test('TC-2-87 the list of equipment fits the screen and can be loaded again', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.route('**/equipment-types', (route) => route.fulfill({ status: 500, body: 'oops' }));
+  await page.goto('/rooms/find');
+  await openNeeds(page);
+  await expect(page.getByRole('alert')).toContainText('Hệ thống gặp lỗi');
+  await page.unroute('**/equipment-types');
+  await page.getByRole('button', { name: 'Thử lại' }).click();
+  await need(page, 'Máy chiếu', '2');
+  await need(page, 'Webcam', '1');
+  await expect(page.getByText('Máy chiếu (2), Webcam (1)')).toBeVisible();
+  await checkFit(page);
+});
