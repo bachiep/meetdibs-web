@@ -1,0 +1,43 @@
+import { z } from 'zod';
+import { callApi } from '../../shared/api';
+import type { paths } from '../../shared/api-types';
+
+type Api = paths['/api/v1/equipment'];
+type ApiDeviceList = Api['get']['responses'][200]['content']['application/json'];
+type ApiDeviceInput = Api['post']['requestBody']['content']['application/json'];
+type ApiTypeList =
+  paths['/api/v1/equipment-types']['get']['responses'][200]['content']['application/json'];
+
+export const PAGE_SIZE = 20;
+
+const Named = z.object({ id: z.uuid(), name: z.string() });
+const Device = z.object({
+  id: z.uuid(),
+  type: Named,
+  assetCode: z.string(),
+  name: z.string(),
+  room: Named.nullable(),
+  status: z.enum(['ACTIVE', 'MAINTENANCE', 'INACTIVE']),
+});
+const DeviceList = z.object({
+  items: z.array(Device),
+  total: z.number().int(),
+}) satisfies z.ZodType<ApiDeviceList>;
+const TypeList = z.object({ items: z.array(Named) }) satisfies z.ZodType<ApiTypeList>;
+
+export type Device = z.infer<typeof Device>;
+export type NewDevice = Required<ApiDeviceInput>;
+export type DeviceChanges = Partial<Pick<NewDevice, 'assetCode' | 'name'>>;
+
+export const equipmentKey = ['equipment'] as const;
+
+export const listDevices = (page: number) =>
+  callApi(`/equipment?page=${page}&pageSize=${PAGE_SIZE}`, DeviceList);
+
+export const listTypes = () => callApi('/equipment-types', TypeList);
+
+export const addDevice = (body: NewDevice) =>
+  callApi('/equipment', Device, { method: 'POST', body });
+
+export const changeDevice = (id: string, body: DeviceChanges) =>
+  callApi(`/equipment/${id}`, Device, { method: 'PATCH', body });

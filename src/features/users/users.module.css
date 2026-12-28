@@ -35,25 +35,7 @@
   font-weight: 600;
 }
 
-.dialog {
-  width: min(440px, calc(100vw - 32px));
-  padding: var(--s6) var(--s4);
-  border: 0;
-  border-radius: var(--radius);
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.dialog::backdrop {
-  background: var(--backdrop);
-}
-
-.dialog form {
-  display: grid;
-  gap: var(--s4);
-}
-
-.dialog fieldset {
+.page fieldset {
   border: 0;
   margin: 0;
   padding: 0;

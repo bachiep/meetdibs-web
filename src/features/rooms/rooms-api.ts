@@ -30,6 +30,16 @@ export const roomKey = (id: string) => [...roomsKey, 'one', id] as const;
 export const listRooms = (page: number) =>
   callApi(`/rooms?page=${page}&pageSize=${PAGE_SIZE}`, RoomList);
 
+/** For choosing a room: every page, however many there are. */
+export async function listAllRooms(): Promise<Room[]> {
+  const rooms: Room[] = [];
+  for (let page = 1; ; page++) {
+    const { items, total } = await callApi(`/rooms?page=${page}&pageSize=100`, RoomList);
+    rooms.push(...items);
+    if (items.length === 0 || rooms.length >= total) return rooms;
+  }
+}
+
 export const getRoom = (id: string) => callApi(`/rooms/${encodeURIComponent(id)}`, Room);
 
 /** Every field an administrator can fill in; `null` means left empty. */

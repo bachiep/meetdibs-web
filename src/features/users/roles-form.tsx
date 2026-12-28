@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState, type SyntheticEvent } from 'react';
+import { useRef, useState, type SyntheticEvent } from 'react';
 import { ApiFailure } from '../../shared/api';
 import { Button } from '../../shared/ui/button';
+import { Dialog } from '../../shared/ui/dialog';
 import { Notice } from '../../shared/ui/notice';
 import { useSubmit } from '../../shared/use-submit';
 import { roleNames } from '../auth/role-names';
@@ -17,16 +18,10 @@ interface RolesFormProps {
 
 export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
   const client = useQueryClient();
-  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = `Vai trò của ${user.fullName}`;
   const [roles, setRoles] = useState<Role[]>(user.roles);
   const [isEmptyRefused, setEmptyRefused] = useState(false);
-
-  // The browser's own dialog keeps focus inside, closes on Esc and gives focus back.
-  // No close() on cleanup: in development React runs effects twice, which would close it at once.
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
 
   const save = useSubmit({
     mutationFn: (next: Role[]) => replaceRoles(user.id, next),
@@ -56,10 +51,9 @@ export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
   };
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
+    <Dialog ref={dialog} title={title} onClose={onClose}>
       <form onSubmit={onSubmit}>
-        <h2 id={titleId}>Vai trò của {user.fullName}</h2>
-        <fieldset aria-labelledby={titleId}>
+        <fieldset aria-label={title}>
           {Role.options.map((role) => (
             <label key={role} className={styles.choice}>
               <input
@@ -81,6 +75,6 @@ export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
           <Button onClick={() => dialog.current?.close()}>Đóng</Button>
         </div>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

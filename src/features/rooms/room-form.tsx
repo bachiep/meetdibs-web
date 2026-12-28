@@ -1,8 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { z } from 'zod';
-import { ApiFailure } from '../../shared/api';
+import { isTaken } from '../../shared/field-problem';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Field, LongField } from '../../shared/ui/field';
 import { Notice } from '../../shared/ui/notice';
@@ -46,7 +45,7 @@ function RoomForm({ room }: { room?: Room }) {
       await client.invalidateQueries({ queryKey: roomsKey });
     },
     onError: (error) => {
-      if (isNameTaken(error)) nameInput.current?.focus();
+      if (isTaken(error, 'name')) nameInput.current?.focus();
     },
   });
 
@@ -54,7 +53,7 @@ function RoomForm({ room }: { room?: Room }) {
   const nameError =
     isChecked && !name.trim()
       ? 'Nhập tên phòng.'
-      : isNameTaken(save.error)
+      : isTaken(save.error, 'name')
         ? 'Tên này đã được dùng. Chọn tên khác.'
         : undefined;
 
@@ -85,7 +84,7 @@ function RoomForm({ room }: { room?: Room }) {
           value={name}
           onChange={(event) => {
             setName(event.target.value);
-            if (isNameTaken(save.error)) save.reset();
+            if (isTaken(save.error, 'name')) save.reset();
           }}
           error={nameError}
         />
@@ -113,7 +112,7 @@ function RoomForm({ room }: { room?: Room }) {
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />
-        {save.error && !isNameTaken(save.error) && (
+        {save.error && !isTaken(save.error, 'name') && (
           <Notice kind="error">{save.error.message}</Notice>
         )}
         <div className={styles.actions}>
@@ -131,16 +130,5 @@ function RoomForm({ room }: { room?: Room }) {
 function changedFields(before: Room, input: RoomInput): Partial<RoomInput> {
   return Object.fromEntries(
     Object.entries(input).filter(([field, value]) => before[field as keyof RoomInput] !== value),
-  );
-}
-
-const Fields = z.object({ fields: z.array(z.object({ path: z.string(), reason: z.string() })) });
-
-function isNameTaken(error: Error | null): boolean {
-  if (!(error instanceof ApiFailure)) return false;
-  const details = Fields.safeParse(error.details);
-  return (
-    details.success &&
-    details.data.fields.some(({ path, reason }) => path === 'name' && reason === 'taken')
   );
 }
