@@ -18,6 +18,8 @@ docker compose up -d --build --wait
 
 Mở http://localhost:8080.
 
+Tắt thì theo thứ tự ngược lại: `docker compose down` ở repo này trước, rồi ở `meetdibs-api`, vì mạng Docker của API không xóa được khi còn web nối vào.
+
 ### Phát triển
 
 Cần Node 24 (từ 24.7).
