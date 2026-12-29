@@ -95,7 +95,7 @@ test('TC-2-100 a browser without view transitions still changes pages', async ({
 
 test('TC-2-101 the keyboard reaches every menu entry, and each has a name', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  const places = ['Tìm phòng', 'Phòng', 'Thiết bị', 'Người dùng', 'Tài khoản'];
+  const places = ['Tìm phòng', 'Phòng', 'Thiết bị', 'Nội quy', 'Người dùng', 'Tài khoản'];
   for (const [width, expected] of [
     [1280, places],
     [1000, places],

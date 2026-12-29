@@ -8,6 +8,8 @@ import { PageTitle } from '../../shared/ui/page';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { useSession } from '../auth/session';
 import { EquipmentList } from '../equipment/equipment-list';
+import { DeviceGuides } from '../rules/device-guides';
+import { HouseRules } from '../rules/house-rules';
 import { StatusDialog } from '../upcoming/status-dialog';
 import { roomKey, roomsKey, setRoomStatus, type Room, type Status } from './rooms-api';
 import styles from './rooms.module.css';
@@ -87,6 +89,10 @@ function RoomDetails({ room }: { room: Room }) {
           </>
         )}
         <ButtonLink to="/rooms">Tất cả phòng</ButtonLink>
+      </div>
+      <div className={styles.advice}>
+        <DeviceGuides types={room.equipment.map(({ type }) => type)} />
+        <HouseRules />
       </div>
       {isChanging && (
         <StatusDialog

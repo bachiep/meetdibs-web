@@ -19,22 +19,36 @@ const Device = z.object({
   name: z.string(),
   room: Named.nullable(),
   status: z.enum(['ACTIVE', 'MAINTENANCE', 'INACTIVE']),
+  /** What the maker printed on it; `null` for anyone but administrators. */
+  details: z
+    .object({
+      brand: z.string().nullable(),
+      model: z.string().nullable(),
+      serialNumber: z.string().nullable(),
+    })
+    .nullable(),
 });
 const DeviceList = z.object({
   items: z.array(Device),
   total: z.number().int(),
   byType: z.array(z.object({ typeId: z.uuid(), count: z.number().int() })),
 }) satisfies z.ZodType<ApiDeviceList>;
-const TypeList = z.object({ items: z.array(Named) }) satisfies z.ZodType<ApiTypeList>;
+const EquipmentType = Named.extend({
+  guide: z.string().nullable(),
+  nextAssetCode: z.string().nullable(),
+});
+const TypeList = z.object({ items: z.array(EquipmentType) }) satisfies z.ZodType<ApiTypeList>;
 
 export type Device = z.infer<typeof Device>;
+export type EquipmentType = z.infer<typeof EquipmentType>;
 export type NewDevice = Required<ApiDeviceInput>;
-export type DeviceChanges = Partial<Pick<NewDevice, 'assetCode' | 'name'>>;
+export type DeviceChanges = Partial<Omit<NewDevice, 'typeId' | 'roomId'>>;
 
 export const equipmentKey = ['equipment'] as const;
+export const typesKey = [...equipmentKey, 'types'] as const;
 
 export interface DeviceSearch {
-  /** A part of the name or the asset code. */
+  /** A part of the name, the asset code or the serial number. */
   q: string;
   /** Empty for every type. */
   typeId: string;
@@ -49,6 +63,10 @@ export function listDevices({ q, typeId, page }: DeviceSearch) {
 }
 
 export const listTypes = () => callApi('/equipment-types', TypeList);
+
+/** `null` removes it. */
+export const changeGuide = (id: string, guide: string | null) =>
+  callApi(`/equipment-types/${id}`, EquipmentType, { method: 'PATCH', body: { guide } });
 
 export const addDevice = (body: NewDevice) =>
   callApi('/equipment', Device, { method: 'POST', body });

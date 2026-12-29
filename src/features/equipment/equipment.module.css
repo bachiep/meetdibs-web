@@ -49,6 +49,13 @@
   grid-area: menu;
 }
 
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

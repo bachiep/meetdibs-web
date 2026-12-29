@@ -240,6 +240,11 @@ export interface paths {
                                 } | null;
                                 /** @enum {string} */
                                 status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                                details: {
+                                    brand: string | null;
+                                    model: string | null;
+                                    serialNumber: string | null;
+                                } | null;
                             }[];
                             total: number;
                             byType: {
@@ -277,6 +282,9 @@ export interface paths {
                         assetCode: string;
                         name: string;
                         roomId?: string | null;
+                        brand?: string | null;
+                        model?: string | null;
+                        serialNumber?: string | null;
                     };
                 };
             };
@@ -304,6 +312,11 @@ export interface paths {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                            details: {
+                                brand: string | null;
+                                model: string | null;
+                                serialNumber: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -351,6 +364,8 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
+                                guide: string | null;
+                                nextAssetCode: string | null;
                             }[];
                         };
                     };
@@ -372,6 +387,64 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        guide: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            guide: string | null;
+                            nextAssetCode: string | null;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/equipment/availability": {
@@ -464,6 +537,9 @@ export interface paths {
                     "application/json": {
                         assetCode?: string;
                         name?: string;
+                        brand?: string | null;
+                        model?: string | null;
+                        serialNumber?: string | null;
                     };
                 };
             };
@@ -491,6 +567,11 @@ export interface paths {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                            details: {
+                                brand: string | null;
+                                model: string | null;
+                                serialNumber: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -555,6 +636,11 @@ export interface paths {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                            details: {
+                                brand: string | null;
+                                model: string | null;
+                                serialNumber: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -625,6 +711,11 @@ export interface paths {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                            details: {
+                                brand: string | null;
+                                model: string | null;
+                                serialNumber: string | null;
+                            } | null;
                         };
                     };
                 };
@@ -699,6 +790,92 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/house-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            content: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        content: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            content: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;

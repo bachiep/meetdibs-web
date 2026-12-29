@@ -11,7 +11,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
     await menu(page).filter({ hasText: 'Quản lý' }).click();
     await expect(heading(page, 'Quản lý')).toBeVisible();
     const places = page.getByRole('navigation', { name: 'Quản lý' }).getByRole('link');
-    await expect(places).toHaveText(['Phòng', 'Thiết bị', 'Người dùng']);
+    await expect(places).toHaveText(['Phòng', 'Thiết bị', 'Nội quy', 'Người dùng']);
     await checkFit(page);
     await places.filter({ hasText: 'Thiết bị' }).click();
     await expect(heading(page, 'Thiết bị')).toBeVisible();
@@ -21,6 +21,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
       'Tìm phòng',
       'Phòng',
       'Thiết bị',
+      'Nội quy',
       'Người dùng',
       'Tài khoản',
     ]);
