@@ -7,6 +7,6 @@ export const Logo = () => (
       <circle cx="12" cy="28.5" r="2.5" />
       <circle cx="22" cy="28.5" r="2.5" />
     </g>
-    <circle cx="22" cy="5.5" r="3.5" fill="var(--mine)" />
+    <circle cx="22" cy="5.5" r="3.5" fill="var(--lamp)" />
   </svg>
 );

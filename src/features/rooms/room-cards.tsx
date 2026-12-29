@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Seats } from '../../shared/ui/seats';
+import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { Tag } from '../../shared/ui/tag';
 import { EquipmentList } from '../equipment/equipment-list';
 import type { Room } from './rooms-api';
@@ -23,10 +23,18 @@ export function RoomCards<T extends Room>({
     <ul className={styles.list}>
       {rooms.map((room, index) => (
         <li key={room.id}>
-          <Seats capacity={room.capacity} used={people ?? 0} />
+          <div className={styles.picture}>
+            <RoomPicture
+              hue={hueOf(room.id)}
+              capacity={room.capacity}
+              equipment={room.equipment.map(({ type }) => type)}
+              lit={room.status === 'ACTIVE'}
+              seated={people ?? 0}
+            />
+          </div>
           <div className={styles.about}>
             <div className={styles.title}>
-              <Link to={`/rooms/${room.id}`} className={styles.name}>
+              <Link viewTransition to={`/rooms/${room.id}`} className={styles.name}>
                 {room.name}
               </Link>
               {people !== undefined && index === 0 && <Tag kind="good">Vừa nhất</Tag>}

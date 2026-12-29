@@ -1,14 +1,17 @@
 .dialog {
-  width: min(440px, calc(100vw - 32px));
-  padding: var(--s6) var(--s4);
+  width: min(440px, calc(100vw - 24px));
+  padding: 26px;
   border: 0;
-  border-radius: var(--radius-block);
+  border-radius: 28px;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: open 0.4s var(--spring);
 }
 
 .dialog::backdrop {
   background: var(--backdrop);
+  animation: fade 0.2s;
 }
 
 .dialog[open],
@@ -16,4 +19,23 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* a long name wraps instead of widening it */
   gap: var(--s4);
+}
+
+@media (max-width: 760px) {
+  .dialog {
+    padding: 20px;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(24px); /* no scaling: buttons keep their full size to tap */
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }

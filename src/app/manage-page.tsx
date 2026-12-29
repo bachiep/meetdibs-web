@@ -11,7 +11,7 @@ export function ManagePage() {
       <PageTitle>{manage.label}</PageTitle>
       <nav aria-label={manage.label} className={styles.links}>
         {managed.map(({ to, label, Icon }) => (
-          <Link key={to} to={to}>
+          <Link key={to} viewTransition to={to}>
             <Icon />
             {label}
             <ChevronRight />

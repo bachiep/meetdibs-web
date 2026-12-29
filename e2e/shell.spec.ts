@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Chính' }).getByRole('link');
-const isPhone = (page: Page) => page.viewportSize()!.width < 900;
+const isPhone = (page: Page) => page.viewportSize()!.width <= 760;
 
 test('TC-2-88 an administrator reaches every page from the menu', async ({ page }) => {
   await signIn(page, ADMIN.email);
@@ -46,7 +46,7 @@ test('TC-2-91 pages with nothing to show have a picture, words and a way on', as
   page.on('console', (message) => {
     if (message.text().includes('Content Security Policy')) blocked.push(message.text());
   });
-  const picture = page.getByRole('main').locator('svg[data-picture]');
+  const picture = page.getByRole('main').locator('[data-picture]');
 
   await signIn(page, ORGANIZER.email);
   await page.goto('/khong-co');

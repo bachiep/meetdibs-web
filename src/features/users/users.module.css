@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  gap: var(--s4);
+  gap: var(--s6);
 }
 
 .muted {

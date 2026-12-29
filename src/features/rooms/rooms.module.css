@@ -1,6 +1,6 @@
 .page {
   display: grid;
-  gap: var(--s4);
+  gap: var(--s6);
 }
 
 .head {
@@ -21,34 +21,37 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--s3);
+  grid-template-columns: repeat(auto-fill, minmax(min(232px, 50% - 6px), 1fr));
+  gap: 26px var(--s3);
 }
 
 .list li {
   position: relative;
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s4);
-  padding: var(--s4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-block);
   overflow-wrap: anywhere;
 }
 
-.list li:hover {
-  border-color: var(--accent);
+.picture {
+  aspect-ratio: 1.22;
 }
 
-.list li > svg {
-  width: 84px;
-  height: auto;
+.picture svg {
+  transition: transform 0.35s var(--spring);
+}
+
+@media (hover: hover) {
+  .list li:hover .picture svg {
+    transform: scale(1.045);
+  }
+
+  .list li:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .about {
   display: grid;
-  gap: var(--s1);
+  gap: 2px;
 }
 
 .title {
@@ -62,6 +65,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  padding-top: var(--s2);
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
@@ -75,16 +79,7 @@
 }
 
 .plan {
-  display: grid;
-  place-items: center;
-  padding: var(--s6);
-  background: var(--accent-soft);
-  border-radius: var(--radius-block);
-}
-
-.plan svg {
-  width: min(260px, 100%);
-  height: auto;
+  height: clamp(270px, 40vw, 420px);
 }
 
 .room {
@@ -95,17 +90,14 @@
 
 .facts {
   display: grid;
-  gap: var(--s4);
+  gap: var(--s6);
 }
 
 .details {
   margin: 0;
-  padding: var(--s4);
   display: grid;
-  gap: var(--s3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-block);
+  align-content: start;
+  gap: var(--s4);
 }
 
 .details dt {
@@ -128,15 +120,8 @@
   gap: var(--s2);
 }
 
-@media (min-width: 768px) {
-  .list {
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  }
-}
-
 @media (min-width: 900px) {
   .facts {
-    max-width: 900px;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.15fr 0.85fr;
   }
 }

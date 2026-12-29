@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, signIn } from './helpers';
+import { ADMIN, heading, signIn } from './helpers';
 
 /** Goes through the page with Tab and names what the menu covers. */
 async function coveredByMenu(page: Page) {
@@ -37,4 +37,21 @@ test('TC-2-83 the menu never covers what the keyboard is on', async ({ page }) =
     expect(count).toBeGreaterThan(1);
     expect(covered, path).toEqual([]);
   }
+});
+
+test('TC-2-108 a page that just opened never takes the cursor back', async ({ page }) => {
+  // The fastest possible user: in the first field as soon as it exists.
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const email = document.querySelector<HTMLInputElement>('input[type=email]');
+      if (!email) return;
+      observer.disconnect();
+      email.focus();
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/users');
+  await heading(page, 'Đăng nhập').waitFor();
+  await page.waitForTimeout(300); // long enough for a late cursor move to happen
+  await expect(page.getByLabel('Email')).toBeFocused();
 });

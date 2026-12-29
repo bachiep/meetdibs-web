@@ -1,88 +1,78 @@
 .login {
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template: 1fr / 1.2fr 1fr;
+  padding: 8px;
+  background: var(--panel);
+  view-transition-name: none;
 }
 
-.welcome {
-  display: grid;
-  align-content: space-between;
-  gap: var(--s4);
-  padding: var(--s4);
-  background: var(--brand);
-  color: var(--on-brand);
+/* Always night: in the dark, a lit room is easy to see. */
+.night {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 38px;
+  border-radius: 28px;
+  background: radial-gradient(80% 60% at 60% 65%, #23304a, #0d1220 75%);
+  color: #fff;
 }
 
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--s2);
-  color: var(--surface);
-  font-size: 18px;
+  gap: 10px;
+  font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .promise {
-  max-width: 15em;
-  color: var(--surface);
-  font-size: 24px;
+  position: relative;
+  max-width: 11em;
+  margin-top: 22px;
+  font-size: 44px;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
-.floor {
-  /* The same drawing as everywhere, in colours that show on the dark side. */
-  --past: var(--brand-2);
-  --surface: transparent;
-  --field: color-mix(in srgb, var(--on-brand) 55%, var(--brand));
-  --accent: var(--mine);
-
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--s3);
-}
-
-.floor svg {
-  width: 100%;
-  height: auto;
-}
-
 .form {
+  place-self: center;
   width: min(360px, 100% - 32px);
-  margin: 0 auto;
   padding: var(--s6) 0;
-  align-content: start;
   display: grid;
-  gap: var(--s4);
+  gap: 18px;
 }
 
-@media (max-width: 899px) {
-  .floor svg:nth-child(n + 5) {
-    display: none;
+.form > button {
+  min-height: 54px;
+  font-size: 16px;
+}
+
+@media (max-width: 1100px) {
+  .promise {
+    font-size: 34px;
   }
 }
 
-@media (min-width: 900px) {
+@media (max-width: 760px) {
   .login {
-    grid-template: 1fr / 1.1fr 1fr;
+    grid-template: 40dvh auto / 1fr;
+    align-content: start;
+    padding: 0;
   }
 
-  .welcome {
-    padding: 40px 48px;
+  .night {
+    padding: 18px 20px;
+    border-radius: 0 0 28px 28px;
   }
 
   .promise {
-    font-size: 36px;
-  }
-
-  .floor {
-    gap: var(--s6);
-  }
-
-  .form {
-    align-content: center;
+    max-width: 260px;
+    margin-top: 10px;
+    font-size: 25px;
   }
 }
 
@@ -91,9 +81,19 @@
   font-size: 14px;
 }
 
+.look {
+  display: grid;
+  justify-items: start;
+  gap: var(--s3);
+}
+
+.look h2 {
+  font-size: 16px;
+}
+
 .account {
   display: grid;
-  gap: var(--s4);
+  gap: 28px;
   max-width: 560px;
 }
 
@@ -101,10 +101,6 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--s4);
-  padding: var(--s4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-block);
 }
 
 .details {
