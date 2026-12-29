@@ -57,7 +57,7 @@ export function EquipmentFilter({ q, typeId, types, onChange }: EquipmentFilterP
         <Field
           label="Tìm thiết bị"
           type="search"
-          placeholder="Tên hoặc mã tài sản"
+          placeholder="Tên, mã hoặc số sê-ri"
           autoComplete="off"
           maxLength={LONGEST_SEARCH}
           ref={field}

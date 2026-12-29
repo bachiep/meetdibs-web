@@ -20,6 +20,7 @@ import {
   listTypes,
   PAGE_SIZE,
   setDeviceStatus,
+  typesKey,
   type Device,
   type DeviceSearch,
 } from './equipment-api';
@@ -42,7 +43,7 @@ export function EquipmentPage() {
   const client = useQueryClient();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [savedName, setSavedName] = useState<string | null>(null);
-  const types = useQuery({ queryKey: [...equipmentKey, 'types'], queryFn: listTypes });
+  const types = useQuery({ queryKey: typesKey, queryFn: listTypes });
   const devices = useQuery({
     queryKey: [...equipmentKey, search],
     queryFn: () => listDevices(search),
@@ -149,6 +150,9 @@ function Devices({ devices, search, onOpen }: DevicesProps) {
           <div className={styles.name}>
             <p className={rows.name}>{device.name}</p>
             <p className={rows.muted}>Mã {device.assetCode}</p>
+            {device.details?.serialNumber && (
+              <p className={rows.muted}>Sê-ri {device.details.serialNumber}</p>
+            )}
           </div>
           <p className={styles.place}>{placeText(device)}</p>
           <div className={styles.status}>

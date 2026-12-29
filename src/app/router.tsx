@@ -6,6 +6,7 @@ import { FindRoomPage } from '../features/find-room/find-room-page';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
 import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
+import { RulesPage } from '../features/rules/rules-page';
 import { UsersPage } from '../features/users/users-page';
 import { Layout } from './layout';
 import { ManagePage } from './manage-page';
@@ -47,6 +48,14 @@ export const router = createBrowserRouter([
             element: (
               <RequireRole role="ADMIN">
                 <EquipmentPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: '/rules',
+            element: (
+              <RequireRole role="ADMIN">
+                <RulesPage />
               </RequireRole>
             ),
           },

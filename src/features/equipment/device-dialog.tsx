@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { isTaken } from '../../shared/field-problem';
 import { Button } from '../../shared/ui/button';
@@ -8,7 +8,15 @@ import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
 import { listAllRooms, roomsKey } from '../rooms/rooms-api';
-import { addDevice, changeDevice, equipmentKey, listTypes, type Device } from './equipment-api';
+import {
+  addDevice,
+  changeDevice,
+  listTypes,
+  typesKey,
+  type Device,
+  type DeviceChanges,
+  type EquipmentType,
+} from './equipment-api';
 import styles from './equipment.module.css';
 
 interface DeviceDialogProps {
@@ -45,7 +53,7 @@ interface Choice {
 }
 
 function NewDeviceForm(props: FormProps) {
-  const types = useQuery({ queryKey: [...equipmentKey, 'types'], queryFn: listTypes });
+  const types = useQuery({ queryKey: typesKey, queryFn: listTypes });
   const rooms = useQuery({ queryKey: [...roomsKey, 'all'], queryFn: listAllRooms });
 
   if (types.data && rooms.data) {
@@ -68,36 +76,52 @@ function NewDeviceForm(props: FormProps) {
 interface DeviceFormProps extends FormProps {
   device?: Device;
   /** What to choose from when adding. Kind and room of a saved device are not changed here. */
-  types?: Choice[];
+  types?: EquipmentType[];
   rooms?: Choice[];
 }
 
+const noDetails = { brand: null, model: null, serialNumber: null };
+
 function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: DeviceFormProps) {
   const [typeId, setTypeId] = useState('');
-  const [assetCode, setAssetCode] = useState(device?.assetCode ?? '');
+  // Until somebody types a code, the field shows the free one for the chosen kind.
+  const [typedCode, setTypedCode] = useState(device?.assetCode);
+  const assetCode = typedCode ?? types.find(({ id }) => id === typeId)?.nextAssetCode ?? '';
+  const [refusedCode, setRefusedCode] = useState('');
   const [name, setName] = useState(device?.name ?? '');
   const [roomId, setRoomId] = useState('');
+  const before = device?.details ?? noDetails;
+  const [brand, setBrand] = useState(before.brand ?? '');
+  const [model, setModel] = useState(before.model ?? '');
+  const [serialNumber, setSerialNumber] = useState(before.serialNumber ?? '');
+  const client = useQueryClient();
   const [isChecked, setChecked] = useState(false);
   const typeInput = useRef<HTMLSelectElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
+  const serialInput = useRef<HTMLInputElement>(null);
 
   const save = useSubmit({
-    mutationFn: async (input: { assetCode: string; name: string }) => {
+    mutationFn: async (input: Required<DeviceChanges>) => {
       if (!device) return addDevice({ typeId, roomId: roomId || null, ...input });
-      // Only what was edited, so that a change made meanwhile by someone else is not undone.
-      const changes = {
-        ...(input.assetCode !== device.assetCode && { assetCode: input.assetCode }),
-        ...(input.name !== device.name && { name: input.name }),
-      };
+      const { assetCode, name } = device;
+      const changes = changedFields({ assetCode, name, ...before }, input);
       return Object.keys(changes).length > 0 ? changeDevice(device.id, changes) : device;
     },
     onSuccess: onSaved,
-    onError: (error) => {
-      if (isTaken(error, 'assetCode')) codeInput.current?.focus();
+    onError: async (error, input) => {
+      if (isTaken(error, 'serialNumber')) serialInput.current?.focus();
+      if (!isTaken(error, 'assetCode')) return;
+      codeInput.current?.focus();
+      setRefusedCode(input.assetCode);
+      await client.invalidateQueries({ queryKey: typesKey }); // brings the next free code
     },
   });
   const isCodeTaken = isTaken(save.error, 'assetCode');
+  const isSerialTaken = isTaken(save.error, 'serialNumber');
+  const forgetTakenSerial = () => {
+    if (isSerialTaken) save.reset();
+  };
 
   const onSubmit = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -105,7 +129,15 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
     if (!device && !typeId) typeInput.current?.focus();
     else if (!assetCode.trim()) codeInput.current?.focus();
     else if (!name.trim()) nameInput.current?.focus();
-    else save.submit({ assetCode: assetCode.trim(), name: name.trim() });
+    else {
+      save.submit({
+        assetCode: assetCode.trim(),
+        name: name.trim(),
+        brand: brand.trim() || null,
+        model: model.trim() || null,
+        serialNumber: serialNumber.trim() || null,
+      });
+    }
   };
 
   return (
@@ -129,14 +161,16 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
         ref={codeInput}
         value={assetCode}
         onChange={(event) => {
-          setAssetCode(event.target.value);
+          setTypedCode(event.target.value);
           if (isCodeTaken) save.reset();
         }}
         error={
           isChecked && !assetCode.trim()
             ? 'Nhập mã tài sản.'
             : isCodeTaken
-              ? 'Mã này đã được dùng. Nhập mã khác.'
+              ? assetCode.trim() === refusedCode
+                ? 'Mã này đã được dùng. Nhập mã khác.'
+                : `Mã ${refusedCode} vừa có người dùng. Đã đổi sang mã kế tiếp, hãy lưu lại.`
               : undefined
         }
       />
@@ -159,7 +193,40 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
           <Options of={rooms} />
         </SelectField>
       )}
-      {save.error && !isCodeTaken && <Notice kind="error">{save.error.message}</Notice>}
+      <div className={styles.pair}>
+        <Field
+          label="Hãng (không bắt buộc)"
+          autoComplete="off"
+          maxLength={100}
+          value={brand}
+          onChange={(event) => {
+            setBrand(event.target.value);
+            forgetTakenSerial();
+          }}
+        />
+        <Field
+          label="Model (không bắt buộc)"
+          autoComplete="off"
+          maxLength={100}
+          value={model}
+          onChange={(event) => setModel(event.target.value)}
+        />
+      </div>
+      <Field
+        label="Số sê-ri (không bắt buộc)"
+        autoComplete="off"
+        maxLength={100}
+        ref={serialInput}
+        value={serialNumber}
+        onChange={(event) => {
+          setSerialNumber(event.target.value);
+          forgetTakenSerial();
+        }}
+        error={isSerialTaken ? 'Thiết bị khác của hãng này đã có số sê-ri này.' : undefined}
+      />
+      {save.error && !isCodeTaken && !isSerialTaken && (
+        <Notice kind="error">{save.error.message}</Notice>
+      )}
       <div className={styles.actions}>
         <Button kind="primary" type="submit" sending={save.isSending}>
           {device ? 'Lưu' : 'Thêm thiết bị'}
@@ -169,6 +236,14 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
     </form>
   );
 }
+
+/** Only what was edited, so that a change made meanwhile by someone else is not undone. */
+const changedFields = (before: Required<DeviceChanges>, input: Required<DeviceChanges>) =>
+  Object.fromEntries(
+    Object.entries(input).filter(
+      ([field, value]) => before[field as keyof DeviceChanges] !== value,
+    ),
+  ) as DeviceChanges;
 
 const Options = ({ of }: { of: Choice[] }) =>
   of.map(({ id, name }) => (
