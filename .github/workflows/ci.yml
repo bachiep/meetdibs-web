@@ -50,6 +50,43 @@ jobs:
           docker buildx create --use
           docker buildx build --platform linux/arm64 .
 
+  # The whole system with sample data: this web app in front of the API's develop branch.
+  browser:
+    name: browser (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [phone, desktop]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/meetdibs-api
+          ref: develop
+          path: meetdibs-api
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Start the API with sample data
+        working-directory: meetdibs-api
+        run: |
+          sed "s/change-me/$(openssl rand -hex 16)/" .env.example > .env
+          docker compose up -d --build --wait
+          docker compose exec -T api node dist/cli/seed.js
+      - run: docker compose up -d --build --wait
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - name: Show logs
+        if: failure()
+        run: |
+          docker compose logs --no-color
+          docker compose --project-directory meetdibs-api logs --no-color
+
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

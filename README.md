@@ -48,7 +48,7 @@ npx playwright install chromium   # lần đầu
 npm run test:e2e
 ```
 
-Test này chưa chạy trong CI, nên chạy ở máy trước khi mở PR. CI không cần tới repo API: `docker/fake-api.mjs` đứng thay để kiểm tra Nginx.
+CI cũng chạy test này, với nhánh `develop` của repo `meetdibs-api`, nên phần API phải được merge trước. Riêng bước kiểm tra Nginx dùng `docker/fake-api.mjs` thay cho API.
 
 ### Khi API thay đổi
 
