@@ -207,6 +207,8 @@ export interface paths {
                 query?: {
                     page?: number;
                     pageSize?: number;
+                    q?: string;
+                    typeId?: string;
                 };
                 header?: never;
                 path?: never;
@@ -240,6 +242,11 @@ export interface paths {
                                 status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
                             }[];
                             total: number;
+                            byType: {
+                                /** Format: uuid */
+                                typeId: string;
+                                count: number;
+                            }[];
                         };
                     };
                 };
@@ -345,6 +352,69 @@ export interface paths {
                                 id: string;
                                 name: string;
                             }[];
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    startAt: string;
+                    endAt: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            types: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                free: number;
+                            }[];
+                            devices: {
+                                /** Format: uuid */
+                                id: string;
+                                type: string;
+                                assetCode: string;
+                                name: string;
+                                /** @enum {string} */
+                                state: "FREE" | "BOOKED" | "MAINTENANCE";
+                            }[] | null;
                         };
                     };
                 };
@@ -636,6 +706,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    from: string;
+                    to: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                /** Format: date-time */
+                                startAt: string;
+                                /** Format: date-time */
+                                endAt: string;
+                                /** @enum {string} */
+                                state: "CANCELLED" | "NO_SHOW" | "ENDED" | "IN_PROGRESS" | "CHECKED_IN" | "AWAITING_CHECK_IN" | "UPCOMING";
+                                room: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    location: string | null;
+                                };
+                                organizer: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    fullName: string;
+                                };
+                                myResponse: ("PENDING" | "ACCEPTED" | "DECLINED") | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        requestKey: string;
+                        /** Format: uuid */
+                        roomId: string;
+                        title: string;
+                        description?: string | null;
+                        /** Format: date-time */
+                        startAt: string;
+                        /** Format: date-time */
+                        endAt: string;
+                        expectedAttendees: number;
+                        meetingUrl?: string | null;
+                        /** @default [] */
+                        equipment?: {
+                            /** Format: uuid */
+                            typeId: string;
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            startAt: string;
+                            /** Format: date-time */
+                            endAt: string;
+                            expectedAttendees: number;
+                            /** @enum {string} */
+                            state: "CANCELLED" | "NO_SHOW" | "ENDED" | "IN_PROGRESS" | "CHECKED_IN" | "AWAITING_CHECK_IN" | "UPCOMING";
+                            room: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                location: string | null;
+                            };
+                            organizer: {
+                                /** Format: uuid */
+                                id: string;
+                                fullName: string;
+                            };
+                            equipment: {
+                                type: string;
+                                assetCode: string;
+                                name: string;
+                            }[];
+                            meetingUrl: string | null;
+                            version: number;
+                            myResponse: ("PENDING" | "ACCEPTED" | "DECLINED") | null;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meetings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            description: string | null;
+                            /** Format: date-time */
+                            startAt: string;
+                            /** Format: date-time */
+                            endAt: string;
+                            expectedAttendees: number;
+                            /** @enum {string} */
+                            state: "CANCELLED" | "NO_SHOW" | "ENDED" | "IN_PROGRESS" | "CHECKED_IN" | "AWAITING_CHECK_IN" | "UPCOMING";
+                            room: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                location: string | null;
+                            };
+                            organizer: {
+                                /** Format: uuid */
+                                id: string;
+                                fullName: string;
+                            };
+                            equipment: {
+                                type: string;
+                                assetCode: string;
+                                name: string;
+                            }[];
+                            meetingUrl: string | null;
+                            version: number;
+                            myResponse: ("PENDING" | "ACCEPTED" | "DECLINED") | null;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rooms": {
         parameters: {
             query?: never;
@@ -801,6 +1101,78 @@ export interface paths {
                                 }[];
                             }[];
                             noneBecause: ("TOO_SMALL" | "BUSY" | "NO_EQUIPMENT") | null;
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    date: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            rooms: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                location: string | null;
+                                capacity: number;
+                                description: string | null;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
+                                equipment: {
+                                    type: string;
+                                    count: number;
+                                }[];
+                                busy: {
+                                    /** Format: date-time */
+                                    startAt: string;
+                                    /** Format: date-time */
+                                    endAt: string;
+                                    meeting: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        title: string;
+                                    } | null;
+                                }[];
+                            }[];
                         };
                     };
                 };

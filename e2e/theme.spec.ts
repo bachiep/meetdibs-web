@@ -59,6 +59,31 @@ test('TC-2-100 with less motion, pages and states change at once', async ({ page
   expect(moving).toBe(0);
 });
 
+test('TC-2-109 less motion can be chosen, and is kept', async ({ page }) => {
+  await signIn(page, ORGANIZER.email, '/account');
+  const choice = page.getByRole('group', { name: 'Hiệu ứng' });
+  await expect(choice.getByRole('button', { name: 'Đầy đủ' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await choice.getByRole('button', { name: 'Tắt bớt' }).click();
+  await page.reload();
+  const calm = choice.getByRole('button', { name: 'Tắt bớt' });
+  await expect(calm).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Tối', exact: true }).click();
+  const moving = await page.evaluate(
+    () => document.getAnimations().filter((one) => one.playState === 'running').length,
+  );
+  expect(moving).toBe(0);
+
+  await choice.getByRole('button', { name: 'Đầy đủ' }).click();
+  await page.reload();
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.getByText('Máy của bạn đang đặt giảm chuyển động')).toBeVisible();
+  await expect(choice).toHaveCount(0);
+});
+
 test('TC-2-100 a browser without view transitions still changes pages', async ({ page }) => {
   await page.addInitScript(() => Reflect.deleteProperty(Document.prototype, 'startViewTransition'));
   await signIn(page, ORGANIZER.email, '/account');

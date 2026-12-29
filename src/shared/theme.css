@@ -236,3 +236,20 @@ main {
     animation: none !important;
   }
 }
+
+/* The same for people who chose it on the account page. */
+:root[data-motion='calm'] {
+  &,
+  & *,
+  & ::before,
+  & ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}

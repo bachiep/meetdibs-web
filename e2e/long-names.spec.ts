@@ -42,7 +42,12 @@ test('TC-2-93 long names of devices stay inside the screen', async ({ page }) =>
   await page.goto('/equipment');
   await page.getByText(LONG).first().waitFor();
   await checkFit(page);
-  await page.getByRole('button', { name: 'Sửa' }).first().click();
+  await page
+    .getByRole('button', { name: `Thao tác với ${LONG}` })
+    .first()
+    .click();
+  await checkFit(page);
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await checkDialog(page.getByRole('dialog'));
 });
 

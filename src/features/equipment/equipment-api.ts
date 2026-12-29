@@ -23,6 +23,7 @@ const Device = z.object({
 const DeviceList = z.object({
   items: z.array(Device),
   total: z.number().int(),
+  byType: z.array(z.object({ typeId: z.uuid(), count: z.number().int() })),
 }) satisfies z.ZodType<ApiDeviceList>;
 const TypeList = z.object({ items: z.array(Named) }) satisfies z.ZodType<ApiTypeList>;
 
@@ -32,8 +33,20 @@ export type DeviceChanges = Partial<Pick<NewDevice, 'assetCode' | 'name'>>;
 
 export const equipmentKey = ['equipment'] as const;
 
-export const listDevices = (page: number) =>
-  callApi(`/equipment?page=${page}&pageSize=${PAGE_SIZE}`, DeviceList);
+export interface DeviceSearch {
+  /** A part of the name or the asset code. */
+  q: string;
+  /** Empty for every type. */
+  typeId: string;
+  page: number;
+}
+
+export function listDevices({ q, typeId, page }: DeviceSearch) {
+  const search = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
+  if (q) search.set('q', q);
+  if (typeId) search.set('typeId', typeId);
+  return callApi(`/equipment?${search}`, DeviceList);
+}
 
 export const listTypes = () => callApi('/equipment-types', TypeList);
 

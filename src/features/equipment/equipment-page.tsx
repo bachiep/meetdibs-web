@@ -1,32 +1,54 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowRightLeft, CircleDot, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { z } from 'zod';
 import { Button, ButtonLink } from '../../shared/ui/button';
+import { DevicePicture } from '../../shared/ui/device-picture';
+import { Menu } from '../../shared/ui/menu';
 import { Notice } from '../../shared/ui/notice';
-import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
+import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
-import { roomsKey, statusNames, type Status } from '../rooms/rooms-api';
+import rows from '../../shared/ui/rows.module.css';
+import { roomsKey, type Status } from '../rooms/rooms-api';
+import { StatusTag } from '../rooms/status-tag';
 import { StatusDialog } from '../upcoming/status-dialog';
 import { DeviceDialog } from './device-dialog';
 import {
   equipmentKey,
   listDevices,
+  listTypes,
   PAGE_SIZE,
   setDeviceStatus,
   type Device,
+  type DeviceSearch,
 } from './equipment-api';
+import { EquipmentFilter, LONGEST_SEARCH, type Filter } from './equipment-filter';
 import styles from './equipment.module.css';
 import { PlaceDialog } from './place-dialog';
 
 type Opened = { form: 'new' } | { form: 'edit' | 'place' | 'status'; device: Device };
 
+/** What the address asks for; anything unusable is left out. */
+const readSearch = (address: URLSearchParams): DeviceSearch => ({
+  q: (address.get('q') ?? '').trim().slice(0, LONGEST_SEARCH),
+  typeId: z.uuid().catch('').parse(address.get('typeId')),
+  page: readPage(address.get('page')),
+});
+
 export function EquipmentPage() {
-  const [search] = useSearchParams();
-  const page = readPage(search.get('page'));
+  const [address, setAddress] = useSearchParams();
+  const search = readSearch(address);
   const client = useQueryClient();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [savedName, setSavedName] = useState<string | null>(null);
-  const devices = useQuery({ queryKey: [...equipmentKey, page], queryFn: () => listDevices(page) });
+  const types = useQuery({ queryKey: [...equipmentKey, 'types'], queryFn: listTypes });
+  const devices = useQuery({
+    queryKey: [...equipmentKey, search],
+    queryFn: () => listDevices(search),
+    placeholderData: keepPreviousData, // the list stays while the next one is on its way
+  });
+  const failed = [devices, types].find((query) => query.error);
 
   const open = (next: Opened) => {
     setSavedName(null);
@@ -40,23 +62,38 @@ export function EquipmentPage() {
     },
     onClose: () => setOpened(null),
   };
+  // Without a page number: another list starts at its first page.
+  const filter = ({ q, typeId }: Filter) =>
+    setAddress({ ...(q && { q }), ...(typeId && { typeId }) }, { replace: true });
 
   return (
     <section className={styles.page}>
-      <div className={styles.head}>
-        <PageTitle>Thiết bị</PageTitle>
+      <PageHead title="Thiết bị" note={devices.data && `${devices.data.total} thiết bị`}>
         <Button kind="primary" onClick={() => open({ form: 'new' })}>
+          <Plus />
           Thêm thiết bị
         </Button>
-      </div>
+      </PageHead>
       {savedName !== null && <Notice kind="done">Đã lưu thiết bị {savedName}.</Notice>}
-      {devices.data ? (
+      {devices.data && types.data ? (
         <>
-          <Devices devices={devices.data.items} page={page} onOpen={open} />
-          <Pages path="/equipment" page={page} total={devices.data.total} pageSize={PAGE_SIZE} />
+          <EquipmentFilter
+            q={search.q}
+            typeId={search.typeId}
+            types={types.data.items.map(({ id, name }) => ({
+              id,
+              name,
+              count: devices.data.byType.find(({ typeId }) => typeId === id)?.count ?? 0,
+            }))}
+            onChange={filter}
+          />
+          <div className={styles.found} aria-busy={devices.isPlaceholderData}>
+            <Devices devices={devices.data.items} search={search} onOpen={open} />
+            <Pages page={search.page} total={devices.data.total} pageSize={PAGE_SIZE} />
+          </div>
         </>
-      ) : devices.error ? (
-        <LoadFailed error={devices.error} onRetry={() => void devices.refetch()} />
+      ) : failed?.error ? (
+        <LoadFailed error={failed.error} onRetry={() => void failed.refetch()} />
       ) : (
         <Loading />
       )}
@@ -78,52 +115,62 @@ export function EquipmentPage() {
 
 interface DevicesProps {
   devices: Device[];
-  page: number;
+  search: DeviceSearch;
   onOpen: (next: Opened) => void;
 }
 
-function Devices({ devices, page, onOpen }: DevicesProps) {
+function Devices({ devices, search, onOpen }: DevicesProps) {
   if (devices.length === 0) {
     return (
       <PageState picture="free">
-        <p>{page === 1 ? 'Chưa có thiết bị nào.' : 'Trang này không có thiết bị nào.'}</p>
-        {page > 1 && <ButtonLink to="/equipment">Về trang 1</ButtonLink>}
+        {search.page > 1 ? (
+          <>
+            <p>Trang này không có thiết bị nào.</p>
+            <ButtonLink to="/equipment">Về trang 1</ButtonLink>
+          </>
+        ) : search.q || search.typeId ? (
+          <>
+            <p>Không có thiết bị nào khớp.</p>
+            <ButtonLink to="/equipment">Xem tất cả thiết bị</ButtonLink>
+          </>
+        ) : (
+          <p>Chưa có thiết bị nào.</p>
+        )}
       </PageState>
     );
   }
   return (
-    <ul className={styles.list}>
+    <ul className={rows.rows}>
       {devices.map((device) => (
-        <li key={device.id}>
-          <div>
-            <p className={styles.name}>{device.name}</p>
-            <p className={styles.muted}>Mã {device.assetCode}</p>
+        <li key={device.id} className={`${rows.row} ${styles.device}`}>
+          <div className={styles.picture}>
+            <DevicePicture type={device.type.name} />
           </div>
-          <div>
-            <p>{placeText(device)}</p>
-            {device.status !== 'ACTIVE' && (
-              <p className={styles.closed}>{statusNames[device.status]}</p>
-            )}
+          <div className={styles.name}>
+            <p className={rows.name}>{device.name}</p>
+            <p className={rows.muted}>Mã {device.assetCode}</p>
           </div>
-          <div className={styles.actions}>
-            <Button
-              aria-label={`Sửa ${device.name}`}
-              onClick={() => onOpen({ form: 'edit', device })}
-            >
-              Sửa
-            </Button>
-            <Button
-              aria-label={`Đổi nơi đặt của ${device.name}`}
-              onClick={() => onOpen({ form: 'place', device })}
-            >
-              Nơi đặt
-            </Button>
-            <Button
-              aria-label={`Đổi trạng thái của ${device.name}`}
-              onClick={() => onOpen({ form: 'status', device })}
-            >
-              Trạng thái
-            </Button>
+          <p className={styles.place}>{placeText(device)}</p>
+          <div className={styles.status}>
+            <StatusTag status={device.status} />
+          </div>
+          <div className={styles.menu}>
+            <Menu
+              label={`Thao tác với ${device.name}`}
+              items={[
+                { name: 'Sửa', Icon: Pencil, onSelect: () => onOpen({ form: 'edit', device }) },
+                {
+                  name: 'Đổi nơi đặt',
+                  Icon: ArrowRightLeft,
+                  onSelect: () => onOpen({ form: 'place', device }),
+                },
+                {
+                  name: 'Đổi trạng thái',
+                  Icon: CircleDot,
+                  onSelect: () => onOpen({ form: 'status', device }),
+                },
+              ]}
+            />
           </div>
         </li>
       ))}

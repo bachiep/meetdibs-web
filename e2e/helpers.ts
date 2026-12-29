@@ -50,8 +50,23 @@ export async function openRoles(page: Page, name: string) {
   return page.getByRole('dialog', { name: `Vai trò của ${name}` });
 }
 
+/** Opens the menu of a device in the list and picks one of its actions. */
+export async function actOnDevice(page: Page, name: string, action: string) {
+  await page.getByRole('button', { name: `Thao tác với ${name}`, exact: true }).click();
+  await page.getByRole('button', { name: action, exact: true }).click();
+}
+
 /** No sideways scrolling, and everything that can be tapped is at least 44 px high. */
 export async function checkFit(page: Page) {
+  // Something on its way in measures a hair less than it is, so let it arrive first.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((one) => one.effect?.getComputedTiming().endTime !== Infinity)
+        .map((one) => one.finished),
+    ),
+  );
   const { overflow, small } = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - window.innerWidth,
     // A checkbox or radio is tapped through its label.

@@ -1,4 +1,5 @@
 import { memo, useEffect, useId, useState } from 'react';
+import { isCalm } from '../../shared/motion';
 import { toVietnam } from '../../shared/time';
 import { LampLight, PROJECTOR, roomShapes, TV } from '../../shared/ui/room-shapes';
 import styles from './night-building.module.css';
@@ -113,8 +114,7 @@ function clock(hours: number): string {
 function usePassingDay(): number {
   const [hours, setHours] = useState(hoursNow);
   useEffect(() => {
-    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const start = performance.now() - (isCalm ? RUN_MS : 0);
+    const start = performance.now() - (isCalm() ? RUN_MS : 0);
     const show = () => {
       const passed = (performance.now() - start) / RUN_MS;
       // By the quarter of an hour, so the numbers can be read.

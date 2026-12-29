@@ -1,3 +1,23 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+}
+
+.head p {
+  min-height: 1.45em; /* the page does not move when the number arrives */
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
 .state {
   padding: var(--s4) 0 var(--s8);
   text-align: center;

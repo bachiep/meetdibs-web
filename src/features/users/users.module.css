@@ -3,11 +3,6 @@
   gap: var(--s6);
 }
 
-.muted {
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .person {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -19,10 +14,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1);
-}
-
-.name {
-  font-weight: 600;
 }
 
 .actions {
