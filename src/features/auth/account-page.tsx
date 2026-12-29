@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { callApi } from '../../shared/api';
@@ -45,6 +46,7 @@ export function AccountPage() {
       {signOut.error && <Notice kind="error">{signOut.error.message}</Notice>}
       <div className={styles.actions}>
         <Button sending={signOut.isSending} onClick={() => signOut.submit('/auth/logout')}>
+          <LogOut />
           Đăng xuất
         </Button>
         <Button sending={signOut.isSending} onClick={() => signOut.submit('/auth/logout-all')}>

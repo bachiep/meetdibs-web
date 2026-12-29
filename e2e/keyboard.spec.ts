@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ADMIN, signIn } from './helpers';
 
-/** Goes through the page with Tab and names what the menu at the bottom covers. */
+/** Goes through the page with Tab and names what the menu covers. */
 async function coveredByMenu(page: Page) {
   const covered: string[] = [];
   let count = 0;
@@ -14,7 +14,11 @@ async function coveredByMenu(page: Page) {
       const box = element.getBoundingClientRect();
       const bar = menu.getBoundingClientRect();
       const isCovered =
-        !menu.contains(element) && box.bottom > bar.top + 1 && box.top < bar.bottom - 1;
+        !menu.contains(element) &&
+        box.bottom > bar.top + 1 &&
+        box.top < bar.bottom - 1 &&
+        box.right > bar.left + 1 &&
+        box.left < bar.right - 1;
       return isCovered ? (element.getAttribute('aria-label') ?? element.textContent) : '';
     });
     if (name === null) break;

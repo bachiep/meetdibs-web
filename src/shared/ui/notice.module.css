@@ -5,8 +5,8 @@
 }
 
 .error {
-  background: var(--danger-soft);
-  color: var(--danger);
+  background: var(--bad-soft);
+  color: var(--bad);
 }
 
 .warning {
@@ -15,6 +15,6 @@
 }
 
 .done {
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: var(--good-soft);
+  color: var(--good);
 }

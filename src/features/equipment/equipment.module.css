@@ -27,7 +27,7 @@
   padding: 0;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
 }
 
 .list li {

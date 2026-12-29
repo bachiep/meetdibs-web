@@ -3,7 +3,7 @@ import { PageState, PageTitle } from '../shared/ui/page';
 
 export function NoAccess() {
   return (
-    <PageState>
+    <PageState picture="closed">
       <PageTitle>Bạn không có quyền xem trang này</PageTitle>
       <p>Cần quyền thì liên hệ quản trị viên của bạn.</p>
       <ButtonLink to="/">Về trang đầu</ButtonLink>
@@ -13,7 +13,7 @@ export function NoAccess() {
 
 export function NotFound() {
   return (
-    <PageState>
+    <PageState picture="lost">
       <PageTitle>Không tìm thấy trang</PageTitle>
       <p>Đường dẫn sai hoặc trang đã được chuyển đi.</p>
       <ButtonLink to="/">Về trang đầu</ButtonLink>
@@ -23,7 +23,7 @@ export function NotFound() {
 
 export function Broken() {
   return (
-    <PageState>
+    <PageState picture="offline">
       <PageTitle>Trang gặp lỗi</PageTitle>
       <p>Tải lại trang để thử tiếp.</p>
       <a href="/">Về trang đầu</a>

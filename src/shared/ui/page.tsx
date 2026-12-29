@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from './button';
 import styles from './page.module.css';
+import { Picture, type PictureName } from './picture';
 
 /** Names the page and moves the reading position to it, as a full page load would. */
 export function PageTitle({ children }: { children: string }) {
@@ -17,13 +18,18 @@ export function PageTitle({ children }: { children: string }) {
 }
 
 /** Takes the place of the content: nothing to show, an error, no access. */
-export function PageState({ children }: { children: ReactNode }) {
-  return <div className={styles.state}>{children}</div>;
+export function PageState({ picture, children }: { picture: PictureName; children: ReactNode }) {
+  return (
+    <div className={styles.state}>
+      <Picture name={picture} />
+      {children}
+    </div>
+  );
 }
 
 export function LoadFailed({ error, onRetry }: { error: Error; onRetry: () => void }) {
   return (
-    <PageState>
+    <PageState picture="offline">
       <p role="alert">{error.message}</p>
       <Button onClick={onRetry}>Thử lại</Button>
     </PageState>

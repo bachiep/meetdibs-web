@@ -38,7 +38,7 @@
   padding: var(--s2) var(--s4) var(--s4);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   overflow-wrap: anywhere;
 }
 
@@ -62,7 +62,7 @@
   gap: var(--s3);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
 }
 
 .details dt {

@@ -42,7 +42,7 @@ export function RoomsPage() {
 function RoomsOnPage({ rooms, page }: { rooms: Room[]; page: number }) {
   if (rooms.length === 0) {
     return (
-      <PageState>
+      <PageState picture="free">
         <p>{page === 1 ? 'Chưa có phòng nào.' : 'Trang này không có phòng nào.'}</p>
         {page > 1 && <ButtonLink to="/rooms">Về trang 1</ButtonLink>}
       </PageState>

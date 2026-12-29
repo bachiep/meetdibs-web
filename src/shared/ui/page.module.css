@@ -3,14 +3,19 @@
   text-align: center;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   display: grid;
-  gap: var(--s3);
+  gap: var(--s2);
   justify-items: center;
 }
 
 .state p {
+  max-width: 44ch;
   color: var(--muted);
+}
+
+.state > :is(a, button) {
+  margin-top: var(--s2);
 }
 
 .loading {
@@ -21,7 +26,7 @@
 .loading span {
   height: 72px;
   border-radius: var(--radius);
-  background: linear-gradient(90deg, var(--shimmer), var(--bg), var(--shimmer));
+  background: linear-gradient(90deg, var(--past), var(--bg), var(--past));
   background-size: 200% 100%;
   animation: slide 1.4s linear infinite;
 }

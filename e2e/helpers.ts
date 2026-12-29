@@ -19,6 +19,12 @@ export async function signIn(page: Page, email: string, path = '/login') {
 
 export const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
 
+/** What only administrators have in the menu; on a phone their pages share the entry "Quản lý". */
+export const adminEntries = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Chính' })
+    .getByRole('link', { name: /^(Thiết bị|Người dùng|Quản lý)$/ });
+
 /** Sets roles straight through the API, to prepare a test or to put things back. */
 export async function setRoles(page: Page, name: string, roles: string[]) {
   const list = await page.request.get('/api/v1/users?pageSize=100');
@@ -54,6 +60,8 @@ export async function checkFit(page: Page) {
         'button, a, select, textarea, input:not([type=checkbox], [type=radio]), label:has(input)',
       ),
     ]
+      // The menu entries meant for the other screen size are not shown at all.
+      .filter((element) => element.checkVisibility())
       .filter((element) => element.getBoundingClientRect().height < 44)
       .map((element) => element.textContent),
   }));

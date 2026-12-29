@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   ADMIN,
+  adminEntries,
   checkFit,
   heading,
   openRoles,
@@ -39,7 +40,7 @@ test('TC-1-19 a new administrator sees the user menu', async ({ page, browser })
   const button = page.getByRole('button', { name: `Đổi vai trò của ${ORGANIZER.name}` });
   await expect(button).toBeFocused();
   await other.reload();
-  await expect(other.getByRole('link', { name: 'Người dùng' })).toBeVisible();
+  await expect(adminEntries(other).first()).toBeVisible();
   await other.close();
   await setRoles(page, ORGANIZER.name, ['ORGANIZER']);
 });
@@ -79,7 +80,7 @@ test('TC-1-22 giving up the role takes effect at once', async ({ page, browser }
     await dialog.getByLabel('Quản trị viên').uncheck();
     await dialog.getByRole('button', { name: 'Lưu' }).click();
     await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Người dùng' })).toHaveCount(0);
+    await expect(adminEntries(page)).toHaveCount(0);
   } finally {
     await setRoles(second, ADMIN.name, ['ADMIN']);
     await setRoles(page, ORGANIZER.name, ['ORGANIZER']);

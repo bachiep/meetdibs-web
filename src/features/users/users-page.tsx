@@ -52,7 +52,7 @@ export function UsersPage() {
 function UserList({ users, onEdit }: { users: User[]; onEdit: (user: User) => void }) {
   if (users.length === 0) {
     return (
-      <PageState>
+      <PageState picture="free">
         <p>Trang này không có người dùng nào.</p>
         <ButtonLink to="/users">Về trang 1</ButtonLink>
       </PageState>

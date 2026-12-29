@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { ADMIN, adminEntries, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
 
@@ -64,13 +64,15 @@ test('TC-2-67 mistakes are shown next to the field', async ({ page }) => {
 test('TC-2-68 only administrators manage equipment', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   await page.getByRole('link', { name: 'Phòng', exact: true }).waitFor();
-  await expect(page.getByRole('link', { name: 'Thiết bị' })).toHaveCount(0);
+  await expect(adminEntries(page)).toHaveCount(0);
   await page.goto('/equipment');
   await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();
 });
 
 test('TC-2-69 the equipment list fits the screen and is easy to tap', async ({ page }) => {
   await signIn(page, ADMIN.email);
+  const viaManage = adminEntries(page).filter({ hasText: 'Quản lý' });
+  if (await viaManage.isVisible()) await viaManage.click();
   await page.getByRole('link', { name: 'Thiết bị' }).click();
   await expect(heading(page, 'Thiết bị')).toBeVisible();
   await page.getByRole('list').waitFor();

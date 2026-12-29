@@ -2,7 +2,7 @@
   width: min(440px, calc(100vw - 32px));
   padding: var(--s6) var(--s4);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   color: var(--ink);
   background: var(--surface);
 }
