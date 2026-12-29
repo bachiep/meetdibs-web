@@ -16,16 +16,6 @@
   gap: var(--s4);
 }
 
-.muted {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.closed {
-  color: var(--warn);
-  font-weight: 500;
-}
-
 .list {
   list-style: none;
   margin: 0;
@@ -35,24 +25,77 @@
 }
 
 .list li {
-  padding: var(--s2) var(--s4) var(--s4);
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s4);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-block);
   overflow-wrap: anywhere;
 }
 
-.name {
+.list li:hover {
+  border-color: var(--accent);
+}
+
+.list li > svg {
+  width: 84px;
+  height: auto;
+}
+
+.about {
+  display: grid;
+  gap: var(--s1);
+}
+
+.title {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+}
+
+.name {
+  display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  font-size: 16px;
   font-weight: 600;
+  text-decoration: none;
+}
+
+/* The whole card opens the room. */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.plan {
+  display: grid;
+  place-items: center;
+  padding: var(--s6);
+  background: var(--accent-soft);
+  border-radius: var(--radius-block);
+}
+
+.plan svg {
+  width: min(260px, 100%);
+  height: auto;
 }
 
 .room {
   display: grid;
   gap: var(--s4);
   max-width: 560px;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s4);
 }
 
 .details {
@@ -75,10 +118,6 @@
   overflow-wrap: anywhere;
 }
 
-.details dd.closed {
-  color: var(--warn);
-}
-
 .description {
   white-space: pre-line;
 }
@@ -92,5 +131,12 @@
 @media (min-width: 768px) {
   .list {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .facts {
+    max-width: 900px;
+    grid-template-columns: 1fr 1fr;
   }
 }

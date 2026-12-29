@@ -8,27 +8,17 @@
   font-size: 14px;
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-block);
-}
-
-.list li {
-  padding: var(--s3) var(--s4);
+.person {
   display: grid;
-  gap: var(--s2);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s3);
 }
 
-.list li + li {
-  border-top: 1px solid var(--line);
-}
-
-.list p {
-  overflow-wrap: anywhere;
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
 }
 
 .name {
@@ -38,12 +28,4 @@
 .actions {
   display: flex;
   gap: var(--s2);
-}
-
-@media (min-width: 768px) {
-  .list li {
-    grid-template-columns: 1fr 1fr auto;
-    align-items: center;
-    gap: var(--s4);
-  }
 }

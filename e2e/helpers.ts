@@ -43,7 +43,7 @@ export async function openRoles(page: Page, name: string) {
   const button = page.getByRole('button', { name: `Đổi vai trò của ${name}` });
   for (let number = 1; number <= 3; number++) {
     await page.goto(`/users?page=${number}`);
-    await page.getByRole('list').waitFor();
+    await page.getByRole('table').waitFor();
     if (await button.isVisible()) break;
   }
   await button.click();

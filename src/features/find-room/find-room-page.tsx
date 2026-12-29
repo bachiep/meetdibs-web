@@ -1,11 +1,12 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
+import { Search as SearchIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { hasProblem } from '../../shared/field-problem';
 import { formatRange, formatWeekday, toVietnam } from '../../shared/time';
 import { Button } from '../../shared/ui/button';
 import { Field, SelectField } from '../../shared/ui/field';
-import { LoadFailed, Loading, PageTitle } from '../../shared/ui/page';
+import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
 import { RoomCards } from '../rooms/room-cards';
 import { EquipmentNeeds } from './equipment-needs';
 import {
@@ -135,6 +136,7 @@ export function FindRoomPage() {
         <EquipmentNeeds value={equipment} onChange={setEquipment} />
         <div className={styles.send}>
           <Button kind="primary" type="submit" sending={result.isFetching}>
+            <SearchIcon />
             Tìm phòng
           </Button>
           {/* A date field shows the day the way the device is set, which may be month first. */}
@@ -161,19 +163,32 @@ function describe(search: Pick<Search, 'date' | 'time' | 'minutes'>): string {
   return `${formatWeekday(search.date)}, ${formatRange(startAt, endAt)}`;
 }
 
+function whyNone(reason: NonNullable<Availability['noneBecause']>, search: Search): string {
+  const { people } = search;
+  switch (reason) {
+    case 'TOO_SMALL':
+      return `Không có phòng nào đủ ${people} chỗ. Thử ít người hơn.`;
+    case 'BUSY':
+      return `Các phòng đủ ${people} chỗ đều đã có người đặt: ${describe(search)}. Thử giờ khác.`;
+    case 'NO_EQUIPMENT':
+      return `Có phòng trống đủ ${people} chỗ nhưng không đủ thiết bị: ${describe(search)}. Thử bớt thiết bị hoặc chọn giờ khác.`;
+  }
+}
+
 function Found({ search, rooms, noneBecause }: Availability & { search: Search }) {
+  if (noneBecause) {
+    return (
+      <PageState picture="full">
+        <p role="status">{whyNone(noneBecause, search)}</p>
+      </PageState>
+    );
+  }
   return (
     <>
       <p role="status" className={styles.summary}>
-        {noneBecause === 'TOO_SMALL'
-          ? `Không có phòng nào đủ ${search.people} chỗ. Thử ít người hơn.`
-          : noneBecause === 'BUSY'
-            ? `Các phòng đủ ${search.people} chỗ đều đã có người đặt: ${describe(search)}. Thử giờ khác.`
-            : noneBecause === 'NO_EQUIPMENT'
-              ? `Có phòng trống đủ ${search.people} chỗ nhưng không đủ thiết bị: ${describe(search)}. Thử bớt thiết bị hoặc chọn giờ khác.`
-              : `${rooms.length} phòng trống: ${describe(search)}`}
+        {rooms.length} phòng trống: {describe(search)}
       </p>
-      {rooms.length > 0 && <RoomCards rooms={rooms} describe={reasonText} />}
+      <RoomCards rooms={rooms} people={search.people} describe={reasonText} />
     </>
   );
 }

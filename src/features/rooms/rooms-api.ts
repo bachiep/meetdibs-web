@@ -60,6 +60,3 @@ export const statusNames: Record<Status, string> = {
   MAINTENANCE: 'Đang bảo trì',
   INACTIVE: 'Đã ngừng dùng',
 };
-
-export const equipmentText = (equipment: Room['equipment']) =>
-  equipment.map(({ type, count }) => (count > 1 ? `${type} (${count})` : type)).join(', ');

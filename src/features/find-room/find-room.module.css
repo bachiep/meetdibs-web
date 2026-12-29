@@ -33,16 +33,13 @@
   min-height: var(--tap);
   padding-block: var(--s2);
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
+  list-style: none;
 }
 
-.needs summary::before {
-  content: '▸';
-}
-
-.needs[open] summary::before {
-  content: '▾';
+.needs[open] summary svg {
+  transform: rotate(90deg);
 }
 
 .chosen {

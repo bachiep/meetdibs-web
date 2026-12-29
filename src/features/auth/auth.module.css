@@ -97,14 +97,20 @@
   max-width: 560px;
 }
 
-.details {
-  margin: 0;
-  padding: var(--s4);
+.person {
   display: grid;
-  gap: var(--s3);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s4);
+  padding: var(--s4);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-block);
+}
+
+.details {
+  margin: 0;
+  display: grid;
+  gap: var(--s3);
 }
 
 .details dt {
