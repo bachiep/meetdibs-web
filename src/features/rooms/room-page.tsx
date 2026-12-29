@@ -5,7 +5,7 @@ import { useLocation } from 'react-router';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
-import { Seats } from '../../shared/ui/seats';
+import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { useSession } from '../auth/session';
 import { EquipmentList } from '../equipment/equipment-list';
 import { StatusDialog } from '../upcoming/status-dialog';
@@ -32,7 +32,12 @@ function RoomDetails({ room }: { room: Room }) {
       )}
       <div className={styles.facts}>
         <div className={styles.plan}>
-          <Seats capacity={room.capacity} />
+          <RoomPicture
+            hue={hueOf(room.id)}
+            capacity={room.capacity}
+            equipment={room.equipment.map(({ type }) => type)}
+            lit={room.status === 'ACTIVE'}
+          />
         </div>
         <dl className={styles.details}>
           <div>

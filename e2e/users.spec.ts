@@ -12,7 +12,7 @@ import {
 } from './helpers';
 
 test('TC-1-17 the page number survives a reload', async ({ page }) => {
-  await signIn(page, ADMIN.email);
+  await signIn(page, ADMIN.email, '/users');
   await page.getByRole('link', { name: 'Trang sau' }).click();
   await expect(page).toHaveURL('/users?page=2');
   await page.reload();
@@ -22,7 +22,7 @@ test('TC-1-17 the page number survives a reload', async ({ page }) => {
 
 test('TC-1-18 a failed list can be loaded again', async ({ page }) => {
   await page.route('**/api/v1/users?*', (route) => route.fulfill({ status: 500, body: 'oops' }));
-  await signIn(page, ADMIN.email);
+  await signIn(page, ADMIN.email, '/users');
   await expect(page.getByRole('alert')).toContainText('Hệ thống gặp lỗi');
   await page.unroute('**/api/v1/users?*');
   await page.getByRole('button', { name: 'Thử lại' }).click();
@@ -103,7 +103,7 @@ test('TC-1-23 without a connection, nothing is said to be saved', async ({ page,
 });
 
 test('TC-1-24 signing in and changing a role with the keyboard only', async ({ page }) => {
-  await page.goto('/login');
+  await page.goto('/users');
   await tabTo(page, 'Email');
   await page.keyboard.type(ADMIN.email);
   await page.keyboard.press('Tab');
@@ -135,7 +135,7 @@ test('TC-1-24 signing in and changing a role with the keyboard only', async ({ p
 test('TC-1-25 every page fits the screen and is easy to tap', async ({ page }) => {
   await page.goto('/login');
   await checkFit(page);
-  await signIn(page, ADMIN.email);
+  await signIn(page, ADMIN.email, '/users');
   await expect(page.getByText(ORGANIZER.name)).toBeVisible();
   await checkFit(page);
   await openRoles(page, ORGANIZER.name);

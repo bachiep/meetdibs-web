@@ -3,11 +3,13 @@ import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { callApi } from '../../shared/api';
+import { useTheme } from '../../shared/theme';
 import { Avatar } from '../../shared/ui/avatar';
 import { Button } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
 import { Tag } from '../../shared/ui/tag';
+import { Segmented } from '../../shared/ui/segmented';
 import { useSubmit } from '../../shared/use-submit';
 import styles from './auth.module.css';
 import { roleNames } from './role-names';
@@ -17,6 +19,7 @@ export function AccountPage() {
   const client = useQueryClient();
   const navigate = useNavigate();
   const { user } = useSession();
+  const [theme, setTheme] = useTheme();
   const signOut = useSubmit({
     mutationFn: (path: '/auth/logout' | '/auth/logout-all') =>
       callApi(path, z.void(), { method: 'POST' }),
@@ -52,6 +55,18 @@ export function AccountPage() {
           </div>
         </dl>
       </div>
+      <section className={styles.look}>
+        <h2>Giao diện</h2>
+        <Segmented
+          label="Giao diện"
+          options={[
+            ['light', 'Sáng'],
+            ['dark', 'Tối'],
+          ]}
+          value={theme}
+          onChange={setTheme}
+        />
+      </section>
       {signOut.error && <Notice kind="error">{signOut.error.message}</Notice>}
       <div className={styles.actions}>
         <Button sending={signOut.isSending} onClick={() => signOut.submit('/auth/logout')}>

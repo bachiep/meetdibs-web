@@ -1,12 +1,13 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import { Button } from './button';
 import styles from './page.module.css';
-import { Picture, type PictureName } from './picture';
+import { RoomPicture } from './room-picture';
 
 /** Names the page and moves the reading position to it, as a full page load would. */
 export function PageTitle({ children }: { children: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
+  // Before the page can be used: any later would pull the cursor out of a field already in use.
+  useLayoutEffect(() => {
     document.title = `${children} – MeetDibs`;
     heading.current?.focus();
   }, [children]);
@@ -17,11 +18,35 @@ export function PageTitle({ children }: { children: string }) {
   );
 }
 
+type Room = Omit<ComponentProps<typeof RoomPicture>, 'hue' | 'lit'>;
+
+/** A room nobody can use now, so its light is off. */
+const pictures = {
+  /** Nothing here yet. */
+  free: { capacity: 6, equipment: [] },
+  /** Every seat is taken. */
+  full: { capacity: 6, equipment: ['Màn hình TV'], seated: 6 },
+  /** Could not be loaded. */
+  offline: { capacity: 4, equipment: ['Màn hình TV'] },
+  /** The address leads nowhere. */
+  lost: { capacity: 1, equipment: [], seated: 1 },
+  /** Not allowed in. */
+  closed: { capacity: 10, equipment: ['Màn hình TV'] },
+} satisfies Record<string, Room>;
+
 /** Takes the place of the content: nothing to show, an error, no access. */
-export function PageState({ picture, children }: { picture: PictureName; children: ReactNode }) {
+export function PageState({
+  picture,
+  children,
+}: {
+  picture: keyof typeof pictures;
+  children: ReactNode;
+}) {
   return (
     <div className={styles.state}>
-      <Picture name={picture} />
+      <div className={styles.picture} data-picture={picture}>
+        <RoomPicture {...pictures[picture]} hue={230} lit={false} />
+      </div>
       {children}
     </div>
   );

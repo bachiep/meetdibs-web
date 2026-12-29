@@ -2,9 +2,10 @@ import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
 import styles from './button.module.css';
 
-type Kind = 'primary' | 'plain';
+/** `icon` is round and holds only an icon, so it needs an `aria-label`. */
+type Kind = 'primary' | 'plain' | 'icon';
 const look = (kind: Kind) =>
-  kind === 'primary' ? `${styles.button} ${styles.primary}` : styles.button;
+  kind === 'plain' ? styles.button : `${styles.button} ${styles[kind]}`;
 
 interface ButtonProps extends Omit<ComponentProps<'button'>, 'className'> {
   kind?: Kind;
@@ -20,5 +21,5 @@ export function ButtonLink({
   kind = 'plain',
   ...rest
 }: ComponentProps<typeof Link> & { kind?: Kind }) {
-  return <Link {...rest} className={look(kind)} />;
+  return <Link viewTransition {...rest} className={look(kind)} />;
 }

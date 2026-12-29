@@ -1,0 +1,61 @@
+.stage {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  overflow: hidden;
+  border-radius: var(--radius-block);
+  background: var(--off-stage);
+}
+
+/* On its own layer, because a gradient cannot fade in. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    90% 80% at 50% 30%,
+    oklch(calc(var(--stage-l) + 0.05) calc(var(--stage-c) * 1.2) var(--hue)),
+    oklch(var(--stage-l) var(--stage-c) var(--hue))
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.lit::before {
+  opacity: 1;
+}
+
+.stage svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: var(--off);
+  transition: filter 0.4s;
+}
+
+.lit svg {
+  filter: none;
+}
+
+.stage [data-glow] {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+
+.lit [data-glow] {
+  opacity: 1;
+}
+
+.stage [data-person] {
+  animation: sit 0.5s var(--spring) backwards;
+}
+
+@keyframes sit {
+  from {
+    opacity: 0;
+    transform: translateY(-1.1px);
+  }
+}

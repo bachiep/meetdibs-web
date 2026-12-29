@@ -1,7 +1,12 @@
 .notice {
-  border-radius: var(--radius);
-  padding: var(--s3) var(--s4);
+  display: flex;
+  gap: var(--s3);
+  padding: 14px var(--s4);
+  border-radius: 18px;
+  background: var(--tint);
   font-weight: 500;
+  overflow-wrap: anywhere;
+  animation: rise 0.3s var(--ease);
 }
 
 .error {
@@ -10,11 +15,16 @@
 }
 
 .warning {
-  background: var(--warn-soft);
   color: var(--warn);
 }
 
 .done {
-  background: var(--good-soft);
   color: var(--good);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }

@@ -2,10 +2,10 @@
   font: inherit;
   font-weight: 600;
   min-height: var(--tap);
-  padding: 0 var(--s4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  padding: 0 20px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--tint);
   color: var(--ink);
   cursor: pointer;
   display: inline-flex;
@@ -13,27 +13,43 @@
   justify-content: center;
   gap: var(--s2);
   text-decoration: none;
+  transition:
+    transform 0.35s var(--spring),
+    background 0.18s,
+    opacity 0.18s;
 }
 
 .button:hover {
-  border-color: var(--field);
+  background: var(--track);
 }
 
-.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--surface);
+.button:active {
+  transform: scale(0.96);
+}
+
+.primary,
+.primary:hover {
+  background: var(--ink);
+  color: var(--panel);
 }
 
 .primary:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  opacity: 0.86;
+}
+
+.icon {
+  width: var(--tap);
+  padding: 0;
+  background: none;
+}
+
+.icon:hover {
+  background: var(--hover);
 }
 
 .button:disabled,
 .button[aria-disabled='true'] {
-  background: var(--past);
-  border-color: var(--past);
-  color: var(--muted);
+  opacity: 0.45;
+  transform: none;
   cursor: not-allowed;
 }

@@ -1,0 +1,50 @@
+.building {
+  position: absolute;
+  top: 25%;
+  left: 12%;
+  width: 88%;
+  height: 88%;
+}
+
+.room {
+  filter: saturate(0.35) brightness(0.38);
+  transition: filter 0.5s;
+}
+
+.free {
+  filter: none;
+}
+
+.room [data-glow] {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.free [data-glow] {
+  opacity: 1;
+}
+
+.clock {
+  position: absolute;
+  bottom: 32px;
+  left: 38px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+@media (max-width: 760px) {
+  .building {
+    top: 33%;
+    left: 24%;
+    width: 80%;
+    height: 112%;
+  }
+
+  .clock {
+    bottom: 18px;
+    left: 20px;
+    font-size: 32px;
+  }
+}

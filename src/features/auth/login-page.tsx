@@ -9,26 +9,10 @@ import { Field } from '../../shared/ui/field';
 import { Logo } from '../../shared/ui/logo';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
-import { Seats } from '../../shared/ui/seats';
 import { useSubmit } from '../../shared/use-submit';
 import styles from './auth.module.css';
+import { NightBuilding } from './night-building';
 import { CurrentUser, startSession, useSession } from './session';
-
-/** Rooms on the welcome side: seats, and how many of them are taken. */
-const FLOOR = [
-  [6, 5],
-  [4, 0],
-  [10, 8],
-  [8, 0],
-  [12, 0],
-  [8, 6],
-  [4, 3],
-  [16, 12],
-  [6, 0],
-  [16, 0],
-  [6, 6],
-  [10, 4],
-] as const;
 
 export function LoginPage() {
   const client = useQueryClient();
@@ -65,20 +49,13 @@ export function LoginPage() {
 
   return (
     <main className={styles.login}>
-      <div className={styles.welcome}>
+      <div className={styles.night}>
+        <NightBuilding />
         <p className={styles.brand}>
           <Logo />
           MeetDibs
         </p>
-        <div className={styles.floor}>
-          {FLOOR.map(([capacity, used], i) => (
-            <Seats key={i} capacity={capacity} used={used} />
-          ))}
-        </div>
-        <div>
-          <p className={styles.promise}>Có phòng, có thiết&nbsp;bị, không ai giành.</p>
-          <p>Xem phòng nào còn trống trước khi hẹn mọi người.</p>
-        </div>
+        <p className={styles.promise}>Phòng nào sáng đèn, phòng đó còn trống.</p>
       </div>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         <PageTitle>Đăng nhập</PageTitle>
@@ -105,12 +82,12 @@ export function LoginPage() {
           error={isChecked && !password ? 'Nhập mật khẩu.' : undefined}
           beside={
             <Button
+              kind="icon"
               aria-label="Hiện mật khẩu"
               aria-pressed={isShown}
               onClick={() => setShown(!isShown)}
             >
               {isShown ? <EyeOff /> : <Eye />}
-              {isShown ? 'Ẩn' : 'Hiện'}
             </Button>
           }
         />

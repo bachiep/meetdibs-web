@@ -1,9 +1,6 @@
 .table {
   width: 100%;
   border-spacing: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-block);
 }
 
 .table th {
@@ -25,15 +22,7 @@
   }
 
   .table tbody tr:hover {
-    background: var(--bg);
-  }
-
-  .table tbody tr:last-child td:first-child {
-    border-bottom-left-radius: var(--radius-block);
-  }
-
-  .table tbody tr:last-child td:last-child {
-    border-bottom-right-radius: var(--radius-block);
+    background: var(--tint);
   }
 
   .table :is(th, td):last-child {
@@ -64,7 +53,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--s2) var(--s3);
-    padding: var(--s3) var(--s4);
+    padding: var(--s3) 0;
   }
 
   .table tbody tr + tr {
