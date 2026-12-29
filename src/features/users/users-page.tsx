@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { Avatar } from '../../shared/ui/avatar';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
+import { Table } from '../../shared/ui/table';
+import { Tag } from '../../shared/ui/tag';
 import { roleNames } from '../auth/role-names';
 import { RolesForm } from './roles-form';
 import { listUsers, PAGE_SIZE, usersKey, type User } from './users-api';
@@ -59,19 +62,32 @@ function UserList({ users, onEdit }: { users: User[]; onEdit: (user: User) => vo
     );
   }
   return (
-    <ul className={styles.list}>
+    <Table label="Người dùng" columns={['Họ tên', 'Vai trò', 'Thao tác']}>
       {users.map((user) => (
-        <li key={user.id}>
-          <div>
-            <p className={styles.name}>{user.fullName}</p>
-            <p className={styles.muted}>{user.email}</p>
-          </div>
-          <p>{user.roles.map((role) => roleNames[role]).join(', ')}</p>
-          <Button aria-label={`Đổi vai trò của ${user.fullName}`} onClick={() => onEdit(user)}>
-            Đổi vai trò
-          </Button>
-        </li>
+        <tr key={user.id}>
+          <td>
+            <div className={styles.person}>
+              <Avatar fullName={user.fullName} />
+              <div>
+                <p className={styles.name}>{user.fullName}</p>
+                <p className={styles.muted}>{user.email}</p>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div className={styles.roles}>
+              {user.roles.map((role) => (
+                <Tag key={role}>{roleNames[role]}</Tag>
+              ))}
+            </div>
+          </td>
+          <td>
+            <Button aria-label={`Đổi vai trò của ${user.fullName}`} onClick={() => onEdit(user)}>
+              Đổi vai trò
+            </Button>
+          </td>
+        </tr>
       ))}
-    </ul>
+    </Table>
   );
 }

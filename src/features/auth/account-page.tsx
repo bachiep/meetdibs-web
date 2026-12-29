@@ -3,9 +3,11 @@ import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { callApi } from '../../shared/api';
+import { Avatar } from '../../shared/ui/avatar';
 import { Button } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
+import { Tag } from '../../shared/ui/tag';
 import { useSubmit } from '../../shared/use-submit';
 import styles from './auth.module.css';
 import { roleNames } from './role-names';
@@ -29,20 +31,27 @@ export function AccountPage() {
   return (
     <section className={styles.account}>
       <PageTitle>Tài khoản</PageTitle>
-      <dl className={styles.details}>
-        <div>
-          <dt>Họ tên</dt>
-          <dd>{user.fullName}</dd>
-        </div>
-        <div>
-          <dt>Email</dt>
-          <dd>{user.email}</dd>
-        </div>
-        <div>
-          <dt>Vai trò</dt>
-          <dd>{user.roles.map((role) => roleNames[role]).join(', ')}</dd>
-        </div>
-      </dl>
+      <div className={styles.person}>
+        <Avatar fullName={user.fullName} />
+        <dl className={styles.details}>
+          <div>
+            <dt>Họ tên</dt>
+            <dd>{user.fullName}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{user.email}</dd>
+          </div>
+          <div>
+            <dt>Vai trò</dt>
+            <dd className={styles.actions}>
+              {user.roles.map((role) => (
+                <Tag key={role}>{roleNames[role]}</Tag>
+              ))}
+            </dd>
+          </div>
+        </dl>
+      </div>
       {signOut.error && <Notice kind="error">{signOut.error.message}</Notice>}
       <div className={styles.actions}>
         <Button sending={signOut.isSending} onClick={() => signOut.submit('/auth/logout')}>

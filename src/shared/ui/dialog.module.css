@@ -14,5 +14,6 @@
 .dialog[open],
 .dialog form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long name wraps instead of widening it */
   gap: var(--s4);
 }

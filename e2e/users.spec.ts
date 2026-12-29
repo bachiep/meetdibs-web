@@ -17,7 +17,7 @@ test('TC-1-17 the page number survives a reload', async ({ page }) => {
   await expect(page).toHaveURL('/users?page=2');
   await page.reload();
   await expect(page.getByText('Trang 2/2')).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(10);
+  await expect(page.getByRole('row', { name: /Đổi vai trò/ })).toHaveCount(10);
 });
 
 test('TC-1-18 a failed list can be loaded again', async ({ page }) => {
@@ -110,7 +110,7 @@ test('TC-1-24 signing in and changing a role with the keyboard only', async ({ p
   await page.keyboard.type(PASSWORD);
   await page.keyboard.press('Enter');
   await expect(heading(page, 'Người dùng')).toBeVisible();
-  await page.getByRole('list').waitFor();
+  await page.getByRole('table').waitFor();
 
   const button = `Đổi vai trò của ${ORGANIZER.name}`;
   await tabTo(page, button);

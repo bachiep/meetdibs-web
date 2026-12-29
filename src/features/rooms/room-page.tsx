@@ -1,21 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { CircleDot, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
+import { Seats } from '../../shared/ui/seats';
 import { useSession } from '../auth/session';
+import { EquipmentList } from '../equipment/equipment-list';
 import { StatusDialog } from '../upcoming/status-dialog';
-import {
-  equipmentText,
-  roomKey,
-  roomsKey,
-  setRoomStatus,
-  statusNames,
-  type Room,
-  type Status,
-} from './rooms-api';
+import { roomKey, roomsKey, setRoomStatus, type Room, type Status } from './rooms-api';
 import styles from './rooms.module.css';
+import { StatusTag } from './status-tag';
 import { WithRoom } from './with-room';
 
 export const RoomPage = () => <WithRoom>{(room) => <RoomDetails room={room} />}</WithRoom>;
@@ -27,49 +23,60 @@ function RoomDetails({ room }: { room: Room }) {
   const [isChanging, setChanging] = useState(false);
   const [isChanged, setChanged] = useState(false);
   return (
-    <section className={styles.room}>
+    <section className={styles.page}>
       <PageTitle>{room.name}</PageTitle>
       {isChanged ? (
         <Notice kind="done">Đã đổi trạng thái.</Notice>
       ) : (
         isSaved && <Notice kind="done">Đã lưu phòng.</Notice>
       )}
-      <dl className={styles.details}>
-        <div>
-          <dt>Trạng thái</dt>
-          <dd className={room.status === 'ACTIVE' ? undefined : styles.closed}>
-            {statusNames[room.status]}
-          </dd>
+      <div className={styles.facts}>
+        <div className={styles.plan}>
+          <Seats capacity={room.capacity} />
         </div>
-        <div>
-          <dt>Vị trí</dt>
-          <dd>{room.location ?? 'Chưa có'}</dd>
-        </div>
-        <div>
-          <dt>Sức chứa</dt>
-          <dd>{room.capacity} người</dd>
-        </div>
-        <div>
-          <dt>Thiết bị trong phòng</dt>
-          <dd>{equipmentText(room.equipment) || 'Không có'}</dd>
-        </div>
-        {room.description !== null && (
+        <dl className={styles.details}>
           <div>
-            <dt>Mô tả</dt>
-            <dd className={styles.description}>{room.description}</dd>
+            <dt>Trạng thái</dt>
+            <dd>
+              <StatusTag status={room.status} />
+            </dd>
           </div>
-        )}
-      </dl>
+          <div>
+            <dt>Vị trí</dt>
+            <dd>{room.location ?? 'Chưa có'}</dd>
+          </div>
+          <div>
+            <dt>Sức chứa</dt>
+            <dd>{room.capacity} người</dd>
+          </div>
+          <div>
+            <dt>Thiết bị trong phòng</dt>
+            <dd>
+              {room.equipment.length > 0 ? <EquipmentList items={room.equipment} /> : 'Không có'}
+            </dd>
+          </div>
+          {room.description !== null && (
+            <div>
+              <dt>Mô tả</dt>
+              <dd className={styles.description}>{room.description}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
       <div className={styles.actions}>
         {user?.roles.includes('ADMIN') && (
           <>
-            <ButtonLink to={`/rooms/${room.id}/edit`}>Sửa phòng</ButtonLink>
+            <ButtonLink to={`/rooms/${room.id}/edit`}>
+              <Pencil />
+              Sửa phòng
+            </ButtonLink>
             <Button
               onClick={() => {
                 setChanged(false);
                 setChanging(true);
               }}
             >
+              <CircleDot />
               Đổi trạng thái
             </Button>
           </>

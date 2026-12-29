@@ -20,6 +20,17 @@ const pictures = {
       <path className={styles.line} d="M100 84h40" />
     </>
   ),
+  /** Every seat is taken, and you are left outside. */
+  full: (
+    <>
+      <rect className={styles.table} x="62" y="48" width="116" height="44" rx="10" />
+      {[82, 120, 158].map((x) => [chair(x, 30, styles.taken), chair(x, 110, styles.taken)])}
+      {chair(44, 70, styles.taken)}
+      {chair(196, 70, styles.taken)}
+      <circle className={styles.visitor} cx="226" cy="112" r="9" />
+      <path className={styles.dashes} d="M212 100 198 88" />
+    </>
+  ),
   /** Could not be loaded. */
   offline: (
     <>

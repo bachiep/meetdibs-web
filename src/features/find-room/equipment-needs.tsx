@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { SelectField } from '../../shared/ui/field';
 import { LoadFailed, Loading } from '../../shared/ui/page';
@@ -40,6 +41,7 @@ export function EquipmentNeeds({ value, onChange }: Props) {
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>
+        <ChevronRight />
         Thiết bị cần dùng
         <span className={styles.chosen}>{chosen.join(', ') || 'Không bắt buộc'}</span>
       </summary>

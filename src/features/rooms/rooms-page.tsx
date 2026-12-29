@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { ButtonLink } from '../../shared/ui/button';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
@@ -22,7 +23,12 @@ export function RoomsPage() {
           <ButtonLink kind="primary" to="/rooms/find">
             Tìm phòng trống
           </ButtonLink>
-          {user?.roles.includes('ADMIN') && <ButtonLink to="/rooms/new">Thêm phòng</ButtonLink>}
+          {user?.roles.includes('ADMIN') && (
+            <ButtonLink to="/rooms/new">
+              <Plus />
+              Thêm phòng
+            </ButtonLink>
+          )}
         </div>
       </div>
       {rooms.data ? (

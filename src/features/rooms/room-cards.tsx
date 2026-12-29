@@ -1,29 +1,40 @@
 import { Link } from 'react-router';
-import { equipmentText, statusNames, type Room } from './rooms-api';
+import { Seats } from '../../shared/ui/seats';
+import { Tag } from '../../shared/ui/tag';
+import { EquipmentList } from '../equipment/equipment-list';
+import type { Room } from './rooms-api';
 import styles from './rooms.module.css';
+import { StatusTag } from './status-tag';
 
 interface Props<T extends Room> {
   rooms: T[];
+  /** Given when rooms were looked for: how many people come. The best fit is then first. */
+  people?: number;
   /** Says more than the number of seats, for example why the room was suggested. */
   describe?: (room: T) => string;
 }
 
 export function RoomCards<T extends Room>({
   rooms,
+  people,
   describe = (room) => `${room.capacity} chỗ`,
 }: Props<T>) {
   return (
     <ul className={styles.list}>
-      {rooms.map((room) => (
+      {rooms.map((room, index) => (
         <li key={room.id}>
-          <Link to={`/rooms/${room.id}`} className={styles.name}>
-            {room.name}
-          </Link>
-          {room.status !== 'ACTIVE' && <p className={styles.closed}>{statusNames[room.status]}</p>}
-          <p>{[room.location, describe(room)].filter(Boolean).join(', ')}</p>
-          {room.equipment.length > 0 && (
-            <p className={styles.muted}>{equipmentText(room.equipment)}</p>
-          )}
+          <Seats capacity={room.capacity} used={people ?? 0} />
+          <div className={styles.about}>
+            <div className={styles.title}>
+              <Link to={`/rooms/${room.id}`} className={styles.name}>
+                {room.name}
+              </Link>
+              {people !== undefined && index === 0 && <Tag kind="good">Vừa nhất</Tag>}
+              {room.status !== 'ACTIVE' && <StatusTag status={room.status} />}
+            </div>
+            <p>{[room.location, describe(room)].filter(Boolean).join(', ')}</p>
+            {room.equipment.length > 0 && <EquipmentList items={room.equipment} />}
+          </div>
         </li>
       ))}
     </ul>

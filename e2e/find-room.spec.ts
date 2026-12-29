@@ -183,3 +183,16 @@ test('TC-2-87 the list of equipment fits the screen and can be loaded again', as
   await expect(page.getByText('Máy chiếu (2), Webcam (1)')).toBeVisible();
   await checkFit(page);
 });
+
+test('TC-2-92 marks the room that fits best, and only that one', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/rooms/find');
+  await search(page, { date: dayFromNow(80), time: '10:00', people: '5' });
+  const cards = page.getByRole('listitem');
+  await expect(cards.first()).toContainText('Vừa nhất');
+  await expect(page.getByText('Vừa nhất')).toHaveCount(1);
+  expect(await cards.count()).toBeGreaterThan(1);
+  // Everyone has a seat in the drawing of each room.
+  await expect(cards.first().locator('[data-seat="taken"]')).toHaveCount(5);
+  await expect(cards.last().locator('[data-seat="taken"]')).toHaveCount(5);
+});
