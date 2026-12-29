@@ -1,19 +1,89 @@
 .login {
-  max-width: 408px;
-  margin: 0 auto;
-  padding: 8vh var(--s4) var(--s8);
+  min-height: 100dvh;
   display: grid;
-  gap: var(--s6);
+  grid-template-rows: auto 1fr;
+}
+
+.welcome {
+  display: grid;
+  align-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 .brand {
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--surface);
   font-size: 18px;
+  font-weight: 700;
+}
+
+.promise {
+  max-width: 15em;
+  color: var(--surface);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.floor {
+  /* The same drawing as everywhere, in colours that show on the dark side. */
+  --past: var(--brand-2);
+  --surface: transparent;
+  --field: color-mix(in srgb, var(--on-brand) 55%, var(--brand));
+  --accent: var(--mine);
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s3);
+}
+
+.floor svg {
+  width: 100%;
+  height: auto;
 }
 
 .form {
+  width: min(360px, 100% - 32px);
+  margin: 0 auto;
+  padding: var(--s6) 0;
+  align-content: start;
   display: grid;
   gap: var(--s4);
+}
+
+@media (max-width: 899px) {
+  .floor svg:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .login {
+    grid-template: 1fr / 1.1fr 1fr;
+  }
+
+  .welcome {
+    padding: 40px 48px;
+  }
+
+  .promise {
+    font-size: 36px;
+  }
+
+  .floor {
+    gap: var(--s6);
+  }
+
+  .form {
+    align-content: center;
+  }
 }
 
 .muted {
@@ -34,7 +104,7 @@
   gap: var(--s3);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
 }
 
 .details dt {

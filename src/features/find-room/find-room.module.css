@@ -11,7 +11,7 @@
   padding: var(--s4);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
 }
 
 /* The day and the number of people get a row of their own on a phone. */

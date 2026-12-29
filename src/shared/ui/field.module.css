@@ -5,8 +5,8 @@
 }
 
 .field label {
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 13px;
 }
 
 .row {
@@ -18,11 +18,12 @@
 .field select,
 .field textarea {
   font: inherit;
+  font-size: 16px; /* smaller, and an iPhone zooms in when the field is tapped */
   flex: 1;
   min-width: 0;
   min-height: var(--tap);
   padding: 0 var(--s3);
-  border: 1px solid var(--field-line);
+  border: 1px solid var(--field);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
@@ -35,10 +36,11 @@
 
 .field input[aria-invalid='true'],
 .field select[aria-invalid='true'] {
-  border-color: var(--danger);
+  border-color: var(--bad);
 }
 
 .error {
-  color: var(--danger);
-  font-size: 14px;
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 500;
 }

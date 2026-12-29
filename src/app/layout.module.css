@@ -1,88 +1,113 @@
-.top {
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  padding: 0 var(--s4);
-  min-height: 52px;
+.rail {
+  position: fixed;
+  z-index: 5;
+  background: var(--brand);
+}
+
+.rail nav {
   display: flex;
-  align-items: center;
-  gap: var(--s8);
 }
 
-.brand {
-  font-weight: 600;
-  font-size: 18px;
-  color: var(--ink);
-  text-decoration: none;
-  min-height: var(--tap);
-  display: inline-flex;
-  align-items: center;
-}
-
-.nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-weight: 500;
+.rail nav a {
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s1);
+  color: var(--on-brand);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.nav a[aria-current] {
-  color: var(--accent);
+.rail nav a[aria-current]:not([aria-current='false']) {
+  color: var(--surface);
+  background: var(--brand-2);
+}
+
+.rail a:focus-visible {
+  outline-color: var(--mine);
+  outline-offset: -3px;
 }
 
 .main {
-  max-width: 1160px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: var(--s4) var(--s4) 96px;
+  padding: var(--s4) var(--s4) 92px;
 }
 
-@media (max-width: 859px) {
+/* A bar at the bottom, within reach of the thumb. */
+@media (max-width: 899px) {
   /* What the keyboard moves to stops above the menu, not behind it. */
   :global(html) {
-    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
-  .nav {
-    position: fixed;
+  .rail {
     inset: auto 0 0;
-    z-index: 5;
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  .nav a {
-    min-height: 56px;
-    font-size: 14px;
+  .rail nav a {
+    flex: 1;
+    min-height: 60px;
   }
 
-  .nav a[aria-current] {
-    box-shadow: inset 0 3px var(--accent);
+  .rail nav a[aria-current]:not([aria-current='false']) {
+    box-shadow: inset 0 3px var(--mine);
+  }
+
+  .logo,
+  .rail nav .onComputer {
+    display: none;
   }
 }
 
-@media (min-width: 860px) {
-  .top {
-    padding: 0 var(--s6);
+/* A column on the left. */
+@media (min-width: 900px) {
+  .app {
+    padding-left: 96px;
+  }
+
+  .rail {
+    inset: 0 auto 0 0;
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--s3) var(--s2);
+    overflow-y: auto;
+  }
+
+  .logo {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 48px;
+    color: var(--surface);
+  }
+
+  .rail nav {
+    flex: 1;
+    flex-direction: column;
+    gap: var(--s1);
+  }
+
+  .rail nav a {
+    flex: none;
+    min-height: 62px;
+    border-radius: var(--radius);
+  }
+
+  .rail nav .last {
+    margin-top: auto;
+  }
+
+  .rail nav .onPhone {
+    display: none;
   }
 
   .main {
-    padding: var(--s6);
-  }
-
-  .nav {
-    display: flex;
-    gap: var(--s6);
-  }
-
-  .nav a {
-    min-height: 52px;
-  }
-
-  .nav a[aria-current] {
-    box-shadow: inset 0 -3px var(--accent);
+    padding: 20px var(--s6) var(--s8);
   }
 }

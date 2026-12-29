@@ -85,7 +85,7 @@ interface DevicesProps {
 function Devices({ devices, page, onOpen }: DevicesProps) {
   if (devices.length === 0) {
     return (
-      <PageState>
+      <PageState picture="free">
         <p>{page === 1 ? 'Chưa có thiết bị nào.' : 'Trang này không có thiết bị nào.'}</p>
         {page > 1 && <ButtonLink to="/equipment">Về trang 1</ButtonLink>}
       </PageState>

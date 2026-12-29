@@ -9,6 +9,7 @@ import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
 import { UsersPage } from '../features/users/users-page';
 import { Layout } from './layout';
+import { ManagePage } from './manage-page';
 import { Broken, NotFound } from './messages';
 import { RequireRole } from './require-role';
 
@@ -59,6 +60,14 @@ export const router = createBrowserRouter([
             element: (
               <RequireRole role="ADMIN">
                 <UsersPage />
+              </RequireRole>
+            ),
+          },
+          {
+            path: '/manage',
+            element: (
+              <RequireRole role="ADMIN">
+                <ManagePage />
               </RequireRole>
             ),
           },

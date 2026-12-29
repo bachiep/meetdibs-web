@@ -1,0 +1,40 @@
+.page {
+  display: grid;
+  gap: var(--s4);
+  max-width: 560px;
+}
+
+.links {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-block);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 60px;
+  padding: 0 var(--s4);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.links a + a {
+  border-top: 1px solid var(--line);
+}
+
+.links a:focus-visible {
+  outline-offset: -3px;
+}
+
+.links svg:first-child {
+  color: var(--accent);
+}
+
+.links svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}

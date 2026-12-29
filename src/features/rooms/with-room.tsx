@@ -23,7 +23,7 @@ const isMissing = (error: Error) =>
 
 function NoSuchRoom() {
   return (
-    <PageState>
+    <PageState picture="lost">
       <PageTitle>Không tìm thấy phòng</PageTitle>
       <p>Đường dẫn sai hoặc phòng không còn được dùng.</p>
       <ButtonLink to="/rooms">Tất cả phòng</ButtonLink>

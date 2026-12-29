@@ -1,15 +1,34 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Eye, EyeOff } from 'lucide-react';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { ApiFailure, callApi } from '../../shared/api';
 import { safeReturnPath } from '../../shared/return-path';
 import { Button } from '../../shared/ui/button';
 import { Field } from '../../shared/ui/field';
+import { Logo } from '../../shared/ui/logo';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
+import { Seats } from '../../shared/ui/seats';
 import { useSubmit } from '../../shared/use-submit';
 import styles from './auth.module.css';
 import { CurrentUser, startSession, useSession } from './session';
+
+/** Rooms on the welcome side: seats, and how many of them are taken. */
+const FLOOR = [
+  [6, 5],
+  [4, 0],
+  [10, 8],
+  [8, 0],
+  [12, 0],
+  [8, 6],
+  [4, 3],
+  [16, 12],
+  [6, 0],
+  [16, 0],
+  [6, 6],
+  [10, 4],
+] as const;
 
 export function LoginPage() {
   const client = useQueryClient();
@@ -46,11 +65,23 @@ export function LoginPage() {
 
   return (
     <main className={styles.login}>
-      <div>
-        <p className={styles.brand}>MeetDibs</p>
-        <PageTitle>Đăng nhập</PageTitle>
+      <div className={styles.welcome}>
+        <p className={styles.brand}>
+          <Logo />
+          MeetDibs
+        </p>
+        <div className={styles.floor}>
+          {FLOOR.map(([capacity, used], i) => (
+            <Seats key={i} capacity={capacity} used={used} />
+          ))}
+        </div>
+        <div>
+          <p className={styles.promise}>Có phòng, có thiết&nbsp;bị, không ai giành.</p>
+          <p>Xem phòng nào còn trống trước khi hẹn mọi người.</p>
+        </div>
       </div>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
+        <PageTitle>Đăng nhập</PageTitle>
         <Field
           label="Email"
           type="email"
@@ -78,6 +109,7 @@ export function LoginPage() {
               aria-pressed={isShown}
               onClick={() => setShown(!isShown)}
             >
+              {isShown ? <EyeOff /> : <Eye />}
               {isShown ? 'Ẩn' : 'Hiện'}
             </Button>
           }
@@ -86,10 +118,10 @@ export function LoginPage() {
         <Button kind="primary" type="submit" sending={signIn.isSending}>
           Đăng nhập
         </Button>
+        <p className={styles.muted}>
+          Quên mật khẩu hoặc chưa có tài khoản? Liên hệ quản trị viên của bạn.
+        </p>
       </form>
-      <p className={styles.muted}>
-        Quên mật khẩu hoặc chưa có tài khoản? Liên hệ quản trị viên của bạn.
-      </p>
     </main>
   );
 }

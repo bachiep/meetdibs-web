@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, fillSignIn, heading, ORGANIZER, PASSWORD, signIn } from './helpers';
+import { ADMIN, adminEntries, fillSignIn, heading, ORGANIZER, PASSWORD, signIn } from './helpers';
 
 test('TC-1-07 an administrator lands on the user list', async ({ page }) => {
   await signIn(page, ADMIN.email);
@@ -14,7 +14,7 @@ test('TC-1-08 an organizer lands on the account page, without the user menu', as
     'aria-current',
     'page',
   );
-  await expect(page.getByRole('link', { name: 'Người dùng' })).toHaveCount(0);
+  await expect(adminEntries(page)).toHaveCount(0);
 });
 
 test('TC-1-09 a wrong password keeps the email and returns to the password', async ({ page }) => {
