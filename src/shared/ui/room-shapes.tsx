@@ -32,15 +32,15 @@ const SKINS = ['#f0c8a4', '#e3b18a', '#f4d4b6', '#d9a27a'];
 
 export const TV = 'Màn hình TV';
 export const PROJECTOR = 'Máy chiếu';
-const SPEAKER = 'Loa hội nghị';
-const WEBCAM = 'Webcam';
-const WHITEBOARD = 'Bảng trắng';
+export const SPEAKER = 'Loa hội nghị';
+export const WEBCAM = 'Webcam';
+export const WHITEBOARD = 'Bảng trắng';
 
-const colour = (l: number, c: number, h: number) => `oklch(${l} ${c} ${h})`;
+export const colour = (l: number, c: number, h: number) => `oklch(${l} ${c} ${h})`;
 const short = (n: number) => n.toFixed(2);
 
 /** Draws in space, seen from above at an angle, with the room's corner at x, z. */
-function painter(ox: number, oz: number) {
+export function painter(ox: number, oz: number) {
   const at = (x: number, y: number, z: number) =>
     [(x + ox - y) * TILT, (x + ox + y) * 0.5 - z - oz] as const;
   const flat = (points: readonly Point[], fill: string, stroke?: string) => (

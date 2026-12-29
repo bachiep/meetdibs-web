@@ -1,7 +1,8 @@
+import { isCalm } from './motion';
+
 /** Lets the browser animate from how the page looks now to how `change` makes it look. */
 export async function move(change: () => void): Promise<void> {
-  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isCalm || !('startViewTransition' in document)) {
+  if (isCalm() || !('startViewTransition' in document)) {
     change();
     return;
   }

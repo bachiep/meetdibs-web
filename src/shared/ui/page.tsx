@@ -18,6 +18,24 @@ export function PageTitle({ children }: { children: string }) {
   );
 }
 
+interface PageHeadProps {
+  title: string;
+  /** A short fact, for example how many there are. Read out when it changes. */
+  note: string | undefined;
+  /** What can be done on the page. */
+  children?: ReactNode;
+}
+
+export const PageHead = ({ title, note, children }: PageHeadProps) => (
+  <header className={styles.head}>
+    <div>
+      <PageTitle>{title}</PageTitle>
+      <p aria-live="polite">{note}</p>
+    </div>
+    {children && <div className={styles.actions}>{children}</div>}
+  </header>
+);
+
 type Room = Omit<ComponentProps<typeof RoomPicture>, 'hue' | 'lit'>;
 
 /** A room nobody can use now, so its light is off. */

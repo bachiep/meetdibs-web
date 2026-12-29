@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { actOnDevice, ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 interface Named {
   id: string;
@@ -129,13 +129,13 @@ test('TC-2-74 moves a device and changes its status', async ({ page }) => {
     ['Hoa Đào', 'gắn ở Hoa Đào'],
     ['Di động, không gắn phòng', 'di động'],
   ] as const) {
-    await device.getByRole('button', { name: `Đổi nơi đặt của ${code}` }).click();
+    await actOnDevice(page, code, 'Đổi nơi đặt');
     const dialog = page.getByRole('dialog', { name: `Nơi đặt của ${code}` });
     await dialog.getByLabel('Nơi đặt').selectOption(place);
     await dialog.getByRole('button', { name: 'Lưu' }).click();
     await expect(device).toContainText(shown);
   }
-  await device.getByRole('button', { name: `Đổi trạng thái của ${code}` }).click();
+  await actOnDevice(page, code, 'Đổi trạng thái');
   const dialog = page.getByRole('dialog', { name: `Trạng thái của ${code}` });
   await dialog.getByLabel('Đang bảo trì').check();
   await dialog.getByRole('button', { name: 'Lưu' }).click();
@@ -152,13 +152,13 @@ test('TC-2-74 a booked device stays where it is', async ({ page }) => {
     if (((await answer.json()) as { total: number }).total > 0) booked ??= device;
     if (booked) break;
   }
-  const button = page.getByRole('button', { name: `Đổi nơi đặt của ${booked!.name}`, exact: true });
+  const button = page.getByRole('button', { name: `Thao tác với ${booked!.name}`, exact: true });
   for (let number = 1; number <= 5; number++) {
     await page.goto(`/equipment?page=${number}`);
     await page.getByRole('list').waitFor();
     if (await button.isVisible()) break;
   }
-  await button.click();
+  await actOnDevice(page, booked!.name, 'Đổi nơi đặt');
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('alert')).toContainText('chưa đổi nơi đặt được');
   await expect(dialog.getByRole('listitem').first()).toBeVisible();

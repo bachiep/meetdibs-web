@@ -5,7 +5,7 @@ interface TableProps {
   label: string;
   /** Names of the columns. The last column holds what can be done with a row. */
   columns: string[];
-  /** One `<tr>` for each thing. On a phone each becomes a block of its own. */
+  /** One `<tr>` with the class `row` of rows.module.css for each thing. */
   children: ReactNode;
 }
 

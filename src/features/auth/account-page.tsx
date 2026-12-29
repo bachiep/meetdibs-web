@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { z } from 'zod';
 import { callApi } from '../../shared/api';
+import { useMotion } from '../../shared/motion';
 import { useTheme } from '../../shared/theme';
 import { Avatar } from '../../shared/ui/avatar';
 import { Button } from '../../shared/ui/button';
@@ -20,6 +21,7 @@ export function AccountPage() {
   const navigate = useNavigate();
   const { user } = useSession();
   const [theme, setTheme] = useTheme();
+  const [motion, setMotion] = useMotion();
   const signOut = useSubmit({
     mutationFn: (path: '/auth/logout' | '/auth/logout-all') =>
       callApi(path, z.void(), { method: 'POST' }),
@@ -66,6 +68,24 @@ export function AccountPage() {
           value={theme}
           onChange={setTheme}
         />
+      </section>
+      <section className={styles.look}>
+        <h2>Hiệu ứng</h2>
+        {motion === 'device' ? (
+          <p className={styles.muted}>
+            Máy của bạn đang đặt giảm chuyển động nên hiệu ứng luôn được tắt bớt.
+          </p>
+        ) : (
+          <Segmented
+            label="Hiệu ứng"
+            options={[
+              ['full', 'Đầy đủ'],
+              ['calm', 'Tắt bớt'],
+            ]}
+            value={motion}
+            onChange={setMotion}
+          />
+        )}
       </section>
       {signOut.error && <Notice kind="error">{signOut.error.message}</Notice>}
       <div className={styles.actions}>

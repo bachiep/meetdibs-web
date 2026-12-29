@@ -4,8 +4,9 @@ import { useSearchParams } from 'react-router';
 import { Avatar } from '../../shared/ui/avatar';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
-import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
+import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
+import rows from '../../shared/ui/rows.module.css';
 import { Table } from '../../shared/ui/table';
 import { Tag } from '../../shared/ui/tag';
 import { roleNames } from '../auth/role-names';
@@ -22,7 +23,7 @@ export function UsersPage() {
 
   return (
     <section className={styles.page}>
-      <PageTitle>Người dùng</PageTitle>
+      <PageHead title="Người dùng" note={users.data && `${users.data.total} người`} />
       {savedName !== null && <Notice kind="done">Đã lưu vai trò của {savedName}.</Notice>}
       {users.data ? (
         <>
@@ -33,7 +34,7 @@ export function UsersPage() {
               setEdited(user);
             }}
           />
-          <Pages path="/users" page={page} total={users.data.total} pageSize={PAGE_SIZE} />
+          <Pages page={page} total={users.data.total} pageSize={PAGE_SIZE} />
         </>
       ) : users.error ? (
         <LoadFailed error={users.error} onRetry={() => void users.refetch()} />
@@ -64,13 +65,13 @@ function UserList({ users, onEdit }: { users: User[]; onEdit: (user: User) => vo
   return (
     <Table label="Người dùng" columns={['Họ tên', 'Vai trò', 'Thao tác']}>
       {users.map((user) => (
-        <tr key={user.id}>
+        <tr key={user.id} className={rows.row}>
           <td>
             <div className={styles.person}>
               <Avatar fullName={user.fullName} />
               <div>
-                <p className={styles.name}>{user.fullName}</p>
-                <p className={styles.muted}>{user.email}</p>
+                <p className={rows.name}>{user.fullName}</p>
+                <p className={rows.muted}>{user.email}</p>
               </div>
             </div>
           </td>

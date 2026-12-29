@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { ButtonLink } from '../../shared/ui/button';
-import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
+import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import { useSession } from '../auth/session';
-import { RoomCards } from './room-cards';
+import { RoomRows } from './room-rows';
 import { listRooms, PAGE_SIZE, roomsKey, type Room } from './rooms-api';
 import styles from './rooms.module.css';
 
@@ -17,24 +17,21 @@ export function RoomsPage() {
 
   return (
     <section className={styles.page}>
-      <div className={styles.head}>
-        <PageTitle>Phòng họp</PageTitle>
-        <div className={styles.actions}>
-          <ButtonLink kind="primary" to="/rooms/find">
-            Tìm phòng trống
+      <PageHead title="Phòng họp" note={rooms.data && `${rooms.data.total} phòng`}>
+        {user?.roles.includes('ADMIN') && (
+          <ButtonLink to="/rooms/new">
+            <Plus />
+            Thêm phòng
           </ButtonLink>
-          {user?.roles.includes('ADMIN') && (
-            <ButtonLink to="/rooms/new">
-              <Plus />
-              Thêm phòng
-            </ButtonLink>
-          )}
-        </div>
-      </div>
+        )}
+        <ButtonLink kind="primary" to="/rooms/find">
+          Tìm phòng trống
+        </ButtonLink>
+      </PageHead>
       {rooms.data ? (
         <>
           <RoomsOnPage rooms={rooms.data.items} page={page} />
-          <Pages path="/rooms" page={page} total={rooms.data.total} pageSize={PAGE_SIZE} />
+          <Pages page={page} total={rooms.data.total} pageSize={PAGE_SIZE} />
         </>
       ) : rooms.error ? (
         <LoadFailed error={rooms.error} onRetry={() => void rooms.refetch()} />
@@ -54,5 +51,5 @@ function RoomsOnPage({ rooms, page }: { rooms: Room[]; page: number }) {
       </PageState>
     );
   }
-  return <RoomCards rooms={rooms} />;
+  return <RoomRows rooms={rooms} />;
 }

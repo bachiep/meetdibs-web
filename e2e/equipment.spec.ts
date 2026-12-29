@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, adminEntries, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { actOnDevice, ADMIN, adminEntries, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
 
@@ -25,7 +25,9 @@ test('TC-2-66 an administrator adds a device to a room and changes it', async ({
   await expect(page.getByRole('status')).toHaveText('Đã lưu thiết bị Bảng thử.');
   await expect(row(page, code)).toContainText('Bảng trắng, gắn ở Hoa Cúc');
 
-  await row(page, code).getByRole('button', { name: 'Sửa Bảng thử' }).click();
+  await page.getByRole('searchbox', { name: 'Tìm thiết bị' }).fill(code);
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await actOnDevice(page, 'Bảng thử', 'Sửa');
   const edit = page.getByRole('dialog', { name: 'Sửa thiết bị' });
   await edit.getByLabel('Tên thiết bị').fill('Bảng mới');
   const sent = page.waitForRequest((request) => request.method() === 'PATCH');
@@ -91,10 +93,68 @@ test('TC-2-70 the list and the form can be loaded again after a failure', async 
   await page.getByRole('list').waitFor();
 
   await fail('**/api/v1/equipment-types');
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('Hệ thống gặp lỗi');
   await page.getByRole('button', { name: 'Thêm thiết bị' }).click();
   const dialog = page.getByRole('dialog', { name: 'Thêm thiết bị' });
   await expect(dialog.getByRole('alert')).toContainText('Hệ thống gặp lỗi');
   await page.unroute('**/api/v1/equipment-types');
   await dialog.getByRole('button', { name: 'Thử lại' }).click();
   await expect(dialog.getByLabel('Loại thiết bị')).toBeVisible();
+});
+
+test('TC-2-96 searching and choosing a kind stay in the address', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  await page.goto('/equipment?page=2');
+  await expect(page.getByText(/^Trang 2\//)).toBeVisible();
+  const field = page.getByRole('searchbox', { name: 'Tìm thiết bị' });
+  const kinds = page.getByRole('group', { name: 'Lọc theo loại' });
+  const webcams = kinds.getByRole('button', { name: /^Webcam/ });
+  const items = page.getByRole('listitem');
+
+  await field.fill('tb-');
+  await webcams.click(); // at once, before the search has started
+  await expect(webcams).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/equipment\?q=tb-&typeId=[0-9a-f-]{36}$/); // back on page 1
+  const count = Number(/\d+/.exec((await webcams.textContent())!)![0]);
+  expect(count).toBeGreaterThan(0);
+  await expect(items).toHaveCount(count);
+  for (const text of await items.allTextContents()) expect(text).toContain('Webcam');
+
+  await page.reload();
+  await expect(field).toHaveValue('tb-');
+  await expect(webcams).toHaveAttribute('aria-pressed', 'true');
+  await expect(items).toHaveCount(count);
+
+  await kinds.getByRole('button', { name: /^Tất cả/ }).click();
+  await page.getByRole('link', { name: 'Trang sau' }).click();
+  await expect(page).toHaveURL('/equipment?q=tb-&page=2');
+  await field.fill('không có thiết bị này');
+  await expect(page.getByText('Không có thiết bị nào khớp.')).toBeVisible();
+  await page.getByRole('link', { name: 'Xem tất cả thiết bị' }).click();
+  await expect(field).toHaveValue('');
+  await expect(items.first()).toBeVisible();
+});
+
+test('TC-2-96 the menu of a device works with the keyboard', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  await page.goto('/equipment');
+  const button = page.getByRole('button', { name: /^Thao tác với/ }).first();
+  const edit = page.getByRole('button', { name: 'Sửa', exact: true });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(edit).toBeVisible();
+  await checkFit(page);
+  await page.keyboard.press('Escape');
+  await expect(edit).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(edit).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'Sửa thiết bị' })).toBeVisible();
+  await expect(edit).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
 });

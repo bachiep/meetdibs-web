@@ -104,6 +104,7 @@ test('TC-1-23 without a connection, nothing is said to be saved', async ({ page,
 
 test('TC-1-24 signing in and changing a role with the keyboard only', async ({ page }) => {
   await page.goto('/users');
+  await page.getByLabel('Email').waitFor(); // Tab does nothing before the form is there
   await tabTo(page, 'Email');
   await page.keyboard.type(ADMIN.email);
   await page.keyboard.press('Tab');
