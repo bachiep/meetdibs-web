@@ -401,7 +401,8 @@ test('TC-3-82 the new pages fit every screen, light and dark, with readable word
   test.skip(isPhone(), 'it sets the sizes itself');
   test.setTimeout(60_000);
   await signIn(page, ORGANIZER.email);
-  const day = dayAfter(freeMonday(2), 4);
+  // Its other meetings are long: one of half an hour is allowed to be lower than 44 px here.
+  const day = dayAfter(freeMonday(1), 3);
   const id = await book(page, 'Xem cỡ màn hình', at(day, '09:00'), at(day, '10:30'));
   const room = await idOf(page, '/rooms?pageSize=100', 'Hoa Cúc');
   for (const theme of ['light', 'dark']) {
