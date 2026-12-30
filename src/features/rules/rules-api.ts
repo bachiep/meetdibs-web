@@ -13,7 +13,7 @@ const HouseRules = z.object({
 
 export const rulesKey = ['house-rules'] as const;
 
-export const readRules = () => callApi('/house-rules', HouseRules);
+export const readRules = (company: string) => callApi('/house-rules', HouseRules, { company });
 
-export const writeRules = (content: string) =>
-  callApi('/house-rules', HouseRules, { method: 'PUT', body: { content } });
+export const writeRules = (company: string, content: string) =>
+  callApi('/house-rules', HouseRules, { company, method: 'PUT', body: { content } });

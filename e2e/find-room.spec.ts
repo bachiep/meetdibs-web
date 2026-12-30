@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { ADMIN, asPage, checkFit, heading, inCompany, ORGANIZER, signIn } from './helpers';
 
 const HOUR = 3_600_000;
 const vietnam = (moment: number) => new Date(moment + 7 * HOUR).toISOString();
@@ -22,10 +22,12 @@ const room = (page: Page, name: string) => page.getByRole('link', { name, exact:
 
 /** The start of the next meeting of a sample room. Only administrators can ask for it. */
 async function nextMeeting(page: Page, name: string) {
-  const list = await page.request.get('/api/v1/rooms?pageSize=100');
+  const list = await page.request.get('/api/v1/rooms?pageSize=100', { headers: asPage(page) });
   const { items } = (await list.json()) as { items: { id: string; name: string }[] };
   const { id } = items.find((item) => item.name === name)!;
-  const answer = await page.request.get(`/api/v1/rooms/${id}/upcoming-bookings`);
+  const answer = await page.request.get(`/api/v1/rooms/${id}/upcoming-bookings`, {
+    headers: asPage(page),
+  });
   const upcoming = (await answer.json()) as { items: { startAt: string }[] };
   // Not the first: that one may be over before the search is sent.
   const start = vietnam(Date.parse(upcoming.items[1]!.startAt));
@@ -35,7 +37,7 @@ async function nextMeeting(page: Page, name: string) {
 test('TC-2-76 finds free rooms and keeps them after looking at one', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   await page.goto('/rooms');
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
   await expect(heading(page, 'Đặt phòng')).toBeVisible();
   await search(page, { date: dayFromNow(80), time: '10:00', people: '9' });
   const [year, month, day] = dayFromNow(80).split('-');

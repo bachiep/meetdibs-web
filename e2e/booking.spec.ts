@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { checkFit, ORGANIZER, signIn } from './helpers';
+import { checkFit, inCompany, ORGANIZER, signIn } from './helpers';
 
 const day = (offset: number) =>
   new Date(Date.now() + (offset * 24 + 7) * 3600000).toISOString().slice(0, 10);
@@ -30,10 +30,10 @@ test('TC-2-102 TC-2-106 keeps valid parts of old links and defaults the rest', a
   await expect(page.getByLabel('Ngày', { exact: true })).toHaveValue(day(0));
   await page.clock.setFixedTime(new Date(day(0) + 'T14:03:00+07:00'));
   await page.goto('/rooms');
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
   await expect(page.getByLabel('Bắt đầu', { exact: true })).toHaveValue('14:15');
   await page.goto('/rooms/find?people=5');
-  await expect(page).toHaveURL('/book?people=5');
+  await expect(page).toHaveURL(await inCompany(page, '/book?people=5'));
   await expect(people(page)).toHaveValue('5');
 });
 

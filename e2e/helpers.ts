@@ -1,9 +1,37 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 /** Shared password of the sample accounts, public in the API repository (src/seed/seed.ts). */
 export const PASSWORD = 'meetdibs sample data';
 export const ADMIN = { email: 'admin@meetdibs.test', name: 'Quản Trị Mẫu' };
 export const ORGANIZER = { email: 'nv01@meetdibs.test', name: 'Nguyễn Minh Anh' };
+
+/** Works in both companies: arranges meetings in the first, only attends in the second. */
+export const IN_BOTH = { email: 'nv02@meetdibs.test', name: 'Trần Quốc Bảo' };
+
+interface Company {
+  id: string;
+  name: string;
+}
+
+/** The companies of whoever is signed in; none when nobody is. */
+export async function myCompanies(request: APIRequestContext): Promise<Company[]> {
+  const answer = await request.get('/api/v1/me/companies');
+  return ((await answer.json()) as { items?: Company[] }).items ?? [];
+}
+
+/** The address of a page inside the only company of whoever is signed in. */
+export async function inCompany(page: Page, path: string): Promise<string> {
+  let companies: Company[] = [];
+  // Signing in may still be on its way.
+  await expect.poll(async () => (companies = await myCompanies(page.request)).length).toBe(1);
+  return `/c/${companies[0]!.id}${path}`;
+}
+
+/** What the web app itself sends along: the company in the address, and where the page is from. */
+export function asPage(page: Page) {
+  const { origin, pathname } = new URL(page.url());
+  return { Origin: origin, 'Company-Id': pathname.split('/')[2]! };
+}
 
 export async function fillSignIn(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel('Email').fill(email);
@@ -14,7 +42,7 @@ export async function signIn(page: Page, email: string, path = '/login') {
   await page.goto(path);
   await fillSignIn(page, email);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page).toHaveURL(/\/c\//);
 }
 
 export const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
@@ -27,13 +55,13 @@ export const adminEntries = (page: Page) =>
 
 /** Sets roles straight through the API, to prepare a test or to put things back. */
 export async function setRoles(page: Page, name: string, roles: string[]) {
-  const list = await page.request.get('/api/v1/users?pageSize=100');
+  const list = await page.request.get('/api/v1/users?pageSize=100', { headers: asPage(page) });
   const { items } = (await list.json()) as { items: { id: string; fullName: string }[] };
   const user = items.find((item) => item.fullName === name);
   if (!user) throw new Error(`No sample account named ${name}`);
   const response = await page.request.put(`/api/v1/users/${user.id}/roles`, {
     data: { roles },
-    headers: { Origin: new URL(page.url()).origin },
+    headers: asPage(page),
   });
   expect(response.ok()).toBe(true);
 }

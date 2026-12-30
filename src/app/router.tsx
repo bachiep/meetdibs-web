@@ -9,20 +9,29 @@ import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
 import { RulesPage } from '../features/rules/rules-page';
 import { UsersPage } from '../features/users/users-page';
-import { Layout } from './layout';
+import { useCompany } from '../shared/company';
+import { Entrance } from './entrance';
+import { InCompany } from './in-company';
 import { ManagePage } from './manage-page';
 import { Broken, NotFound } from './messages';
 import { findRoom } from './places';
 import { RequireRole } from './require-role';
+import { SignedIn } from './signed-in';
 
 function LegacyRooms() {
   const { user } = useSession();
   const { pathname, search } = useLocation();
-  return pathname === '/rooms' && user?.roles.includes('ADMIN') ? (
+  const { inCompany } = useCompany();
+  return pathname === inCompany('/rooms') && user?.roles.includes('ADMIN') ? (
     <RoomsPage />
   ) : (
-    <Navigate replace to={findRoom.to + search} />
+    <Navigate replace to={inCompany(findRoom.to) + search} />
   );
+}
+
+function Home() {
+  const { inCompany } = useCompany();
+  return <Navigate to={inCompany(findRoom.to)} replace />;
 }
 
 export const router = createBrowserRouter([
@@ -31,63 +40,70 @@ export const router = createBrowserRouter([
     children: [
       { path: '/login', Component: LoginPage },
       {
-        Component: Layout,
+        Component: SignedIn,
         children: [
-          { index: true, element: <Navigate to={findRoom.to} replace /> },
-          { path: '/account', Component: AccountPage },
-          { path: '/rooms', Component: LegacyRooms },
-          { path: '/rooms/find', Component: LegacyRooms },
-          { path: findRoom.to, Component: BookPage },
-          { path: '/rooms/:id', Component: RoomPage },
           {
-            path: '/rooms/new',
-            element: (
-              <RequireRole role="ADMIN">
-                <NewRoomPage />
-              </RequireRole>
-            ),
+            path: '/c/:companyId',
+            Component: InCompany,
+            children: [
+              { index: true, Component: Home },
+              { path: 'account', Component: AccountPage },
+              { path: 'rooms', Component: LegacyRooms },
+              { path: 'rooms/find', Component: LegacyRooms },
+              { path: 'book', Component: BookPage },
+              { path: 'rooms/:id', Component: RoomPage },
+              {
+                path: 'rooms/new',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <NewRoomPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'rooms/:id/edit',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <EditRoomPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'equipment',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <EquipmentPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'rules',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <RulesPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'users',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <UsersPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'manage',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <ManagePage />
+                  </RequireRole>
+                ),
+              },
+              { path: '*', Component: NotFound },
+            ],
           },
-          {
-            path: '/rooms/:id/edit',
-            element: (
-              <RequireRole role="ADMIN">
-                <EditRoomPage />
-              </RequireRole>
-            ),
-          },
-          {
-            path: '/equipment',
-            element: (
-              <RequireRole role="ADMIN">
-                <EquipmentPage />
-              </RequireRole>
-            ),
-          },
-          {
-            path: '/rules',
-            element: (
-              <RequireRole role="ADMIN">
-                <RulesPage />
-              </RequireRole>
-            ),
-          },
-          {
-            path: '/users',
-            element: (
-              <RequireRole role="ADMIN">
-                <UsersPage />
-              </RequireRole>
-            ),
-          },
-          {
-            path: '/manage',
-            element: (
-              <RequireRole role="ADMIN">
-                <ManagePage />
-              </RequireRole>
-            ),
-          },
-          { path: '*', Component: NotFound },
+          { path: '*', Component: Entrance },
         ],
       },
     ],

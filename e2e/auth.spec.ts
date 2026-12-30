@@ -1,15 +1,25 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, adminEntries, fillSignIn, heading, ORGANIZER, PASSWORD, signIn } from './helpers';
+import {
+  ADMIN,
+  adminEntries,
+  asPage,
+  fillSignIn,
+  heading,
+  inCompany,
+  ORGANIZER,
+  PASSWORD,
+  signIn,
+} from './helpers';
 
 test('TC-1-07 an administrator lands on finding a room', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
   await expect(heading(page, 'Đặt phòng')).toBeVisible();
 });
 
 test('TC-1-08 an organizer lands on finding a room, without the user menu', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
   await expect(page.getByRole('link', { name: 'Đặt phòng' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -49,19 +59,19 @@ test('TC-1-11 two quick clicks send one request', async ({ page }) => {
   await page
     .getByRole('button', { name: 'Đăng nhập' })
     .evaluate((button: HTMLButtonElement) => (button.click(), button.click()));
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
   expect(requests).toBe(1);
 });
 
 test('TC-1-12 signing in returns to the page that was asked for', async ({ page }) => {
   await signIn(page, ADMIN.email, '/users?page=2');
-  await expect(page).toHaveURL('/users?page=2');
+  await expect(page).toHaveURL(await inCompany(page, '/users?page=2'));
   await expect(page.getByText('Trang 2/2')).toBeVisible();
 });
 
 test('TC-1-02 a return path to another site is ignored', async ({ page }) => {
   await signIn(page, ORGANIZER.email, '/login?next=//evil.test');
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
 });
 
 test('TC-1-13 after signing out, Back shows nothing of the old session', async ({ page }) => {
@@ -84,19 +94,20 @@ test('TC-1-14 signing out everywhere ends the other browser too', async ({ page,
   await expect(heading(other, 'Đăng nhập')).toBeVisible();
   await other.close();
 
+  const accountPath = new URL(page.url()).pathname.replace(/\/book$/, '/account');
   await page.getByRole('link', { name: 'Tài khoản' }).click();
-  await expect(page).toHaveURL('/login?next=%2Faccount');
+  await expect(page).toHaveURL('/login?next=' + encodeURIComponent(accountPath));
   await fillSignIn(page, ADMIN.email);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(page).toHaveURL('/account');
+  await expect(page).toHaveURL(await inCompany(page, '/account'));
 });
 
 test('TC-1-15 an organizer cannot open the user list', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   await page.goto('/users');
   await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();
-  await expect(page).toHaveURL('/users');
-  const answer = await page.request.get('/api/v1/users');
+  await expect(page).toHaveURL(await inCompany(page, '/users'));
+  const answer = await page.request.get('/api/v1/users', { headers: asPage(page) });
   expect(answer.status()).toBe(403);
   expect(await answer.text()).not.toContain(ADMIN.name);
 });
@@ -106,14 +117,14 @@ test('TC-1-16 an unknown address has a way back', async ({ page }) => {
   await page.goto('/khong-co');
   await expect(heading(page, 'Không tìm thấy trang')).toBeVisible();
   await page.getByRole('link', { name: 'Về trang đầu' }).click();
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL(await inCompany(page, '/book'));
 });
 
 test('a server that cannot be reached is not mistaken for being signed out', async ({ page }) => {
-  await page.route('**/auth/me', (route) => route.abort());
+  await page.route('**/me/companies', (route) => route.abort());
   await page.goto('/account');
   await expect(page.getByRole('alert')).toContainText('Không kết nối được');
-  await page.unroute('**/auth/me');
+  await page.unroute('**/me/companies');
   await page.getByRole('button', { name: 'Thử lại' }).click();
   await expect(heading(page, 'Đăng nhập')).toBeVisible();
 });

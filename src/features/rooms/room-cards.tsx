@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { useCompany } from '../../shared/company';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { Tag } from '../../shared/ui/tag';
 import { EquipmentList } from '../../shared/ui/equipment-list';
@@ -19,6 +20,7 @@ export function RoomCards<T extends Room>({
   people,
   describe = (room) => `${room.capacity} chỗ`,
 }: Props<T>) {
+  const { inCompany } = useCompany();
   return (
     <ul className={styles.list}>
       {rooms.map((room, index) => (
@@ -34,7 +36,7 @@ export function RoomCards<T extends Room>({
           </div>
           <div className={styles.about}>
             <div className={styles.title}>
-              <Link viewTransition to={`/rooms/${room.id}`} className={styles.name}>
+              <Link viewTransition to={inCompany(`/rooms/${room.id}`)} className={styles.name}>
                 {room.name}
               </Link>
               {people !== undefined && index === 0 && <Tag kind="good">Vừa nhất</Tag>}

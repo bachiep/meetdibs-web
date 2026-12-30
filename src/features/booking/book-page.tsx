@@ -1,5 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
 import { useMemo, useState, useEffect } from 'react';
+import { useCompany } from '../../shared/company';
 import { hasProblem } from '../../shared/field-problem';
 import { formatRange, formatWeekday } from '../../shared/time';
 import { LoadFailed, PageTitle } from '../../shared/ui/page';
@@ -49,14 +50,16 @@ function whyNone(reason: NonNullable<Availability['noneBecause']>, search: Searc
 }
 
 function useDay(date: string, enabled: boolean) {
+  const { company } = useCompany();
   return useQuery({
     queryKey: ['rooms', 'schedule', date],
-    queryFn: () => scheduleOn(date),
+    queryFn: () => scheduleOn(company, date),
     enabled,
     refetchInterval: 60000,
   });
 }
 export function BookPage() {
+  const { company } = useCompany();
   const [saved, save] = useNeed();
   const [expanded, setExpanded] = useState(false);
   const [preview, setPreview] = useState<Period | null>(null);
@@ -77,7 +80,7 @@ export function BookPage() {
   const asked = asSearch(saved);
   const result = useQuery({
     queryKey: ['availability', asked],
-    queryFn: canSearch && !preview ? () => findRooms(asked) : skipToken,
+    queryFn: canSearch && !preview ? () => findRooms(company, asked) : skipToken,
     refetchInterval: 60000,
   });
   const tooFar = hasProblem(result.error, 'startAt', 'TOO_FAR');

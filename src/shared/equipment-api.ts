@@ -55,28 +55,28 @@ export interface DeviceSearch {
   page: number;
 }
 
-export function listDevices({ q, typeId, page }: DeviceSearch) {
+export function listDevices(company: string, { q, typeId, page }: DeviceSearch) {
   const search = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (q) search.set('q', q);
   if (typeId) search.set('typeId', typeId);
-  return callApi(`/equipment?${search}`, DeviceList);
+  return callApi(`/equipment?${search}`, DeviceList, { company });
 }
 
-export const listTypes = () => callApi('/equipment-types', TypeList);
+export const listTypes = (company: string) => callApi('/equipment-types', TypeList, { company });
 
 /** `null` removes it. */
-export const changeGuide = (id: string, guide: string | null) =>
-  callApi(`/equipment-types/${id}`, EquipmentType, { method: 'PATCH', body: { guide } });
+export const changeGuide = (company: string, id: string, guide: string | null) =>
+  callApi(`/equipment-types/${id}`, EquipmentType, { company, method: 'PATCH', body: { guide } });
 
-export const addDevice = (body: NewDevice) =>
-  callApi('/equipment', Device, { method: 'POST', body });
+export const addDevice = (company: string, body: NewDevice) =>
+  callApi('/equipment', Device, { company, method: 'POST', body });
 
-export const changeDevice = (id: string, body: DeviceChanges) =>
-  callApi(`/equipment/${id}`, Device, { method: 'PATCH', body });
+export const changeDevice = (company: string, id: string, body: DeviceChanges) =>
+  callApi(`/equipment/${id}`, Device, { company, method: 'PATCH', body });
 
-export const setDeviceStatus = (id: string, status: Status) =>
-  callApi(`/equipment/${id}/status`, Device, { method: 'PUT', body: { status } });
+export const setDeviceStatus = (company: string, id: string, status: Status) =>
+  callApi(`/equipment/${id}/status`, Device, { company, method: 'PUT', body: { status } });
 
 /** `null` lets it move around. */
-export const moveDevice = (id: string, roomId: string | null) =>
-  callApi(`/equipment/${id}/room`, Device, { method: 'PUT', body: { roomId } });
+export const moveDevice = (company: string, id: string, roomId: string | null) =>
+  callApi(`/equipment/${id}/room`, Device, { company, method: 'PUT', body: { roomId } });

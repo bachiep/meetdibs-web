@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
-import { actOnDevice, ADMIN, adminEntries, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import {
+  actOnDevice,
+  ADMIN,
+  adminEntries,
+  asPage,
+  checkFit,
+  heading,
+  inCompany,
+  ORGANIZER,
+  signIn,
+} from './helpers';
 
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
 
@@ -128,7 +138,7 @@ test('TC-2-96 searching and choosing a kind stay in the address', async ({ page 
 
   await kinds.getByRole('button', { name: /^Tất cả/ }).click();
   await page.getByRole('link', { name: 'Trang sau' }).click();
-  await expect(page).toHaveURL('/equipment?q=-00&page=2');
+  await expect(page).toHaveURL(await inCompany(page, '/equipment?q=-00&page=2'));
   await field.fill('không có thiết bị này');
   await expect(page.getByText('Không có thiết bị nào khớp.')).toBeVisible();
   await page.getByRole('link', { name: 'Xem tất cả thiết bị' }).click();
@@ -173,7 +183,7 @@ test('AC-US14-07 TC-2-116 a new device gets the next free code of its kind', asy
   const typeId = await type.inputValue();
   const other = await page.request.post('/api/v1/equipment', {
     data: { typeId, assetCode: taken, name: 'Loa của người khác' },
-    headers: { Origin: new URL(page.url()).origin },
+    headers: asPage(page),
   });
   expect(other.ok()).toBe(true);
   await dialog.getByLabel('Tên thiết bị').fill('Loa thử');

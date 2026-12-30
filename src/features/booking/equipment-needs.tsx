@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Minus, Plus } from 'lucide-react';
+import { useCompany } from '../../shared/company';
 import { equipmentKey, listTypes } from '../../shared/equipment-api';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import type { Need } from './need';
@@ -11,7 +12,11 @@ export function EquipmentNeeds({
   value: Need['equipment'];
   onChange: (items: Need['equipment']) => void;
 }) {
-  const types = useQuery({ queryKey: [...equipmentKey, 'types'], queryFn: listTypes });
+  const { company } = useCompany();
+  const types = useQuery({
+    queryKey: [...equipmentKey, 'types'],
+    queryFn: () => listTypes(company),
+  });
   function choose(typeId: string, count: number) {
     const rest = value.filter((e) => e.typeId !== typeId);
     onChange(count ? [...rest, { typeId, count }] : rest);

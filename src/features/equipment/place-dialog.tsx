@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
+import { useCompany } from '../../shared/company';
 import { Button } from '../../shared/ui/button';
 import { Dialog } from '../../shared/ui/dialog';
 import { SelectField } from '../../shared/ui/field';
@@ -22,15 +23,16 @@ interface PlaceDialogProps {
 /** Builds a device into a room, or lets it move around again. */
 export function PlaceDialog({ device, onSaved, onClose }: PlaceDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { company } = useCompany();
   const before = device.room?.id ?? '';
   const [roomId, setRoomId] = useState(before);
-  const rooms = useQuery({ queryKey: [...roomsKey, 'all'], queryFn: listAllRooms });
+  const rooms = useQuery({ queryKey: [...roomsKey, 'all'], queryFn: () => listAllRooms(company) });
   const upcoming = useQuery({
     queryKey: ['upcoming', 'equipment', device.id],
-    queryFn: () => listUpcoming('equipment', device.id),
+    queryFn: () => listUpcoming(company, 'equipment', device.id),
   });
   const save = useSubmit({
-    mutationFn: () => moveDevice(device.id, roomId || null),
+    mutationFn: () => moveDevice(company, device.id, roomId || null),
     onSuccess: (saved) => {
       onSaved(saved);
       dialog.current?.close();

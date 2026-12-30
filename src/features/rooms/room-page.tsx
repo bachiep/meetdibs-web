@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CircleDot, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
+import { useCompany } from '../../shared/company';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
@@ -20,6 +21,7 @@ export const RoomPage = () => <WithRoom>{(room) => <RoomDetails room={room} />}<
 
 function RoomDetails({ room }: { room: Room }) {
   const { user } = useSession();
+  const { company, inCompany } = useCompany();
   const { isSaved } = (useLocation().state ?? {}) as { isSaved?: boolean };
   const client = useQueryClient();
   const [isChanging, setChanging] = useState(false);
@@ -76,7 +78,7 @@ function RoomDetails({ room }: { room: Room }) {
       <div className={styles.actions}>
         {user?.roles.includes('ADMIN') && (
           <>
-            <ButtonLink to={`/rooms/${room.id}/edit`}>
+            <ButtonLink to={inCompany(`/rooms/${room.id}/edit`)}>
               <Pencil />
               Sửa phòng
             </ButtonLink>
@@ -91,7 +93,7 @@ function RoomDetails({ room }: { room: Room }) {
             </Button>
           </>
         )}
-        <ButtonLink to="/rooms">Tất cả phòng</ButtonLink>
+        <ButtonLink to={inCompany('/rooms')}>Tất cả phòng</ButtonLink>
       </div>
       <div className={styles.advice}>
         <DeviceGuides types={room.equipment.map(({ type }) => type)} />
@@ -101,7 +103,7 @@ function RoomDetails({ room }: { room: Room }) {
         <StatusDialog
           kind="rooms"
           target={room}
-          save={(status: Status) => setRoomStatus(room.id, status)}
+          save={(status: Status) => setRoomStatus(company, room.id, status)}
           onSaved={(saved) => {
             client.setQueryData(roomKey(saved.id), saved);
             void client.invalidateQueries({ queryKey: roomsKey });

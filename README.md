@@ -2,7 +2,7 @@
 
 Giao diện của MeetDibs, nền tảng đặt phòng họp nội bộ. API, database và phần giới thiệu dự án ở repo [meetdibs-api](https://github.com/bachiep/meetdibs-api).
 
-**Trạng thái:** có đăng nhập, tài khoản, danh sách người dùng, đổi vai trò, quản lý phòng, thiết bị và nội quy, tìm phòng trống. Chưa có màn hình đặt phòng và lịch, dù API đã có.
+**Trạng thái:** có đăng nhập, chọn và đổi công ty, tài khoản, danh sách người dùng, đổi vai trò, quản lý phòng, thiết bị và nội quy, tìm phòng trống. Chưa có màn hình đặt phòng và lịch, dù API đã có.
 
 React + Vite. Nginx phục vụ trang web và chuyển `/api` sang API, nên trình duyệt chỉ thấy một địa chỉ: cookie đăng nhập hoạt động bình thường, không cần CORS.
 
@@ -22,6 +22,8 @@ e2e/                Test trên trình duyệt thật, cỡ điện thoại và m
 docker/             Cấu hình Nginx và kiểm tra nhanh sau khi chạy
 ```
 
+- Mọi trang trong công ty nằm dưới `/c/<mã công ty>/`, nên hai tab mở được hai công ty. Hàm gọi API của công ty nhận mã công ty ở tham số đầu và gửi kèm header `Company-Id`.
+- Mỗi công ty có một `QueryClient` riêng, bỏ đi khi rời công ty (`src/app/in-company.tsx`). Dữ liệu của tài khoản, gồm phiên và danh sách công ty, nằm ở `QueryClient` ngoài cùng.
 - Chỉ gọi một chiều: `app` → `features` → `shared`.
 - Chức năng muốn dùng chức năng khác thì phải khai báo ở `featureUses` trong `eslint.config.js`, và không được gọi vòng. Không khai báo thì ESLint báo lỗi.
 

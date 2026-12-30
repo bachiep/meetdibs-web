@@ -4,6 +4,7 @@ import {
   adminEntries,
   checkFit,
   heading,
+  inCompany,
   openRoles,
   ORGANIZER,
   PASSWORD,
@@ -14,7 +15,7 @@ import {
 test('TC-1-17 the page number survives a reload', async ({ page }) => {
   await signIn(page, ADMIN.email, '/users');
   await page.getByRole('link', { name: 'Trang sau' }).click();
-  await expect(page).toHaveURL('/users?page=2');
+  await expect(page).toHaveURL(await inCompany(page, '/users?page=2'));
   await page.reload();
   await expect(page.getByText('Trang 2/2')).toBeVisible();
   await expect(page.getByRole('row', { name: /Đổi vai trò/ })).toHaveCount(10);

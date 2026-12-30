@@ -3,6 +3,7 @@ import { ArrowRightLeft, CircleDot, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
+import { useCompany } from '../../shared/company';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { DevicePicture } from '../../shared/ui/device-picture';
 import { Menu } from '../../shared/ui/menu';
@@ -41,12 +42,13 @@ export function EquipmentPage() {
   const [address, setAddress] = useSearchParams();
   const search = readSearch(address);
   const client = useQueryClient();
+  const { company } = useCompany();
   const [opened, setOpened] = useState<Opened | null>(null);
   const [savedName, setSavedName] = useState<string | null>(null);
-  const types = useQuery({ queryKey: typesKey, queryFn: listTypes });
+  const types = useQuery({ queryKey: typesKey, queryFn: () => listTypes(company) });
   const devices = useQuery({
     queryKey: [...equipmentKey, search],
-    queryFn: () => listDevices(search),
+    queryFn: () => listDevices(company, search),
     placeholderData: keepPreviousData, // the list stays while the next one is on its way
   });
   const failed = [devices, types].find((query) => query.error);
@@ -106,7 +108,7 @@ export function EquipmentPage() {
           kind="equipment"
           target={opened.device}
           isBuiltIn={opened.device.room !== null}
-          save={(status: Status) => setDeviceStatus(opened.device.id, status)}
+          save={(status: Status) => setDeviceStatus(company, opened.device.id, status)}
           {...dialog}
         />
       )}
@@ -121,18 +123,19 @@ interface DevicesProps {
 }
 
 function Devices({ devices, search, onOpen }: DevicesProps) {
+  const { inCompany } = useCompany();
   if (devices.length === 0) {
     return (
       <PageState picture="free">
         {search.page > 1 ? (
           <>
             <p>Trang này không có thiết bị nào.</p>
-            <ButtonLink to="/equipment">Về trang 1</ButtonLink>
+            <ButtonLink to={inCompany('/equipment')}>Về trang 1</ButtonLink>
           </>
         ) : search.q || search.typeId ? (
           <>
             <p>Không có thiết bị nào khớp.</p>
-            <ButtonLink to="/equipment">Xem tất cả thiết bị</ButtonLink>
+            <ButtonLink to={inCompany('/equipment')}>Xem tất cả thiết bị</ButtonLink>
           </>
         ) : (
           <p>Chưa có thiết bị nào.</p>

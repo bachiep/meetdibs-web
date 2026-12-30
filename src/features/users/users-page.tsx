@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { useCompany } from '../../shared/company';
 import { Avatar } from '../../shared/ui/avatar';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
@@ -15,11 +16,15 @@ import { listUsers, PAGE_SIZE, usersKey, type User } from './users-api';
 import styles from './users.module.css';
 
 export function UsersPage() {
+  const { company } = useCompany();
   const [search] = useSearchParams();
   const page = readPage(search.get('page'));
   const [edited, setEdited] = useState<User | null>(null);
   const [savedName, setSavedName] = useState<string | null>(null);
-  const users = useQuery({ queryKey: [...usersKey, page], queryFn: () => listUsers(page) });
+  const users = useQuery({
+    queryKey: [...usersKey, page],
+    queryFn: () => listUsers(company, page),
+  });
 
   return (
     <section className={styles.page}>
@@ -54,11 +59,12 @@ export function UsersPage() {
 }
 
 function UserList({ users, onEdit }: { users: User[]; onEdit: (user: User) => void }) {
+  const { inCompany } = useCompany();
   if (users.length === 0) {
     return (
       <PageState picture="free">
         <p>Trang này không có người dùng nào.</p>
-        <ButtonLink to="/users">Về trang 1</ButtonLink>
+        <ButtonLink to={inCompany('/users')}>Về trang 1</ButtonLink>
       </PageState>
     );
   }

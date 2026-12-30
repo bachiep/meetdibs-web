@@ -27,6 +27,17 @@ test('returns the data and sends the body as JSON', async () => {
   );
 });
 
+test('TC-N1-09 says which company a request is about', async () => {
+  const fetch = reply(200, an);
+  await callApi('/rooms', z.unknown(), { company: 'a', method: 'POST', body: {} });
+  expect(fetch).toHaveBeenCalledWith(
+    '/api/v1/rooms',
+    expect.objectContaining({
+      headers: { 'Company-Id': 'a', 'Content-Type': 'application/json' },
+    }),
+  );
+});
+
 test('passes on the error of the API', async () => {
   reply(429, {
     code: 'RATE_LIMITED',

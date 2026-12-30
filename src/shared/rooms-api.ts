@@ -29,31 +29,35 @@ export type Status = Room['status'];
 export const roomsKey = ['rooms'] as const;
 export const roomKey = (id: string) => [...roomsKey, 'one', id] as const;
 
-export const listRooms = (page: number) =>
-  callApi(`/rooms?page=${page}&pageSize=${PAGE_SIZE}`, RoomList);
+export const listRooms = (company: string, page: number) =>
+  callApi(`/rooms?page=${page}&pageSize=${PAGE_SIZE}`, RoomList, { company });
 
 /** For choosing a room: every page, however many there are. */
-export async function listAllRooms(): Promise<Room[]> {
+export async function listAllRooms(company: string): Promise<Room[]> {
   const rooms: Room[] = [];
   for (let page = 1; ; page++) {
-    const { items, total } = await callApi(`/rooms?page=${page}&pageSize=100`, RoomList);
+    const { items, total } = await callApi(`/rooms?page=${page}&pageSize=100`, RoomList, {
+      company,
+    });
     rooms.push(...items);
     if (items.length === 0 || rooms.length >= total) return rooms;
   }
 }
 
-export const getRoom = (id: string) => callApi(`/rooms/${encodeURIComponent(id)}`, Room);
+export const getRoom = (company: string, id: string) =>
+  callApi(`/rooms/${encodeURIComponent(id)}`, Room, { company });
 
 /** Every field an administrator can fill in; `null` means left empty. */
 export type RoomInput = Required<ApiRoomInput>;
 
-export const addRoom = (body: RoomInput) => callApi('/rooms', Room, { method: 'POST', body });
+export const addRoom = (company: string, body: RoomInput) =>
+  callApi('/rooms', Room, { company, method: 'POST', body });
 
-export const changeRoom = (id: string, body: Partial<RoomInput>) =>
-  callApi(`/rooms/${id}`, Room, { method: 'PATCH', body });
+export const changeRoom = (company: string, id: string, body: Partial<RoomInput>) =>
+  callApi(`/rooms/${id}`, Room, { company, method: 'PATCH', body });
 
-export const setRoomStatus = (id: string, status: Status) =>
-  callApi(`/rooms/${id}/status`, Room, { method: 'PUT', body: { status } });
+export const setRoomStatus = (company: string, id: string, status: Status) =>
+  callApi(`/rooms/${id}/status`, Room, { company, method: 'PUT', body: { status } });
 
 export const statusNames: Record<Status, string> = {
   ACTIVE: 'Đang hoạt động',
