@@ -8,13 +8,7 @@ import { Button, ButtonLink } from '../../shared/ui/button';
 import { LoadFailed, Loading, PageTitle } from '../../shared/ui/page';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { mayBook, useSession } from '../auth/session';
-import {
-  availabilityKey,
-  checkInWindow,
-  findRooms,
-  reasonText,
-  type MyMeeting,
-} from '../booking/booking-api';
+import { availabilityKey, findRooms, reasonText, type MyMeeting } from '../booking/booking-api';
 import {
   asQuery,
   asSearch,
@@ -191,9 +185,8 @@ function Next({
   now: Date;
 }) {
   const { inCompany } = useCompany();
-  const { startAt, endAt, state } = meeting;
-  const { from } = checkInWindow(meeting, new Date(startAt));
-  const at = (moment: string | Date) => toVietnam(new Date(moment)).time;
+  const { startAt, endAt, state, checkIn } = meeting;
+  const at = (moment: string) => toVietnam(new Date(moment)).time;
   const isIn = state === 'CHECKED_IN' || state === 'IN_PROGRESS';
   return (
     <Hero
@@ -211,7 +204,9 @@ function Next({
         {at(startAt)} – {at(endAt)},{' '}
         {[meeting.room.name, meeting.room.location].filter(Boolean).join(', ')}
       </p>
-      {!isIn && now < from && <p>Nhận phòng được từ {at(from)}</p>}
+      {!isIn && now.getTime() < Date.parse(checkIn.opensAt) && (
+        <p>Nhận phòng được từ {at(checkIn.opensAt)}</p>
+      )}
       <ButtonLink kind="primary" to={inCompany(`/meetings/${meeting.id}`)}>
         Xem cuộc họp
       </ButtonLink>

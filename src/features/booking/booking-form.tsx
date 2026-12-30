@@ -2,11 +2,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, MapPin, Users } from 'lucide-react';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { ApiFailure } from '../../shared/api';
+import { isNoAnswer } from '../../shared/api';
 import { useCompany } from '../../shared/company';
 import { equipmentKey, listTypes, typesKey } from '../../shared/equipment-api';
 import { hasProblem } from '../../shared/field-problem';
-import { roomsKey, type Room } from '../../shared/rooms-api';
+import type { Room } from '../../shared/rooms-api';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { EquipmentList } from '../../shared/ui/equipment-list';
 import { Field } from '../../shared/ui/field';
@@ -18,12 +18,14 @@ import { HouseRules } from '../rules/house-rules';
 import {
   availabilityKey,
   bookRoom,
+  changeMeeting,
   findRooms,
   freeDevices,
   isMeetingUrl,
   meetingsKey,
   myMeetings,
   periodOf,
+  WRONG_LINK,
   type Meeting,
 } from './booking-api';
 import { BookingMessage } from './booking-message';
@@ -45,6 +47,7 @@ import { DayField, PeopleField } from './need-fields';
 import { DEVICE_GONE, problemOf } from './problem';
 import { RoomHero } from './room-hero';
 import { TimePicker } from './time-picker';
+import { useRefresh } from './use-meeting';
 import { TOO_FAR, useNeedForm, useSchedule } from './use-need-form';
 import booking from './booking.module.css';
 import styles from './room-booking.module.css';
@@ -60,21 +63,19 @@ export interface Draft {
 export interface BookedMeeting {
   meeting: Meeting;
   isEarlier: boolean;
-  bookedAt: Date;
   people: number;
 }
 
-/** Also when a server in between answered instead of the API: then nobody knows either. */
-const isNoAnswer = (error: Error) =>
-  error instanceof ApiFailure && ['NETWORK', 'INTERNAL_ERROR'].includes(error.code);
-
 export function BookingForm({
   room: loaded,
+  moving,
   draft,
   edit,
   onBooked,
 }: {
   room: Room;
+  /** The meeting that moves here; without it a new one is made. */
+  moving: Meeting | undefined;
   draft: Draft;
   edit: (patch: Partial<Draft>) => void;
   onBooked: (booked: BookedMeeting) => void;
@@ -88,11 +89,13 @@ export function BookingForm({
   const { saved, need, preview, past } = form;
   const [isChecked, setChecked] = useState(false);
   const [areRulesOpen, setRulesOpen] = useState(false);
-  const canBook = mayBook(user);
+  const canBook = moving !== undefined || mayBook(user);
+  const [firstVersion] = useState(moving?.version);
+  const refresh = useRefresh();
 
   const start = minute(need.time);
   const crossesMidnight = start + need.minutes > 1440;
-  const { day, after, rooms } = useSchedule(saved.date, form.hasDate, crossesMidnight);
+  const { day, after, rooms } = useSchedule(saved.date, form.hasDate, crossesMidnight, moving?.id);
   // The schedule is asked for again every minute, so it knows best what the room is like now.
   const room = rooms.find(({ id }) => id === loaded.id) ?? { ...loaded, busy: [] };
   const isBusy = taken(room, start, need.minutes) !== undefined;
@@ -111,8 +114,8 @@ export function BookingForm({
     enabled: wants,
   });
   const free = useQuery({
-    queryKey: [...equipmentKey, 'availability', period],
-    queryFn: () => freeDevices(company, period),
+    queryKey: [...equipmentKey, 'availability', period, moving?.id],
+    queryFn: () => freeDevices(company, period, moving?.id),
     enabled: canBook && wants && form.isValid && !preview,
     refetchInterval: 60000,
   });
@@ -122,21 +125,32 @@ export function BookingForm({
 
   const request = useSubmit({
     mutationFn: async () => {
-      const result = await bookRoom(company, {
-        requestKey: draft.requestKey,
+      const wanted = {
         roomId: room.id,
-        title: draft.title.trim(),
         ...period,
         expectedAttendees: saved.people,
-        meetingUrl: draft.link.trim() || null,
         equipment: brought.map(({ typeId, extra }) => ({ typeId, count: extra })),
-      });
-      return { ...result, bookedAt: new Date(), people: saved.people };
+      };
+      const result = moving
+        ? {
+            meeting: await changeMeeting(company, moving.id, {
+              version: moving.version,
+              ...wanted,
+            }),
+            isEarlier: false,
+          }
+        : await bookRoom(company, {
+            requestKey: draft.requestKey,
+            title: draft.title.trim(),
+            meetingUrl: draft.link.trim() || null,
+            ...wanted,
+          });
+      return { ...result, people: saved.people };
     },
     onSuccess: (result) => {
-      forgetNeed(client);
+      if (!moving) forgetNeed(client);
       onBooked(result);
-      void refresh();
+      void refresh(result.meeting);
     },
     onError: async (error) => {
       edit({ isUnsure: isNoAnswer(error) });
@@ -144,13 +158,6 @@ export function BookingForm({
       if (!isNoAnswer(error)) await refresh();
     },
   });
-  const refresh = () =>
-    Promise.all(
-      [roomsKey, availabilityKey, [...equipmentKey, 'availability'], meetingsKey].map((queryKey) =>
-        client.invalidateQueries({ queryKey }),
-      ),
-    );
-
   const busy = !isBusy ? 'no' : seenFree === chosen ? 'justNow' : 'yes';
   const problem =
     problemOf(room, need.people, devices, busy) ??
@@ -166,10 +173,11 @@ export function BookingForm({
   const mine = useQuery({
     queryKey: [...meetingsKey, saved.date, lastDay],
     queryFn: () => myMeetings(company, saved.date, lastDay),
-    enabled: canBook && form.hasDate,
+    enabled: canBook && form.hasDate && (!moving || moving.organizer.id === user?.id),
   });
   const clash = mine.data?.items.find(
-    ({ state, myResponse, startAt, endAt }) =>
+    ({ id, state, myResponse, startAt, endAt }) =>
+      id !== moving?.id &&
       state !== 'CANCELLED' &&
       myResponse !== 'DECLINED' &&
       Date.parse(startAt) < Date.parse(period.endAt) &&
@@ -184,7 +192,7 @@ export function BookingForm({
       : undefined;
   const dateError =
     form.fields.dateError ?? (hasProblem(error, 'startAt', 'TOO_FAR') ? TOO_FAR : undefined);
-  const isTitleMissing = isChecked && !draft.title.trim();
+  const isTitleMissing = !moving && isChecked && !draft.title.trim();
   const isLinkWrong = isChecked && draft.link.trim() !== '' && !isMeetingUrl(draft.link.trim());
 
   const toFirstError = () =>
@@ -226,10 +234,12 @@ export function BookingForm({
   };
 
   const label = request.isSending
-    ? 'Đang đặt…'
+    ? moving
+      ? 'Đang đổi…'
+      : 'Đang đặt…'
     : draft.isUnsure
       ? 'Kiểm tra lại'
-      : (problem?.button ?? `Đặt ${hoursOf(need)}`);
+      : (problem?.button ?? `${moving ? 'Đổi sang' : 'Đặt'} ${hoursOf(need)}`);
 
   return (
     <section>
@@ -299,14 +309,16 @@ export function BookingForm({
 
           {canBook ? (
             <>
-              <Field
-                label="Nội dung họp"
-                autoComplete="off"
-                maxLength={200}
-                value={draft.title}
-                onChange={(event) => edit({ title: event.target.value })}
-                error={isTitleMissing ? 'Nhập nội dung họp.' : undefined}
-              />
+              {!moving && (
+                <Field
+                  label="Nội dung họp"
+                  autoComplete="off"
+                  maxLength={200}
+                  value={draft.title}
+                  onChange={(event) => edit({ title: event.target.value })}
+                  error={isTitleMissing ? 'Nhập nội dung họp.' : undefined}
+                />
+              )}
               <div className={`${booking.page} ${styles.needs}`}>
                 <PeopleField {...fields} />
                 {fields.peopleError && <p id="peopleError">{fields.peopleError}</p>}
@@ -323,22 +335,22 @@ export function BookingForm({
                   </ul>
                 )}
               </div>
-              <Field
-                label="Link họp online, nếu có người dự từ xa"
-                type="url"
-                autoComplete="off"
-                placeholder="https://"
-                maxLength={2048}
-                value={draft.link}
-                onChange={(event) => edit({ link: event.target.value })}
-                error={
-                  isLinkWrong
-                    ? 'Link phải bắt đầu bằng https://, không có khoảng trắng.'
-                    : undefined
-                }
-              />
+              {!moving && (
+                <Field
+                  label="Link họp online, nếu có người dự từ xa"
+                  type="url"
+                  autoComplete="off"
+                  placeholder="https://"
+                  maxLength={2048}
+                  value={draft.link}
+                  onChange={(event) => edit({ link: event.target.value })}
+                  error={isLinkWrong ? WRONG_LINK : undefined}
+                />
+              )}
               <div ref={messageElement} className={styles.message}>
                 <BookingMessage
+                  moving={moving}
+                  isStale={moving?.version !== firstVersion}
                   isUnsure={draft.isUnsure}
                   problem={problem}
                   others={others.data?.rooms.filter(({ id }) => id !== room.id).slice(0, 3)}

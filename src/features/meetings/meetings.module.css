@@ -238,6 +238,12 @@ dialog .picture {
   gap: var(--s2);
 }
 
+.news {
+  display: block;
+  margin: var(--s1) 0;
+  font-weight: 600;
+}
+
 .columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

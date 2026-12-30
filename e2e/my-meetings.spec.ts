@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   ADMIN,
-  asPage,
   checkFit,
   fillSignIn,
   heading,
@@ -11,21 +10,21 @@ import {
   ORGANIZER,
   signIn,
 } from './helpers';
+import {
+  at,
+  book,
+  dayAfter,
+  freeMonday,
+  idOf,
+  isPhone,
+  minutesFromNow,
+  sample,
+  today,
+} from './meetings';
 
 /** Only attends meetings. */
 const GUEST = 'nv11@meetdibs.test';
-const isPhone = () => test.info().project.name === 'phone';
 const main = (page: Page) => page.getByRole('main');
-
-const dayAfter = (date: string, days: number) =>
-  new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
-const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
-/** From week 1 on, a Monday after every day that `book-room.spec.ts` books in the same project. */
-function freeMonday(week: number) {
-  const day = dayAfter(today(), (isPhone() ? 39 : 69) + 7 * week);
-  return dayAfter(day, -((new Date(day).getUTCDay() + 6) % 7));
-}
-const at = (date: string, time: string) => new Date(`${date}T${time}:00+07:00`).toISOString();
 const short = (date: string) => {
   const [year, month, day] = date.split('-');
   return `${day}/${month}` + (year === today().slice(0, 4) ? '' : `/${year}`);
@@ -33,60 +32,10 @@ const short = (date: string) => {
 const dayList = (page: Page, weekday: string, date: string) =>
   main(page).getByRole('list', { name: `${weekday} ${short(date)}` });
 
-async function read<T>(page: Page, path: string): Promise<T> {
-  const answer = await page.request.get('/api/v1' + path, { headers: asPage(page) });
-  expect(answer.ok()).toBe(true);
-  return (await answer.json()) as T;
-}
-async function idOf(page: Page, path: string, name: string) {
-  const { items } = await read<{ items: { id: string; name: string }[] }>(page, path);
-  return items.find((item) => item.name === name)!.id;
-}
-
-/** Books straight through the API, and gives back the id. */
-async function book(
-  page: Page,
-  title: string,
-  startAt: string,
-  endAt: string,
-  more: { room?: string; meetingUrl?: string; device?: string } = {},
-) {
-  const { room = 'Hoa Lan', device, meetingUrl } = more;
-  const answer = await page.request.post('/api/v1/meetings', {
-    headers: asPage(page),
-    data: {
-      requestKey: crypto.randomUUID(),
-      roomId: await idOf(page, '/rooms?pageSize=100', room),
-      title,
-      startAt,
-      endAt,
-      expectedAttendees: 2,
-      ...(meetingUrl && { meetingUrl }),
-      ...(device && {
-        equipment: [{ typeId: await idOf(page, '/equipment-types', device), count: 1 }],
-      }),
-    },
-  });
-  expect(answer.ok(), await answer.text()).toBe(true);
-  return ((await answer.json()) as { id: string }).id;
-}
-
 /** What the list of meetings answers, whatever days are asked for. */
 async function answerMeetings(page: Page, items: object[]) {
   await page.route('**/api/v1/meetings?*', (route) => route.fulfill({ json: { items } }));
 }
-const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
-const sample = (title: string, startAt: string, endAt: string, more: object = {}) => ({
-  id: crypto.randomUUID(),
-  title,
-  startAt,
-  endAt,
-  state: 'UPCOMING',
-  room: { id: '00000000-0000-7000-8000-000000000001', name: 'Hoa Lan', location: 'Tầng 3' },
-  organizer: { id: '00000000-0000-7000-8000-000000000002', fullName: 'Lê Văn Chi' },
-  myResponse: 'ACCEPTED',
-  ...more,
-});
 
 /** Opens a meeting from the list of days, or from the box in the week. */
 async function openFrom(page: Page, weekday: string, date: string, title: string) {
@@ -320,7 +269,7 @@ test('TC-3-09 TC-3-65 the meeting page joins online and says what to fetch', asy
   await expect(main(page)).toContainText(/Webcam.*, mã WC-\d{3}/);
   await expect(page.getByRole('heading', { name: 'Hướng dẫn dùng thiết bị' })).toBeVisible();
   // Nothing that does not work yet.
-  await expect(page.getByRole('button', { name: /Hủy|Sửa|Nhận phòng/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Nhận phòng/ })).toHaveCount(0);
   await checkFit(page);
 
   const join = page.getByRole('link', { name: 'Vào họp online (meet.google.com)' });

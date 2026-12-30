@@ -561,3 +561,20 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* A meeting is being moved: what it has now, above the search for something else. */
+.moving {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s6);
+  padding: 16px 20px;
+  border-radius: 24px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.moving p {
+  flex: 1 1 260px;
+}

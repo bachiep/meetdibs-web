@@ -11,6 +11,13 @@ const meeting = (id: string, start: string, end: string): MyMeeting => ({
   room: { id: 'room', name: 'Hoa Cúc', location: null },
   organizer: { id: 'an', fullName: 'An' },
   myResponse: null,
+  checkIn: {
+    opensAt: '2026-12-01T00:00:00.000Z',
+    deadline: '2026-12-01T00:25:00.000Z',
+    checkedInAt: null,
+    checkedOutAt: null,
+    releasedAt: null,
+  },
 });
 const parts = (date: string, meetings: MyMeeting[]) =>
   piecesOn(date, meetings).map(({ meeting: { id }, from, to }) => [id, from, to]);

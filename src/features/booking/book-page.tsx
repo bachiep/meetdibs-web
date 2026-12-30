@@ -18,6 +18,7 @@ import { NeedFields } from './need-fields';
 import { RoomCard } from './room-card';
 import { TimePicker, windowOf } from './time-picker';
 import { TOO_FAR, useNeedForm, useSchedule } from './use-need-form';
+import { WithMove } from './with-move';
 import styles from './booking.module.css';
 
 function describe(search: Pick<Search, 'date' | 'time' | 'minutes'>): string {
@@ -37,7 +38,9 @@ function whyNone(reason: NonNullable<Availability['noneBecause']>, search: Searc
   }
 }
 
-export function BookPage() {
+export const BookPage = () => <WithMove>{(moving) => <FindRoom isMove={!!moving} />}</WithMove>;
+
+function FindRoom({ isMove }: { isMove: boolean }) {
   const { company } = useCompany();
   const form = useNeedForm();
   const { saved, need, preview, change, past, isValid: canSearch } = form;
@@ -59,6 +62,7 @@ export function BookPage() {
     saved.date,
     form.hasDate,
     minute(need.time) + need.minutes > 1440 || result.data?.noneBecause === 'BUSY',
+    saved.meeting,
   );
   const data = canSearch && !timeError && !dateError && !result.error ? result.data : undefined;
   const complete = day.isSuccess && (minute(need.time) + need.minutes <= 1440 || after.isSuccess);
@@ -106,7 +110,7 @@ export function BookPage() {
       <header className={styles.head}>
         <div>
           <div className={styles.sr}>
-            <PageTitle>Đặt phòng</PageTitle>
+            <PageTitle>{isMove ? 'Đổi giờ, phòng' : 'Đặt phòng'}</PageTitle>
           </div>
           <h2 key={count}>{count}</h2>
           <p role="status">
