@@ -2,8 +2,8 @@ import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
 import styles from './button.module.css';
 
-/** `icon` is round and holds only an icon, so it needs an `aria-label`. */
-type Kind = 'primary' | 'plain' | 'icon';
+/** `lamp` is for booking, the one thing people come for. `icon` is round and holds only an icon, so it needs an `aria-label`. */
+type Kind = 'primary' | 'lamp' | 'plain' | 'icon';
 const look = (kind: Kind) =>
   kind === 'plain' ? styles.button : `${styles.button} ${styles[kind]}`;
 

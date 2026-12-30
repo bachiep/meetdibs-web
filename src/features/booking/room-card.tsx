@@ -4,7 +4,7 @@ import { Link, useViewTransitionState } from 'react-router';
 import { useCompany } from '../../shared/company';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { statusNames, roomKey } from '../../shared/rooms-api';
-import { clock, minute, taken, type Need, type DayRoom } from './need';
+import { asQuery, clock, minute, taken, type Need, type DayRoom } from './need';
 import { Timeline } from './timeline';
 import styles from './booking.module.css';
 const Picture = memo(function Picture({ room, lit }: { room: DayRoom; lit: boolean }) {
@@ -34,7 +34,7 @@ export function RoomCard({
   expanded: boolean;
   choose: (patch: Partial<Need>) => void;
 }) {
-  const to = useCompany().inCompany('/rooms/' + room.id);
+  const to = useCompany().inCompany(`/book/${room.id}?${asQuery(need)}`);
   const moving = useViewTransitionState(to);
   const client = useQueryClient();
   const start = minute(need.time);

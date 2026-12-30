@@ -8,11 +8,28 @@ export const asSearch = (need: Need): Search => ({
   ...need,
   equipment: need.equipment.map((e) => e.typeId + ':' + e.count),
 });
+/** The same need in an address, to keep it from page to page. */
+export function asQuery(need: Need): URLSearchParams {
+  const { date, time, minutes, people, equipment } = asSearch(need);
+  const query = new URLSearchParams({
+    date,
+    time,
+    minutes: String(minutes),
+    people: String(people),
+  });
+  for (const item of equipment) query.append('equipment', item);
+  return query;
+}
 export const dayAfter = (date: string, n = 1) =>
   new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 export const minute = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 export const clock = (m: number) =>
   String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+/** For example "23:00 – 00:30 hôm sau". */
+export function hoursOf({ time, minutes }: Pick<Need, 'time' | 'minutes'>): string {
+  const end = minute(time) + minutes;
+  return time + ' – ' + clock(end) + (end >= 1440 ? ' hôm sau' : '');
+}
 export function nowAtQuarter() {
   const ms = Date.now();
   return {
@@ -46,15 +63,11 @@ export function useNeed() {
   const [now] = useState(nowAtQuarter);
   const need = initial(params, now);
   function change(patch: Partial<Need>) {
-    const { date, time, minutes, people, equipment } = asSearch({ ...need, ...patch });
-    const next = new URLSearchParams({
-      date,
-      time,
-      minutes: String(minutes),
-      people: String(people),
+    setParams(asQuery({ ...need, ...patch }), {
+      replace: true,
+      preventScrollReset: true,
+      flushSync: true,
     });
-    for (const item of equipment) next.append('equipment', item);
-    setParams(next, { replace: true, preventScrollReset: true, flushSync: true });
   }
   return [need, change] as const;
 }

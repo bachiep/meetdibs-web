@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { clock, minute, taken, type DayRoom, type Need } from './need';
+import { clock, hoursOf, minute, taken, type DayRoom, type Need } from './need';
 import styles from './booking.module.css';
 const QUARTERS = ['00', '15', '30', '45'];
 const TIMES = Array.from({ length: 24 }, (_, hour) =>
@@ -28,6 +28,7 @@ export function TimePicker({
   onDone,
 }: {
   need: Need;
+  /** The rooms that could be used; the bars show how many of them are free. */
   rooms: DayRoom[];
   past: number;
   error: string | undefined;
@@ -84,8 +85,7 @@ export function TimePicker({
       onDone(value);
     } else onChange(value);
   }
-  const label = need.time + ' – ' + clock(end) + (end >= 1440 ? ' hôm sau' : '');
-  const candidates = rooms.filter((r) => r.status === 'ACTIVE' && r.capacity >= need.people);
+  const label = hoursOf(need);
   function handle(mode: Move, name: string) {
     return (
       <button
@@ -162,14 +162,13 @@ export function TimePicker({
           <span style={chosen} />
           {Array.from({ length: span / 15 }, (_, i) => {
             const t = first + 15 * i;
-            const free = candidates.filter((r) => !taken(r, t, 15)).length;
+            const free = rooms.filter((r) => !taken(r, t, 15)).length;
             return (
               <i
                 key={t}
                 title={clock(t) + ' · ' + free + ' phòng trống'}
                 style={{
-                  transform:
-                    'scaleY(' + (0.08 + (0.92 * free) / Math.max(1, candidates.length)) + ')',
+                  transform: 'scaleY(' + (0.08 + (0.92 * free) / Math.max(1, rooms.length)) + ')',
                   opacity: t < past ? 0.35 : 1,
                   background: t >= start && t < end ? 'var(--lamp)' : undefined,
                 }}
