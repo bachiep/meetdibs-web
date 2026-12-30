@@ -6,8 +6,8 @@ export const isPhone = () => test.info().project.name === 'phone';
 export const dayAfter = (date: string, days: number) =>
   new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 export const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
-/** From week 1 on, a Monday after every day that `book-room.spec.ts` books in the same project. */
-export function freeMonday(week: number) {
+/** A Monday after every day that `book-room.spec.ts` books in the same project. */
+export function freeMonday(week: 1 | 2 | 3) {
   const day = dayAfter(today(), (isPhone() ? 39 : 69) + 7 * week);
   return dayAfter(day, -((new Date(day).getUTCDay() + 6) % 7));
 }

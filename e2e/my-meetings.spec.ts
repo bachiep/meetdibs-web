@@ -88,7 +88,7 @@ test('TC-3-66 TC-3-76 everyone starts on today, and only some can book', async (
 test('TC-3-76 a link to a meeting opens it after signing in', async ({ page, browser }) => {
   const own = await browser.newPage();
   await signIn(own, ORGANIZER.email);
-  const day = freeMonday(0);
+  const day = dayAfter(freeMonday(2), 4);
   const id = await book(own, 'Họp từ link', at(day, '09:00'), at(day, '10:00'));
   await own.close();
   await signIn(page, ORGANIZER.email, `/meetings/${id}`);
