@@ -1,8 +1,9 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate, useLocation } from 'react-router';
 import { AccountPage } from '../features/auth/account-page';
 import { LoginPage } from '../features/auth/login-page';
 import { EquipmentPage } from '../features/equipment/equipment-page';
-import { FindRoomPage } from '../features/find-room/find-room-page';
+import { BookPage } from '../features/booking/book-page';
+import { useSession } from '../features/auth/session';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
 import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
@@ -14,6 +15,16 @@ import { Broken, NotFound } from './messages';
 import { findRoom } from './places';
 import { RequireRole } from './require-role';
 
+function LegacyRooms() {
+  const { user } = useSession();
+  const { pathname, search } = useLocation();
+  return pathname === '/rooms' && user?.roles.includes('ADMIN') ? (
+    <RoomsPage />
+  ) : (
+    <Navigate replace to={findRoom.to + search} />
+  );
+}
+
 export const router = createBrowserRouter([
   {
     ErrorBoundary: Broken,
@@ -24,8 +35,9 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to={findRoom.to} replace /> },
           { path: '/account', Component: AccountPage },
-          { path: '/rooms', Component: RoomsPage },
-          { path: '/rooms/find', Component: FindRoomPage },
+          { path: '/rooms', Component: LegacyRooms },
+          { path: '/rooms/find', Component: LegacyRooms },
+          { path: findRoom.to, Component: BookPage },
           { path: '/rooms/:id', Component: RoomPage },
           {
             path: '/rooms/new',

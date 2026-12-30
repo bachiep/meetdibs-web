@@ -7,7 +7,7 @@ const isPhone = (page: Page) => page.viewportSize()!.width <= 760;
 test('TC-2-88 an administrator reaches every page from the menu', async ({ page }) => {
   await signIn(page, ADMIN.email);
   if (isPhone(page)) {
-    await expect(menu(page)).toHaveText(['Tìm phòng', 'Quản lý', 'Tài khoản']);
+    await expect(menu(page)).toHaveText(['Đặt phòng', 'Quản lý', 'Tài khoản']);
     await menu(page).filter({ hasText: 'Quản lý' }).click();
     await expect(heading(page, 'Quản lý')).toBeVisible();
     const places = page.getByRole('navigation', { name: 'Quản lý' }).getByRole('link');
@@ -18,18 +18,18 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
     await expect(menu(page).filter({ hasText: 'Quản lý' })).toHaveAttribute('aria-current', 'true');
   } else {
     await expect(menu(page)).toHaveText([
-      'Tìm phòng',
+      'Đặt phòng',
       'Phòng',
       'Thiết bị',
       'Nội quy',
       'Người dùng',
       'Tài khoản',
     ]);
-    await menu(page).filter({ hasText: 'Tìm phòng' }).click();
-    await expect(heading(page, 'Tìm phòng trống')).toBeVisible();
+    await menu(page).filter({ hasText: 'Đặt phòng' }).click();
+    await expect(heading(page, 'Đặt phòng')).toBeVisible();
     // Only one place is the current one, although its address starts like the list of rooms.
     await expect(page.locator('nav[aria-label="Chính"] [aria-current="page"]')).toHaveText(
-      'Tìm phòng',
+      'Đặt phòng',
     );
     await checkFit(page);
   }
@@ -37,7 +37,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
 
 test('TC-2-89 an organizer sees no administrator entries', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await expect(menu(page)).toHaveText(['Tìm phòng', 'Phòng', 'Tài khoản']);
+  await expect(menu(page)).toHaveText(['Đặt phòng', 'Tài khoản']);
   await page.goto('/manage');
   await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();
 });
@@ -60,11 +60,11 @@ test('TC-2-91 pages with nothing to show have a picture, words and a way on', as
   await expect(picture).toHaveAttribute('data-picture', 'closed');
   await expect(page.getByRole('link', { name: 'Về trang đầu' })).toBeVisible();
 
-  await page.route('**/api/v1/rooms?*', (route) => route.abort());
+  await page.route('**/api/v1/rooms/availability?*', (route) => route.abort());
   await page.goto('/rooms');
   await expect(page.getByRole('alert')).toContainText('Không kết nối được');
   await expect(picture).toHaveAttribute('data-picture', 'offline');
-  await page.unroute('**/api/v1/rooms?*');
+  await page.unroute('**/api/v1/rooms/availability?*');
   await page.getByRole('button', { name: 'Thử lại' }).click();
   await expect(picture).toHaveCount(0);
 

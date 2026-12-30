@@ -28,10 +28,6 @@ export const Search = z.object({
 });
 export type Search = z.infer<typeof Search>;
 
-/** Reads the search from the address, or gives nothing when there is none. */
-export const searchIn = (address: URLSearchParams) =>
-  Search.safeParse({ ...Object.fromEntries(address), equipment: address.getAll('equipment') }).data;
-
 /** Given as a length and not an end, a meeting may go past midnight but never end too early. */
 export function periodOf({ date, time, minutes }: Pick<Search, 'date' | 'time' | 'minutes'>) {
   const start = fromVietnam(date, time);
@@ -65,3 +61,13 @@ export function reasonText({
     .filter(Boolean)
     .join(', ');
 }
+
+const Schedule = z.object({
+  rooms: z.array(
+    Room.extend({
+      busy: z.array(z.object({ startAt: z.iso.datetime(), endAt: z.iso.datetime() })),
+    }),
+  ),
+});
+export const scheduleOn = (date: string) => callApi('/rooms/schedule?date=' + date, Schedule);
+export type ScheduleRoom = z.infer<typeof Schedule>['rooms'][number];

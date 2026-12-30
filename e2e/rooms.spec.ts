@@ -3,9 +3,10 @@ import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 test('TC-2-58 everyone finds the rooms from the menu and opens one', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await page.getByRole('link', { name: 'Phòng', exact: true }).click();
-  await expect(page).toHaveURL('/rooms');
-  await expect(heading(page, 'Phòng họp')).toBeVisible();
+  await page.getByRole('link', { name: 'Đặt phòng', exact: true }).click();
+  await expect(page).toHaveURL(/\/book(\?|$)/);
+  await expect(heading(page, 'Đặt phòng')).toBeVisible();
+  await page.getByRole('button', { name: 'Dòng thời gian' }).click();
   const room = page.getByRole('listitem').filter({ hasText: 'Hoa Cúc' });
   await expect(room).toContainText('Tầng 3, 10 chỗ');
   await expect(room).toContainText('Máy chiếu');
@@ -18,7 +19,7 @@ test('TC-2-58 everyone finds the rooms from the menu and opens one', async ({ pa
   await expect(page.getByText('10 người')).toBeVisible();
   await expect(page.getByText('Đang hoạt động')).toBeVisible();
   await page.getByRole('link', { name: 'Tất cả phòng' }).click();
-  await expect(page).toHaveURL('/rooms');
+  await expect(page).toHaveURL(/\/book(\?|$)/);
 });
 
 test('TC-2-59 a room that does not exist says so', async ({ page }) => {
@@ -31,10 +32,12 @@ test('TC-2-59 a room that does not exist says so', async ({ page }) => {
 
 test('TC-2-60 a failed room list can be loaded again', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await page.route('**/api/v1/rooms?*', (route) => route.fulfill({ status: 500, body: 'oops' }));
+  await page.route('**/api/v1/rooms/availability?*', (route) =>
+    route.fulfill({ status: 500, body: 'oops' }),
+  );
   await page.goto('/rooms');
   await expect(page.getByRole('alert')).toContainText('Hệ thống gặp lỗi');
-  await page.unroute('**/api/v1/rooms?*');
+  await page.unroute('**/api/v1/rooms/availability?*');
   await page.getByRole('button', { name: 'Thử lại' }).click();
   await expect(page.getByRole('link', { name: 'Hoa Cúc' })).toBeVisible();
 });

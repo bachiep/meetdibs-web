@@ -190,6 +190,14 @@ main {
   animation: page-in 0.28s var(--ease) both;
 }
 
+::view-transition-group(selected-room) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease);
+}
+[data-changing='theme'] {
+  --room-transition: none;
+}
+
 /* Light and dark: the whole page at once, in a circle that grows from the button. */
 [data-changing='theme'] main {
   view-transition-name: none;

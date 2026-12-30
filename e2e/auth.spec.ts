@@ -3,14 +3,14 @@ import { ADMIN, adminEntries, fillSignIn, heading, ORGANIZER, PASSWORD, signIn }
 
 test('TC-1-07 an administrator lands on finding a room', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  await expect(page).toHaveURL('/rooms/find');
-  await expect(heading(page, 'Tìm phòng trống')).toBeVisible();
+  await expect(page).toHaveURL('/book');
+  await expect(heading(page, 'Đặt phòng')).toBeVisible();
 });
 
 test('TC-1-08 an organizer lands on finding a room, without the user menu', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await expect(page).toHaveURL('/rooms/find');
-  await expect(page.getByRole('link', { name: 'Tìm phòng' })).toHaveAttribute(
+  await expect(page).toHaveURL('/book');
+  await expect(page.getByRole('link', { name: 'Đặt phòng' })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -49,7 +49,7 @@ test('TC-1-11 two quick clicks send one request', async ({ page }) => {
   await page
     .getByRole('button', { name: 'Đăng nhập' })
     .evaluate((button: HTMLButtonElement) => (button.click(), button.click()));
-  await expect(page).toHaveURL('/rooms/find');
+  await expect(page).toHaveURL('/book');
   expect(requests).toBe(1);
 });
 
@@ -61,7 +61,7 @@ test('TC-1-12 signing in returns to the page that was asked for', async ({ page 
 
 test('TC-1-02 a return path to another site is ignored', async ({ page }) => {
   await signIn(page, ORGANIZER.email, '/login?next=//evil.test');
-  await expect(page).toHaveURL('/rooms/find');
+  await expect(page).toHaveURL('/book');
 });
 
 test('TC-1-13 after signing out, Back shows nothing of the old session', async ({ page }) => {
@@ -106,7 +106,7 @@ test('TC-1-16 an unknown address has a way back', async ({ page }) => {
   await page.goto('/khong-co');
   await expect(heading(page, 'Không tìm thấy trang')).toBeVisible();
   await page.getByRole('link', { name: 'Về trang đầu' }).click();
-  await expect(page).toHaveURL('/rooms/find');
+  await expect(page).toHaveURL('/book');
 });
 
 test('a server that cannot be reached is not mistaken for being signed out', async ({ page }) => {
