@@ -55,6 +55,11 @@ export function nowAtQuarter() {
     next: toVietnam(new Date(Math.ceil(ms / 900000) * 900000)),
   };
 }
+/** From the quarter of an hour that is running, for using a room at once. */
+export function rightNow(now: Date, minutes: number, people: number): Need {
+  const { date, time } = toVietnam(now);
+  return { date, time: clock(Math.floor(minute(time) / 15) * 15), minutes, people, equipment: [] };
+}
 function initial(params: URLSearchParams, { today, next }: ReturnType<typeof nowAtQuarter>): Need {
   const get = (field: keyof Search) => Search.shape[field].safeParse(params.get(field)).data;
   const date = Search.shape.date.safeParse(params.get('date')).data;

@@ -238,6 +238,13 @@ dialog .picture {
   gap: var(--s2);
 }
 
+.steps {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-left: 22px;
+}
+
 .news {
   display: block;
   margin: var(--s1) 0;

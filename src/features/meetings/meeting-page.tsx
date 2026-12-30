@@ -10,6 +10,7 @@ import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page'
 import { useMeeting } from '../booking/use-meeting';
 import { DeviceGuides } from '../rules/device-guides';
 import { MeetingActions } from './meeting-actions';
+import { RoomClaim } from './room-claim';
 import { MeetingRoom, MeetingSummary } from './meeting-summary';
 import styles from './meetings.module.css';
 
@@ -40,6 +41,7 @@ export function MeetingPage() {
           <PageTitle>{meeting.title}</PageTitle>
           {isSaved && <Notice kind="done">Đã lưu thay đổi.</Notice>}
           <MeetingSummary meeting={meeting} />
+          <RoomClaim meeting={meeting} />
           <MeetingActions meeting={meeting} onSaved={setSaved} />
           <DeviceGuides types={meeting.equipment.map(({ type }) => type)} />
         </div>

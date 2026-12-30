@@ -52,8 +52,20 @@
   letter-spacing: -0.035em;
 }
 
-.words > a {
+.words > a,
+.actions {
   margin-top: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* The hero is always light, so a plain button needs its own surface. */
+.actions > a {
+  background: var(--panel);
 }
 
 .picture {

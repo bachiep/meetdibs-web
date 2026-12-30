@@ -9,38 +9,25 @@ import { LoadFailed, Loading, PageTitle } from '../../shared/ui/page';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { mayBook, useSession } from '../auth/session';
 import { availabilityKey, findRooms, reasonText, type MyMeeting } from '../booking/booking-api';
-import {
-  asQuery,
-  asSearch,
-  clock,
-  hoursOf,
-  minute,
-  type DayRoom,
-  type Need,
-} from '../booking/need';
+import { asQuery, asSearch, hoursOf, minute, rightNow, type DayRoom } from '../booking/need';
 import { RoomCard } from '../booking/room-card';
 import { useSchedule } from '../booking/use-need-form';
 import { MeetingRows } from '../meetings/day-list';
+import { RoomClaim } from '../meetings/room-claim';
 import { isOff, isOver } from '../meetings/states';
 import { useMyMeetings } from '../meetings/use-meetings';
 import { piecesOn } from '../meetings/week';
 import { untilText } from './until';
 import styles from './today.module.css';
 
-/** Half an hour for two, from the quarter of an hour that is running. */
-function rightNow({ date, time }: { date: string; time: string }): Need {
-  const start = clock(Math.floor(minute(time) / 15) * 15);
-  return { date, time: start, minutes: 30, people: 2, equipment: [] };
-}
-
 /** The first page: where to be next, and which rooms can be used at once. */
 export function TodayPage() {
   const { company, inCompany } = useCompany();
   const { user } = useSession();
   const now = useNow();
-  const { date: today, time } = toVietnam(now);
+  const today = toVietnam(now).date;
   const meetings = useMyMeetings(today, today);
-  const need = rightNow({ date: today, time });
+  const need = rightNow(now, 30, 2);
   const search = asSearch(need);
   const free = useQuery({
     queryKey: [...availabilityKey, search],
@@ -207,9 +194,10 @@ function Next({
       {!isIn && now.getTime() < Date.parse(checkIn.opensAt) && (
         <p>Nhận phòng được từ {at(checkIn.opensAt)}</p>
       )}
-      <ButtonLink kind="primary" to={inCompany(`/meetings/${meeting.id}`)}>
-        Xem cuộc họp
-      </ButtonLink>
+      <div className={styles.actions}>
+        <RoomClaim meeting={meeting} />
+        <ButtonLink to={inCompany(`/meetings/${meeting.id}`)}>Xem cuộc họp</ButtonLink>
+      </div>
     </Hero>
   );
 }

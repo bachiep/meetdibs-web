@@ -18,7 +18,9 @@ export function SignedIn() {
   if (!companies) {
     const { isLeaving } = (location.state ?? {}) as { isLeaving?: boolean };
     const next = encodeURIComponent(location.pathname + location.search);
-    return <Navigate to={isLeaving ? '/login' : `/login?next=${next}`} replace />;
+    // What stands after `#`, such as the code of a room, stays there: that part is never sent.
+    const to = isLeaving ? '/login' : `/login?next=${next}${location.hash}`;
+    return <Navigate to={to} replace />;
   }
   return <Outlet />;
 }
