@@ -347,6 +347,33 @@ test('TC-3-75 everyone sees when the room is taken; who only attends is told why
   await guest.close();
 });
 
+test('TC-3-55 AC-KT12-05 a free hour on the timeline leads to that room at that hour', async ({
+  page,
+  browser,
+}) => {
+  const date = freeDay(11);
+  await takeAsOther(browser, 'Hoa Mai', date, '13:00', '14:00');
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/book' + query({ date, time: '09:00', people: 2 }));
+  await page.getByRole('button', { name: 'Dòng thời gian' }).click();
+  const line = page.getByRole('button', { name: /Chọn giờ cho.*Hoa Mai/ });
+  await line.waitFor();
+  const { width } = (await line.boundingBox())!;
+  // The line runs from 07:00 to 19:00.
+  const clickAt = (hour: number) =>
+    line.click({ position: { x: (width * (hour + 0.05 - 7)) / 12, y: 18 } });
+
+  await clickAt(13);
+  await expect(page.getByLabel('Bắt đầu', { exact: true })).toHaveValue('13:00');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Hoa Mai' })).toContainText('Bận');
+
+  await clickAt(16);
+  await expect(page.getByLabel('Bắt đầu', { exact: true })).toHaveValue('16:00');
+  await page.getByRole('link', { name: 'Hoa Mai', exact: true }).click();
+  await expect(heading(page, 'Hoa Mai')).toBeVisible();
+  await expect(book(page, '16:00 – 17:00')).toBeEnabled();
+});
+
 test('TC-3-72 checking again still works when the time has just passed', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   const date = freeDay(18);
