@@ -37,6 +37,16 @@
   opacity: 0.86;
 }
 
+.lamp,
+.lamp:hover {
+  background: var(--lamp);
+  color: var(--on-lamp);
+}
+
+.lamp:hover {
+  filter: brightness(1.05);
+}
+
 .icon {
   width: var(--tap);
   padding: 0;

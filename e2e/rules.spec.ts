@@ -16,6 +16,7 @@ async function openRoom(page: Page, name: string) {
   const { items } = (await response.json()) as { items: { id: string; name: string }[] };
   await page.goto(`/rooms/${items.find((room) => room.name === name)!.id}`);
   await expect(heading(page, name)).toBeVisible();
+  await page.getByText('Xem nội quy và hướng dẫn').click();
 }
 
 test('AC-US14-09 AC-US10-04 TC-2-118 a guide is written once and shown in every room with that device', async ({
@@ -53,6 +54,7 @@ test('AC-US14-09 AC-US10-04 TC-2-118 a guide is written once and shown in every 
 
     await send(page, 'PATCH', `${TYPES}/${projector.id}`, { guide: null });
     await other.reload();
+    await other.getByText('Xem nội quy và hướng dẫn').click();
     await expect(other.getByRole('heading', { name: 'Nội quy phòng họp' })).toBeVisible();
     await expect(other.getByRole('listitem').first()).toBeVisible();
     await expect(other.getByRole('heading', { name: 'Hướng dẫn dùng thiết bị' })).toHaveCount(0);

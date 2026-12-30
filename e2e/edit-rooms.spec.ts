@@ -67,7 +67,7 @@ test('TC-2-64 only administrators can add and change rooms', async ({ page }) =>
   await page.getByRole('link', { name: 'Hoa Mai' }).click();
   await heading(page, 'Hoa Mai').waitFor();
   await expect(page.getByRole('link', { name: 'Sửa phòng' })).toHaveCount(0);
-  const room = new URL(page.url()).pathname;
+  const room = new URL(page.url()).pathname.replace('/book/', '/rooms/');
   for (const path of ['/rooms/new', `${room}/edit`]) {
     await page.goto(path);
     await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();

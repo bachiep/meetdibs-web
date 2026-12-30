@@ -16,8 +16,9 @@ test('TC-2-58 everyone finds the rooms from the menu and opens one', async ({ pa
 
   await room.getByRole('link', { name: 'Hoa Cúc' }).click();
   await expect(heading(page, 'Hoa Cúc')).toBeVisible();
-  await expect(page.getByText('10 người')).toBeVisible();
-  await expect(page.getByText('Đang hoạt động')).toBeVisible();
+  await expect(page).toHaveURL(/\/book\/[0-9a-f-]{36}\?/);
+  await expect(page.getByText('10 chỗ', { exact: true })).toBeVisible();
+  await expect(page.getByText('Tầng 3')).toBeVisible();
   await page.getByRole('link', { name: 'Tất cả phòng' }).click();
   await expect(page).toHaveURL(/\/book(\?|$)/);
 });
@@ -49,5 +50,6 @@ test('TC-2-61 the room pages fit the screen and are easy to tap', async ({ page 
   await checkFit(page);
   await page.getByRole('link', { name: 'Hoa Cúc' }).click();
   await heading(page, 'Hoa Cúc').waitFor();
+  await expect(page.getByText('Đang hoạt động')).toBeVisible();
   await checkFit(page);
 });

@@ -1,8 +1,9 @@
-import { createBrowserRouter, Navigate, useLocation } from 'react-router';
+import { createBrowserRouter, Navigate, useLocation, useParams } from 'react-router';
 import { AccountPage } from '../features/auth/account-page';
 import { LoginPage } from '../features/auth/login-page';
 import { EquipmentPage } from '../features/equipment/equipment-page';
 import { BookPage } from '../features/booking/book-page';
+import { RoomBookingPage } from '../features/booking/room-booking-page';
 import { useSession } from '../features/auth/session';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
 import { RoomPage } from '../features/rooms/room-page';
@@ -29,6 +30,19 @@ function LegacyRooms() {
   );
 }
 
+/** One address for a room: administrators look after it there, everyone else books it. */
+function OneRoom() {
+  const { user } = useSession();
+  const { id = '' } = useParams();
+  const { search } = useLocation();
+  const { inCompany } = useCompany();
+  return user?.roles.includes('ADMIN') ? (
+    <RoomPage />
+  ) : (
+    <Navigate replace to={inCompany(`${findRoom.to}/${encodeURIComponent(id)}`) + search} />
+  );
+}
+
 function Home() {
   const { inCompany } = useCompany();
   return <Navigate to={inCompany(findRoom.to)} replace />;
@@ -51,7 +65,8 @@ export const router = createBrowserRouter([
               { path: 'rooms', Component: LegacyRooms },
               { path: 'rooms/find', Component: LegacyRooms },
               { path: 'book', Component: BookPage },
-              { path: 'rooms/:id', Component: RoomPage },
+              { path: 'book/:id', Component: RoomBookingPage },
+              { path: 'rooms/:id', Component: OneRoom },
               {
                 path: 'rooms/new',
                 element: (
