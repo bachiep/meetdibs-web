@@ -439,7 +439,7 @@ test('TC-N1-28 books in the company of the tab, not the one opened last', async 
   await page.getByLabel('Mật khẩu', { exact: true }).fill('meetdibs sample data');
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
   await page.getByRole('link', { name: /Sao Mai/ }).click();
-  await expect(heading(page, 'Đặt phòng')).toBeVisible();
+  await expect(heading(page, 'Hôm nay')).toBeVisible();
   const first = new URL(page.url()).pathname.split('/').slice(0, 3).join('/');
   const date = freeDay(16);
   const id = await roomId(page, 'Hoa Lan');

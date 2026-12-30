@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { fromVietnam, toVietnam } from '../../shared/time';
 import { Search, type ScheduleRoom } from './booking-api';
@@ -58,10 +59,32 @@ function initial(params: URLSearchParams, { today, next }: ReturnType<typeof now
     equipment: Array.from(items, ([typeId, count]) => ({ typeId, count })),
   };
 }
+/** Lives with the loaded data of a company, so another company or person never gets it. */
+const keptKey = ['need'] as const;
+
+/** What was looked for last, for coming back through the menu. A time that is over is left out. */
+function kept(client: QueryClient, { today }: ReturnType<typeof nowAtQuarter>): URLSearchParams {
+  const params = new URLSearchParams(client.getQueryData<string>(keptKey));
+  const start = `${params.get('date')} ${params.get('time')}`;
+  if (start < `${today.date} ${today.time}`) {
+    params.delete('date');
+    params.delete('time');
+  }
+  return params;
+}
+export const forgetNeed = (client: QueryClient) => client.removeQueries({ queryKey: keptKey });
+
 export function useNeed() {
   const [params, setParams] = useSearchParams();
   const [now] = useState(nowAtQuarter);
-  const need = initial(params, now);
+  const client = useQueryClient();
+  const need = initial(params.size > 0 ? params : kept(client, now), now);
+  const asked = params.toString();
+  useEffect(() => {
+    if (!asked) return;
+    client.setQueryDefaults(keptKey, { gcTime: Infinity });
+    client.setQueryData(keptKey, asked);
+  }, [client, asked]);
   function change(patch: Partial<Need>) {
     setParams(asQuery({ ...need, ...patch }), {
       replace: true,

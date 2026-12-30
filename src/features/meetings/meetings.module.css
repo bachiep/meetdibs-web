@@ -1,0 +1,260 @@
+.calendar {
+  margin-top: var(--s6);
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+/* One meeting under the other. */
+.days {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+}
+
+.days h2 span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.days .quiet {
+  margin-top: var(--s2);
+}
+
+.today {
+  color: var(--bad);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rows {
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows a {
+  display: grid;
+  grid-template-columns: 48px 4px minmax(0, 1fr);
+  gap: var(--s3);
+  margin: 0 calc(-1 * var(--s2));
+  padding: 10px var(--s2);
+  border-radius: 16px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background 0.15s;
+}
+
+.rows a:hover {
+  background: var(--tint);
+}
+
+.rows small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rows i {
+  border-radius: 4px;
+  background: oklch(0.72 0.15 var(--hue));
+}
+
+.rows b {
+  font-weight: 600;
+}
+
+.rows [data-look] b {
+  color: var(--muted);
+}
+
+.rows [data-look] i {
+  background: var(--field);
+}
+
+/* The week as seven columns. It scrolls inside, so the names of the days stay in sight. */
+.week {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+  max-height: max(420px, calc(100dvh - 170px));
+  overflow: hidden auto;
+}
+
+.corner,
+.week h2 {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  background: var(--panel);
+}
+
+.week h2 {
+  padding: 0 var(--s2) var(--s3);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.week h2 span {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.week h2[data-today] span {
+  color: var(--bad);
+}
+
+.hours {
+  position: relative;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hours span {
+  position: absolute;
+  right: 10px;
+  translate: 0 -50%;
+}
+
+.column {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--line);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 55px;
+  list-style: none;
+}
+
+.column li {
+  position: absolute;
+  padding: 0 4px;
+}
+
+.column button {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 6px 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: oklch(var(--event-l) var(--event-c) var(--hue));
+  color: oklch(var(--on-event-l) 0.05 var(--hue));
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    transform 0.35s var(--spring),
+    box-shadow 0.2s;
+}
+
+.column button:hover {
+  transform: scale(1.025);
+  box-shadow: var(--shadow);
+}
+
+.column button[data-short] {
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+/* No room for a second line: it is still read out. */
+.column button[data-short] span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.column button[data-look='over'] {
+  background: var(--track);
+  color: var(--muted);
+}
+
+.column button[data-look='off'] {
+  outline-offset: -1px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--field);
+  color: var(--muted);
+}
+
+.column .now {
+  z-index: 1;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--bad);
+  pointer-events: none;
+}
+
+/* One meeting. */
+.picture {
+  aspect-ratio: 1.22;
+}
+
+dialog .picture {
+  height: 180px;
+  aspect-ratio: auto;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  white-space: pre-line;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s4);
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s6);
+  margin-top: var(--s4);
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+}
+
+@media (min-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 40px;
+  }
+}

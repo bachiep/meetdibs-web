@@ -6,14 +6,14 @@ import { lastCompany } from '../shared/last-company';
 import { PageTitle } from '../shared/ui/page';
 import styles from './company-messages.module.css';
 import { Alone, NoCompany } from './company-messages';
-import { findRoom } from './places';
+import { today } from './places';
 
 /** An address without a company: the home page, or a link from before companies existed. */
 export function Entrance() {
   const companies = useAccount().companies ?? [];
   const { pathname, search } = useLocation();
   const isHome = pathname === '/';
-  const path = isHome ? findRoom.to : pathname + search;
+  const path = isHome ? today.to : pathname + search;
 
   if (companies.length === 0) return <NoCompany />;
   // An old link does not say which company it meant, so with several of them people choose.

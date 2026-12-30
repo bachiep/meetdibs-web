@@ -99,36 +99,35 @@ const MeetingState = z.enum([
   'UPCOMING',
 ]);
 const Place = z.object({ id: z.uuid(), name: z.string(), location: z.string().nullable() });
-const MyMeetings = z.object({
-  items: z.array(
-    z.object({
-      id: z.uuid(),
-      title: z.string(),
-      startAt: z.iso.datetime(),
-      endAt: z.iso.datetime(),
-      state: MeetingState,
-      room: Place,
-      myResponse: z.enum(['PENDING', 'ACCEPTED', 'DECLINED']).nullable(),
-    }),
-  ),
-}) satisfies z.ZodType<{ items: Omit<ApiMeetings['items'][number], 'organizer'>[] }>;
-export type MyMeeting = z.infer<typeof MyMeetings>['items'][number];
-
-/** Meetings of whoever is signed in, from one day in Vietnam to another, both included. */
-export const myMeetings = (company: string, from: string, to: string) =>
-  callApi(`/meetings?from=${from}&to=${to}`, MyMeetings, { company });
-
-const Meeting = z.object({
+const MyMeeting = z.object({
   id: z.uuid(),
   title: z.string(),
   startAt: z.iso.datetime(),
   endAt: z.iso.datetime(),
+  state: MeetingState,
   room: Place,
+  organizer: z.object({ id: z.uuid(), fullName: z.string() }),
+  /** `null` for somebody who was not invited, such as the organizer. */
+  myResponse: z.enum(['PENDING', 'ACCEPTED', 'DECLINED']).nullable(),
+});
+export type MyMeeting = z.infer<typeof MyMeeting>;
+const MyMeetings = z.object({ items: z.array(MyMeeting) }) satisfies z.ZodType<ApiMeetings>;
+
+export const meetingsKey = ['meetings'] as const;
+/** Meetings of whoever is signed in, from one day in Vietnam to another, both included. */
+export const myMeetings = (company: string, from: string, to: string) =>
+  callApi(`/meetings?from=${from}&to=${to}`, MyMeetings, { company });
+
+const Meeting = MyMeeting.extend({
+  description: z.string().nullable(),
+  expectedAttendees: z.number().int(),
   equipment: z.array(z.object({ type: z.string(), assetCode: z.string(), name: z.string() })),
-}) satisfies z.ZodType<
-  Pick<ApiMeeting, 'id' | 'title' | 'startAt' | 'endAt' | 'room' | 'equipment'>
->;
+  meetingUrl: z.string().nullable(),
+}) satisfies z.ZodType<Omit<ApiMeeting, 'version'>>;
 export type Meeting = z.infer<typeof Meeting>;
+
+export const getMeeting = (company: string, id: string) =>
+  callApi(`/meetings/${encodeURIComponent(id)}`, Meeting, { company });
 
 export type Booking = Required<
   Omit<
@@ -151,7 +150,7 @@ export async function bookRoom(
   } catch (error) {
     if (!(error instanceof ApiFailure) || error.code !== 'IDEMPOTENCY_CONFLICT') throw error;
     const id = z.uuid().parse(error.details.meetingId);
-    return { meeting: await callApi(`/meetings/${id}`, Meeting, { company }), isEarlier: true };
+    return { meeting: await getMeeting(company, id), isEarlier: true };
   }
 }
 

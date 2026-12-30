@@ -11,19 +11,16 @@ import {
   signIn,
 } from './helpers';
 
-test('TC-1-07 an administrator lands on finding a room', async ({ page }) => {
+test('TC-1-07 an administrator lands on today', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  await expect(page).toHaveURL(await inCompany(page, '/book'));
-  await expect(heading(page, 'Đặt phòng')).toBeVisible();
+  await expect(page).toHaveURL(await inCompany(page, '/'));
+  await expect(heading(page, 'Hôm nay')).toBeVisible();
 });
 
-test('TC-1-08 an organizer lands on finding a room, without the user menu', async ({ page }) => {
+test('TC-1-08 an organizer lands on today, without the user menu', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await expect(page).toHaveURL(await inCompany(page, '/book'));
-  await expect(page.getByRole('link', { name: 'Đặt phòng' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(page).toHaveURL(await inCompany(page, '/'));
+  await expect(page.getByRole('link', { name: 'Hôm nay' })).toHaveAttribute('aria-current', 'page');
   await expect(adminEntries(page)).toHaveCount(0);
 });
 
@@ -59,7 +56,7 @@ test('TC-1-11 two quick clicks send one request', async ({ page }) => {
   await page
     .getByRole('button', { name: 'Đăng nhập' })
     .evaluate((button: HTMLButtonElement) => (button.click(), button.click()));
-  await expect(page).toHaveURL(await inCompany(page, '/book'));
+  await expect(page).toHaveURL(await inCompany(page, '/'));
   expect(requests).toBe(1);
 });
 
@@ -71,7 +68,7 @@ test('TC-1-12 signing in returns to the page that was asked for', async ({ page 
 
 test('TC-1-02 a return path to another site is ignored', async ({ page }) => {
   await signIn(page, ORGANIZER.email, '/login?next=//evil.test');
-  await expect(page).toHaveURL(await inCompany(page, '/book'));
+  await expect(page).toHaveURL(await inCompany(page, '/'));
 });
 
 test('TC-1-13 after signing out, Back shows nothing of the old session', async ({ page }) => {
@@ -94,7 +91,7 @@ test('TC-1-14 signing out everywhere ends the other browser too', async ({ page,
   await expect(heading(other, 'Đăng nhập')).toBeVisible();
   await other.close();
 
-  const accountPath = new URL(page.url()).pathname.replace(/\/book$/, '/account');
+  const accountPath = new URL(page.url()).pathname.replace(/\/$/, '/account');
   await page.getByRole('link', { name: 'Tài khoản' }).click();
   await expect(page).toHaveURL('/login?next=' + encodeURIComponent(accountPath));
   await fillSignIn(page, ADMIN.email);
@@ -117,7 +114,7 @@ test('TC-1-16 an unknown address has a way back', async ({ page }) => {
   await page.goto('/khong-co');
   await expect(heading(page, 'Không tìm thấy trang')).toBeVisible();
   await page.getByRole('link', { name: 'Về trang đầu' }).click();
-  await expect(page).toHaveURL(await inCompany(page, '/book'));
+  await expect(page).toHaveURL(await inCompany(page, '/'));
 });
 
 test('a server that cannot be reached is not mistaken for being signed out', async ({ page }) => {

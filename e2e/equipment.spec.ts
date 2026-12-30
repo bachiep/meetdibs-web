@@ -9,6 +9,7 @@ import {
   inCompany,
   ORGANIZER,
   signIn,
+  menuLink,
 } from './helpers';
 
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
@@ -75,7 +76,7 @@ test('TC-2-67 mistakes are shown next to the field', async ({ page }) => {
 
 test('TC-2-68 only administrators manage equipment', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await page.getByRole('link', { name: 'Đặt phòng', exact: true }).waitFor();
+  await menuLink(page, 'Đặt phòng').waitFor();
   await expect(adminEntries(page)).toHaveCount(0);
   await page.goto('/equipment');
   await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();

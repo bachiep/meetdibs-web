@@ -21,6 +21,10 @@ export const CurrentUser = z.object({
 }) satisfies z.ZodType<ApiUser>;
 export type CurrentUser = z.infer<typeof CurrentUser>;
 
+/** Everyone but those who only attend. */
+export const mayBook = (user: CurrentUser | null) =>
+  user !== null && user.roles.some((role) => role !== 'PARTICIPANT');
+
 const ClosedBecause = z.enum([
   'PERSON_PENDING',
   'PERSON_LOCKED',
