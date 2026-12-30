@@ -31,6 +31,8 @@ export const Search = z.object({
   people: z.coerce.number().int().min(1).max(1000),
   /** Written the way the API takes it: `<type id>:<count>`, once for each type. */
   equipment: z.array(z.string().regex(/^[0-9a-f-]{36}:([1-9][0-9]?|100)$/)),
+  /** The meeting this is for, when it moves: what it holds now counts as free. */
+  meeting: z.uuid().optional(),
 });
 export type Search = z.infer<typeof Search>;
 
@@ -45,6 +47,7 @@ export const availabilityKey = ['availability'] as const;
 export function findRooms(company: string, search: Search): Promise<Availability> {
   const query = new URLSearchParams({ ...periodOf(search), attendees: String(search.people) });
   for (const need of search.equipment) query.append('equipment', need);
+  if (search.meeting) query.set('excludeMeetingId', search.meeting);
   return callApi(`/rooms/availability?${query.toString()}`, Availability, { company });
 }
 
@@ -72,7 +75,14 @@ export function reasonText({
 const Schedule = z.object({
   rooms: z.array(
     Room.extend({
-      busy: z.array(z.object({ startAt: z.iso.datetime(), endAt: z.iso.datetime() })),
+      busy: z.array(
+        z.object({
+          startAt: z.iso.datetime(),
+          endAt: z.iso.datetime(),
+          /** `null` for a meeting of others. */
+          meeting: z.object({ id: z.uuid() }).nullable(),
+        }),
+      ),
     }),
   ),
 });
@@ -86,8 +96,11 @@ const FreeDevices = z.object({
 type Period = ReturnType<typeof periodOf>;
 
 /** How many devices that can be carried to a room nobody has booked in this period. */
-export const freeDevices = (company: string, period: Period) =>
-  callApi(`/equipment/availability?${new URLSearchParams(period)}`, FreeDevices, { company });
+export function freeDevices(company: string, period: Period, meeting?: string) {
+  const query = new URLSearchParams(period);
+  if (meeting) query.set('excludeMeetingId', meeting);
+  return callApi(`/equipment/availability?${query}`, FreeDevices, { company });
+}
 
 const MeetingState = z.enum([
   'CANCELLED',
@@ -109,6 +122,14 @@ const MyMeeting = z.object({
   organizer: z.object({ id: z.uuid(), fullName: z.string() }),
   /** `null` for somebody who was not invited, such as the organizer. */
   myResponse: z.enum(['PENDING', 'ACCEPTED', 'DECLINED']).nullable(),
+  /** When the room can be claimed, and what became of that. */
+  checkIn: z.object({
+    opensAt: z.iso.datetime(),
+    deadline: z.iso.datetime(),
+    checkedInAt: z.iso.datetime().nullable(),
+    checkedOutAt: z.iso.datetime().nullable(),
+    releasedAt: z.iso.datetime().nullable(),
+  }),
 });
 export type MyMeeting = z.infer<typeof MyMeeting>;
 const MyMeetings = z.object({ items: z.array(MyMeeting) }) satisfies z.ZodType<ApiMeetings>;
@@ -121,13 +142,68 @@ export const myMeetings = (company: string, from: string, to: string) =>
 const Meeting = MyMeeting.extend({
   description: z.string().nullable(),
   expectedAttendees: z.number().int(),
-  equipment: z.array(z.object({ type: z.string(), assetCode: z.string(), name: z.string() })),
+  equipment: z.array(
+    z.object({ typeId: z.uuid(), type: z.string(), assetCode: z.string(), name: z.string() }),
+  ),
   meetingUrl: z.string().nullable(),
-}) satisfies z.ZodType<Omit<ApiMeeting, 'version'>>;
+  /** Goes up with each change, so that nobody overwrites what they have not seen. */
+  version: z.number().int(),
+}) satisfies z.ZodType<ApiMeeting>;
 export type Meeting = z.infer<typeof Meeting>;
 
 export const getMeeting = (company: string, id: string) =>
   callApi(`/meetings/${encodeURIComponent(id)}`, Meeting, { company });
+
+export type MeetingChanges =
+  paths['/api/v1/meetings/{id}']['patch']['requestBody']['content']['application/json'];
+
+/**
+ * Safe to send again: when it was saved before and only the answer got lost, the meeting comes
+ * back as it is now.
+ */
+export async function changeMeeting(
+  company: string,
+  id: string,
+  body: MeetingChanges,
+): Promise<Meeting> {
+  try {
+    return await callApi(`/meetings/${id}`, Meeting, { company, method: 'PATCH', body });
+  } catch (error) {
+    if (!(error instanceof ApiFailure) || error.code !== 'MEETING_CHANGED') throw error;
+    const latest = await getMeeting(company, id);
+    if (isAsAsked(latest, body)) return latest;
+    throw error;
+  }
+}
+
+function isAsAsked(meeting: Meeting, { roomId, equipment, ...changes }: MeetingChanges) {
+  const texts = { ...changes, version: undefined };
+  const held = (typeId: string) => meeting.equipment.filter((one) => one.typeId === typeId).length;
+  const count = equipment?.reduce((sum, need) => sum + need.count, 0);
+  return (
+    (roomId === undefined || roomId === meeting.room.id) &&
+    (count === undefined || count === meeting.equipment.length) &&
+    (equipment ?? []).every((need) => need.count === held(need.typeId)) &&
+    (Object.keys(texts) as (keyof typeof texts)[]).every(
+      (key) => texts[key] === undefined || texts[key] === meeting[key],
+    )
+  );
+}
+
+type ApiReasons =
+  paths['/api/v1/cancel-reasons']['get']['responses'][200]['content']['application/json'];
+const CancelReasons = z.object({
+  items: z.array(z.object({ id: z.uuid(), name: z.string() })),
+}) satisfies z.ZodType<ApiReasons>;
+export const cancelReasons = (company: string) =>
+  callApi('/cancel-reasons', CancelReasons, { company });
+
+/** Safe to send again: a cancelled meeting stays as it is. */
+export const cancelMeeting = (
+  company: string,
+  id: string,
+  body: { reasonId: string; note: string | null },
+) => callApi(`/meetings/${id}/cancel`, Meeting, { company, method: 'POST', body });
 
 export type Booking = Required<
   Omit<
@@ -154,22 +230,7 @@ export async function bookRoom(
   }
 }
 
-const OPENS_BEFORE = 10;
-const CLOSES_AFTER = 15;
-
-/** BR-03 and BR-21: when the room can be checked in to, for a meeting booked at this moment. */
-export function checkInWindow(
-  { startAt, endAt }: Pick<Meeting, 'startAt' | 'endAt'>,
-  bookedAt: Date,
-): { from: Date; to: Date } {
-  const start = Date.parse(startAt);
-  const closes = Math.max(start, bookedAt.getTime()) + CLOSES_AFTER * 60_000;
-  return {
-    from: new Date(start - OPENS_BEFORE * 60_000),
-    to: new Date(Math.min(closes, Date.parse(endAt))),
-  };
-}
-
+export const WRONG_LINK = 'Link phải bắt đầu bằng https://, không có khoảng trắng.';
 /** The same rule as the API: https, and nothing that hides the real host behind a user name. */
 export function isMeetingUrl(text: string): boolean {
   if (!/^https:\/\/[^\p{C}\p{Z}]+$/u.test(text) || !URL.canParse(text)) return false;
