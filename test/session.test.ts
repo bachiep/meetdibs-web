@@ -2,7 +2,7 @@ import { MutationObserver } from '@tanstack/react-query';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fetchSession, sessionKey, type CurrentUser } from '../src/features/auth/session';
 import { ApiFailure } from '../src/shared/api';
-import { createQueryClient } from '../src/shared/query-client';
+import { createQueryClient } from '../src/app/query-client';
 
 const an: CurrentUser = {
   id: '0198f3a0-0000-7000-8000-000000000001',

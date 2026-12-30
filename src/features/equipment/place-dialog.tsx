@@ -6,11 +6,11 @@ import { SelectField } from '../../shared/ui/field';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
-import { listAllRooms, roomsKey } from '../rooms/rooms-api';
+import { listAllRooms, roomsKey } from '../../shared/rooms-api';
 import { isBooked } from '../upcoming/status-dialog';
 import { listUpcoming } from '../upcoming/upcoming-api';
 import { UpcomingList } from '../upcoming/upcoming-list';
-import { moveDevice, type Device } from './equipment-api';
+import { moveDevice, type Device } from '../../shared/equipment-api';
 import styles from './equipment.module.css';
 
 interface PlaceDialogProps {

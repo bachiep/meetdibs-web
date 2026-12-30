@@ -7,7 +7,7 @@ import { Dialog } from '../../shared/ui/dialog';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
-import { statusNames, type Status } from '../rooms/rooms-api';
+import { statusNames, type Status } from '../../shared/rooms-api';
 import { listUpcoming, type Upcoming } from './upcoming-api';
 import { UpcomingList } from './upcoming-list';
 import styles from './upcoming.module.css';

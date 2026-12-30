@@ -7,7 +7,7 @@ import { Field, SelectField } from '../../shared/ui/field';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
-import { listAllRooms, roomsKey } from '../rooms/rooms-api';
+import { listAllRooms, roomsKey } from '../../shared/rooms-api';
 import {
   addDevice,
   changeDevice,
@@ -16,7 +16,7 @@ import {
   type Device,
   type DeviceChanges,
   type EquipmentType,
-} from './equipment-api';
+} from '../../shared/equipment-api';
 import styles from './equipment.module.css';
 
 interface DeviceDialogProps {

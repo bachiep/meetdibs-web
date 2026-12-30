@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { listTypes, typesKey } from '../equipment/equipment-api';
-import { EquipmentIcon } from '../equipment/equipment-list';
+import { listTypes, typesKey } from '../../shared/equipment-api';
+import { EquipmentIcon } from '../../shared/ui/equipment-list';
 import styles from './rules.module.css';
 
 /** How to use these kinds of devices. Nothing at all when none of them has a guide. */

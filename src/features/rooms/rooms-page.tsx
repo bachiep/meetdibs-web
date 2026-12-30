@@ -6,7 +6,7 @@ import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import { useSession } from '../auth/session';
 import { RoomRows } from './room-rows';
-import { listRooms, PAGE_SIZE, roomsKey, type Room } from './rooms-api';
+import { listRooms, PAGE_SIZE, roomsKey, type Room } from '../../shared/rooms-api';
 import styles from './rooms.module.css';
 
 export function RoomsPage() {

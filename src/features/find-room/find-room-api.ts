@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { callApi } from '../../shared/api';
 import type { paths } from '../../shared/api-types';
 import { fromVietnam } from '../../shared/time';
-import { Room } from '../rooms/rooms-api';
+import { Room } from '../../shared/rooms-api';
 
 type ApiAvailability =
   paths['/api/v1/rooms/availability']['get']['responses'][200]['content']['application/json'];

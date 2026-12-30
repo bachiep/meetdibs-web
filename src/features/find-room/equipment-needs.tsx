@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { SelectField } from '../../shared/ui/field';
 import { LoadFailed, Loading } from '../../shared/ui/page';
-import { equipmentKey, listTypes } from '../equipment/equipment-api';
+import { equipmentKey, listTypes } from '../../shared/equipment-api';
 import styles from './find-room.module.css';
 
 const COUNTS = Array.from({ length: 11 }, (_, count) => count);

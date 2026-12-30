@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { ApiFailure } from '../../shared/api';
 import { ButtonLink } from '../../shared/ui/button';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
-import { getRoom, roomKey, type Room } from './rooms-api';
+import { getRoom, roomKey, type Room } from '../../shared/rooms-api';
 
 /** Loads the room named in the address, or says why it cannot be shown. */
 export function WithRoom({ children }: { children: (room: Room) => ReactNode }) {

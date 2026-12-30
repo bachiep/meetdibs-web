@@ -1,6 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { endSession } from '../features/auth/session';
-import { ApiFailure } from './api';
+import { ApiFailure } from '../shared/api';
 
 const isSignedOut = (error: unknown) =>
   error instanceof ApiFailure && error.code === 'UNAUTHENTICATED';

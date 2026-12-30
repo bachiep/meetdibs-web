@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { callApi } from '../../shared/api';
-import type { paths } from '../../shared/api-types';
-import type { Status } from '../rooms/rooms-api';
+import { callApi } from './api';
+import type { paths } from './api-types';
+import type { Status } from './rooms-api';
 
 type Api = paths['/api/v1/equipment'];
 type ApiDeviceList = Api['get']['responses'][200]['content']['application/json'];
