@@ -10,7 +10,16 @@ import { LoadFailed, Loading } from '../shared/ui/page';
 import { Slider } from '../shared/ui/slider';
 import { CompanySwitcher } from './company-switcher';
 import styles from './layout.module.css';
-import { account, findRoom, manage, managed, placeOf, type Place } from './places';
+import {
+  account,
+  findRoom,
+  manage,
+  managed,
+  myMeetings,
+  placeOf,
+  today,
+  type Place,
+} from './places';
 
 /** The frame around every page of one company. */
 export function Layout({ company, companies }: { company: Company; companies: Company[] }) {
@@ -20,7 +29,8 @@ export function Layout({ company, companies }: { company: Company; companies: Co
 
   const isAdmin = user?.roles.includes('ADMIN') ?? false;
   const own = isAdmin ? managed : [];
-  const here = placeOf([findRoom, ...own, manage, account], inCompany(''), pathname);
+  const everyone = [today, findRoom, myMeetings];
+  const here = placeOf([...everyone, ...own, manage, account], inCompany(''), pathname);
   const link = ({ to, label, Icon }: Place, look?: string) => (
     <Link
       viewTransition
@@ -48,7 +58,9 @@ export function Layout({ company, companies }: { company: Company; companies: Co
         {user && (
           <nav aria-label="Chính">
             <Slider className={styles.pill} />
-            {link(findRoom)}
+            {everyone.map((place) => (
+              <Fragment key={place.to}>{link(place)}</Fragment>
+            ))}
             {isAdmin && (
               <p className={styles.group}>
                 <span>{manage.label}</span>

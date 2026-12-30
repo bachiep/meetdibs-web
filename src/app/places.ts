@@ -1,7 +1,9 @@
 import {
+  CalendarDays,
   CalendarSearch,
   CircleUser,
   DoorOpen,
+  House,
   Projector,
   ScrollText,
   Settings2,
@@ -16,7 +18,13 @@ export interface Place {
   Icon: LucideIcon;
 }
 
+export const today: Place = { to: '/', label: 'Hôm nay', Icon: House };
 export const findRoom: Place = { to: '/book', label: 'Đặt phòng', Icon: CalendarSearch };
+export const myMeetings: Place = {
+  to: '/my-meetings',
+  label: 'Lịch của tôi',
+  Icon: CalendarDays,
+};
 export const rooms: Place = { to: '/rooms', label: 'Phòng', Icon: DoorOpen };
 export const account: Place = { to: '/account', label: 'Tài khoản', Icon: CircleUser };
 
@@ -32,5 +40,10 @@ export const manage: Place = { to: '/manage', label: 'Quản lý', Icon: Setting
 /** The place a page belongs to: the longest address it starts with, after `home`. */
 export const placeOf = (places: Place[], home: string, pathname: string): Place | undefined =>
   places
-    .filter(({ to }) => `${pathname}/`.startsWith(`${home}${to}/`))
+    .filter(({ to }) =>
+      // Every address starts like the first page, so only that page itself counts for it.
+      to === today.to
+        ? pathname === home || pathname === home + to
+        : `${pathname}/`.startsWith(`${home}${to}/`),
+    )
     .toSorted((a, b) => b.to.length - a.to.length)[0];

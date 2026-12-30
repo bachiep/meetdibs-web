@@ -12,7 +12,7 @@ import { EquipmentList } from '../../shared/ui/equipment-list';
 import { Field } from '../../shared/ui/field';
 import { PageTitle } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
-import { useSession } from '../auth/session';
+import { mayBook, useSession } from '../auth/session';
 import { DeviceGuides } from '../rules/device-guides';
 import { HouseRules } from '../rules/house-rules';
 import {
@@ -21,6 +21,7 @@ import {
   findRooms,
   freeDevices,
   isMeetingUrl,
+  meetingsKey,
   myMeetings,
   periodOf,
   type Meeting,
@@ -33,6 +34,7 @@ import {
   asSearch,
   clock,
   dayAfter,
+  forgetNeed,
   hoursOf,
   minute,
   taken,
@@ -86,7 +88,7 @@ export function BookingForm({
   const { saved, need, preview, past } = form;
   const [isChecked, setChecked] = useState(false);
   const [areRulesOpen, setRulesOpen] = useState(false);
-  const canBook = user !== null && user.roles.some((role) => role !== 'PARTICIPANT');
+  const canBook = mayBook(user);
 
   const start = minute(need.time);
   const crossesMidnight = start + need.minutes > 1440;
@@ -132,6 +134,7 @@ export function BookingForm({
       return { ...result, bookedAt: new Date(), people: saved.people };
     },
     onSuccess: (result) => {
+      forgetNeed(client);
       onBooked(result);
       void refresh();
     },
@@ -143,7 +146,7 @@ export function BookingForm({
   });
   const refresh = () =>
     Promise.all(
-      [roomsKey, availabilityKey, [...equipmentKey, 'availability'], ['meetings']].map((queryKey) =>
+      [roomsKey, availabilityKey, [...equipmentKey, 'availability'], meetingsKey].map((queryKey) =>
         client.invalidateQueries({ queryKey }),
       ),
     );
@@ -161,7 +164,7 @@ export function BookingForm({
 
   const lastDay = crossesMidnight ? dayAfter(saved.date) : saved.date;
   const mine = useQuery({
-    queryKey: ['meetings', saved.date, lastDay],
+    queryKey: [...meetingsKey, saved.date, lastDay],
     queryFn: () => myMeetings(company, saved.date, lastDay),
     enabled: canBook && form.hasDate,
   });

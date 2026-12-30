@@ -7,7 +7,13 @@ const isPhone = (page: Page) => page.viewportSize()!.width <= 760;
 test('TC-2-88 an administrator reaches every page from the menu', async ({ page }) => {
   await signIn(page, ADMIN.email);
   if (isPhone(page)) {
-    await expect(menu(page)).toHaveText(['Đặt phòng', 'Quản lý', 'Tài khoản']);
+    await expect(menu(page)).toHaveText([
+      'Hôm nay',
+      'Đặt phòng',
+      'Lịch của tôi',
+      'Quản lý',
+      'Tài khoản',
+    ]);
     await menu(page).filter({ hasText: 'Quản lý' }).click();
     await expect(heading(page, 'Quản lý')).toBeVisible();
     const places = page.getByRole('navigation', { name: 'Quản lý' }).getByRole('link');
@@ -18,7 +24,9 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
     await expect(menu(page).filter({ hasText: 'Quản lý' })).toHaveAttribute('aria-current', 'true');
   } else {
     await expect(menu(page)).toHaveText([
+      'Hôm nay',
       'Đặt phòng',
+      'Lịch của tôi',
       'Phòng',
       'Thiết bị',
       'Nội quy',
@@ -37,7 +45,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
 
 test('TC-2-89 an organizer sees no administrator entries', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await expect(menu(page)).toHaveText(['Đặt phòng', 'Tài khoản']);
+  await expect(menu(page)).toHaveText(['Hôm nay', 'Đặt phòng', 'Lịch của tôi', 'Tài khoản']);
   await page.goto('/manage');
   await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();
 });

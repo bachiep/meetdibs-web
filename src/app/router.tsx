@@ -5,10 +5,13 @@ import { EquipmentPage } from '../features/equipment/equipment-page';
 import { BookPage } from '../features/booking/book-page';
 import { RoomBookingPage } from '../features/booking/room-booking-page';
 import { useSession } from '../features/auth/session';
+import { CalendarPage } from '../features/meetings/calendar-page';
+import { MeetingPage } from '../features/meetings/meeting-page';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
 import { RoomPage } from '../features/rooms/room-page';
 import { RoomsPage } from '../features/rooms/rooms-page';
 import { RulesPage } from '../features/rules/rules-page';
+import { TodayPage } from '../features/today/today-page';
 import { UsersPage } from '../features/users/users-page';
 import { useCompany } from '../shared/company';
 import { Entrance } from './entrance';
@@ -43,11 +46,6 @@ function OneRoom() {
   );
 }
 
-function Home() {
-  const { inCompany } = useCompany();
-  return <Navigate to={inCompany(findRoom.to)} replace />;
-}
-
 export const router = createBrowserRouter([
   {
     ErrorBoundary: Broken,
@@ -60,7 +58,9 @@ export const router = createBrowserRouter([
             path: '/c/:companyId',
             Component: InCompany,
             children: [
-              { index: true, Component: Home },
+              { index: true, Component: TodayPage },
+              { path: 'my-meetings', Component: CalendarPage },
+              { path: 'meetings/:id', Component: MeetingPage },
               { path: 'account', Component: AccountPage },
               { path: 'rooms', Component: LegacyRooms },
               { path: 'rooms/find', Component: LegacyRooms },

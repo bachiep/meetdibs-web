@@ -47,6 +47,10 @@ export async function signIn(page: Page, email: string, path = '/login') {
 
 export const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
 
+/** An entry of the menu; pages have links with the same words. */
+export const menuLink = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Chính' }).getByRole('link', { name, exact: true });
+
 /** What only administrators have in the menu; on a phone their pages share the entry "Quản lý". */
 export const adminEntries = (page: Page) =>
   page

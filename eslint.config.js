@@ -4,7 +4,9 @@ import tseslint from 'typescript-eslint';
 const featureUses = {
   booking: ['auth', 'rooms', 'rules'],
   equipment: ['upcoming'],
+  meetings: ['auth', 'booking', 'rules'],
   rooms: ['auth', 'rules', 'upcoming'],
+  today: ['auth', 'booking', 'meetings'],
   users: ['auth'],
 };
 

@@ -33,7 +33,7 @@ test('TC-2-98 light until dark is chosen, then dark on every visit', async ({ pa
   await checkFit(page);
   await fillSignIn(page, ORGANIZER.email);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(heading(page, 'Đặt phòng')).toBeVisible();
+  await expect(heading(page, 'Hôm nay')).toBeVisible();
   expect(await look(page)).toBe('dark');
 });
 
@@ -95,11 +95,20 @@ test('TC-2-100 a browser without view transitions still changes pages', async ({
 
 test('TC-2-101 the keyboard reaches every menu entry, and each has a name', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  const places = ['Đặt phòng', 'Phòng', 'Thiết bị', 'Nội quy', 'Người dùng', 'Tài khoản'];
+  const places = [
+    'Hôm nay',
+    'Đặt phòng',
+    'Lịch của tôi',
+    'Phòng',
+    'Thiết bị',
+    'Nội quy',
+    'Người dùng',
+    'Tài khoản',
+  ];
   for (const [width, expected] of [
     [1280, places],
     [1000, places],
-    [360, ['Đặt phòng', 'Quản lý', 'Tài khoản']],
+    [360, ['Hôm nay', 'Đặt phòng', 'Lịch của tôi', 'Quản lý', 'Tài khoản']],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/book');

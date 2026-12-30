@@ -21,6 +21,7 @@ export function Booked({
 }: BookedMeeting & { room: Room }) {
   const { inCompany } = useCompany();
   const { title, startAt, endAt, equipment } = meeting;
+  const { date } = toVietnam(new Date(startAt));
   const { from, to } = checkInWindow(meeting, bookedAt);
   const brought = equipment.map(({ type }) => type);
   return (
@@ -34,7 +35,7 @@ export function Booked({
           <PageTitle>{`${meeting.room.name} là của bạn`}</PageTitle>
           <p className={styles.name}>{title}</p>
           <p>
-            {formatWeekday(toVietnam(new Date(startAt)).date)}, {formatRange(startAt, endAt)}
+            {formatWeekday(date)}, {formatRange(startAt, endAt)}
           </p>
           {meeting.room.location !== null && <p>{meeting.room.location}</p>}
         </header>
@@ -62,10 +63,11 @@ export function Booked({
           )}
         </dl>
         <DeviceGuides types={[...brought, ...room.equipment.map(({ type }) => type)]} />
-        <div>
-          <ButtonLink kind="primary" to={inCompany('/book')}>
-            Đặt phòng khác
+        <div className={styles.actions}>
+          <ButtonLink kind="primary" to={inCompany(`/my-meetings?week=${date}`)}>
+            Xem lịch của tôi
           </ButtonLink>
+          <ButtonLink to={inCompany('/book')}>Đặt phòng khác</ButtonLink>
         </div>
       </div>
     </section>

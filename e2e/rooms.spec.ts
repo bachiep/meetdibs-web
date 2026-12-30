@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { ADMIN, checkFit, heading, menuLink, ORGANIZER, signIn } from './helpers';
 
 test('TC-2-58 everyone finds the rooms from the menu and opens one', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await page.getByRole('link', { name: 'Đặt phòng', exact: true }).click();
+  await menuLink(page, 'Đặt phòng').click();
   await expect(page).toHaveURL(/\/book(\?|$)/);
   await expect(heading(page, 'Đặt phòng')).toBeVisible();
   await page.getByRole('button', { name: 'Dòng thời gian' }).click();

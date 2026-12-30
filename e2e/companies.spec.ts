@@ -5,6 +5,7 @@ import {
   heading,
   IN_BOTH,
   inCompany,
+  menuLink,
   myCompanies,
   ORGANIZER,
   signIn,
@@ -30,6 +31,9 @@ async function signInToChoose(page: Page, path = '/login') {
 }
 const choose = (page: Page, name: string) =>
   page.getByRole('link', { name: new RegExp(name) }).click();
+
+/** From the first page to the list of rooms. */
+const toRooms = (page: Page) => menuLink(page, 'Đặt phòng').click();
 
 async function switchTo(page: Page, name: string) {
   await switcher(page).click();
@@ -70,6 +74,7 @@ test('TC-N1-09 two tabs stay in two companies', async ({ page, context }) => {
   await signInToChoose(page);
   await checkFit(page);
   await choose(page, FIRST);
+  await toRooms(page);
   await expect(switcher(page)).toHaveAccessibleName(`Đang ở ${FIRST}. Đổi công ty`);
   await expect(room(page, ROOM_OF_FIRST)).toBeVisible();
 
@@ -97,6 +102,7 @@ test('TC-N1-15 locked in one company, the other still opens', async ({ page }) =
   await signInToChoose(page);
   const first = await addressOf(page, FIRST);
   await choose(page, FIRST);
+  await toRooms(page);
   await expect(room(page, ROOM_OF_FIRST)).toBeVisible();
 
   // Locked while the page is open: the next request says so.
@@ -117,12 +123,14 @@ test('TC-N1-15 locked in one company, the other still opens', async ({ page }) =
   );
   await expect(page.getByRole('listitem').getByRole('link')).toContainText([SECOND]);
   await choose(page, SECOND);
+  await toRooms(page);
   await expect(room(page, ROOM_OF_SECOND)).toBeVisible();
 });
 
 test('TC-N1-18 switching shows nothing of the company before', async ({ page, context }) => {
   await signInToChoose(page);
   await choose(page, FIRST);
+  await toRooms(page);
   await expect(room(page, ROOM_OF_FIRST)).toBeVisible();
   await switcher(page).click();
   await checkFit(page);
@@ -143,6 +151,7 @@ test('TC-N1-18 switching shows nothing of the company before', async ({ page, co
 test('TC-N1-18 an answer that comes after switching is thrown away', async ({ page }) => {
   await signInToChoose(page);
   await choose(page, FIRST);
+  await toRooms(page);
   await expect(room(page, ROOM_OF_FIRST)).toBeVisible();
   const first = (await addressOf(page, FIRST)).slice(3);
   let release = () => {};
@@ -213,6 +222,7 @@ test('somebody without a company is told what to do', async ({ page }) => {
 test('the keyboard opens the list of companies and comes back', async ({ page }) => {
   await signInToChoose(page);
   await choose(page, FIRST);
+  await toRooms(page);
   await expect(room(page, ROOM_OF_FIRST)).toBeVisible();
   await switcher(page).focus();
   await page.keyboard.press('Enter');
