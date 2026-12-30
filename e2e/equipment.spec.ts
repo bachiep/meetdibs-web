@@ -85,6 +85,7 @@ test('TC-2-68 only administrators manage equipment', async ({ page }) => {
 test('TC-2-69 the equipment list fits the screen and is easy to tap', async ({ page }) => {
   await signIn(page, ADMIN.email);
   const viaManage = adminEntries(page).filter({ hasText: 'Quản lý' });
+  await expect(adminEntries(page).first()).toBeVisible();
   if (await viaManage.isVisible()) await viaManage.click();
   await page.getByRole('link', { name: 'Thiết bị' }).click();
   await expect(heading(page, 'Thiết bị')).toBeVisible();
