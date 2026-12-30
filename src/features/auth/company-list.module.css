@@ -1,0 +1,77 @@
+.list,
+.bare {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.list {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-block);
+}
+
+.list li {
+  padding: var(--s1);
+}
+
+.list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.company {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 60px;
+  padding: 10px var(--s3);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+a.company:hover {
+  background: var(--hover);
+}
+
+a.company:focus-visible {
+  outline-offset: -3px;
+}
+
+.company > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.company b {
+  font-weight: 600;
+}
+
+.company > :nth-child(3),
+.company b + span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.closed b {
+  color: var(--muted);
+}
+
+.mark {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--panel);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.closed .mark {
+  background: var(--track);
+  color: var(--muted);
+}

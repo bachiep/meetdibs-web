@@ -1,0 +1,54 @@
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* One thing in a list. What stands in it, and in which columns, is up to the list. */
+.row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 2px var(--s4);
+  min-height: 64px;
+  padding: 10px var(--s2);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+  transition: background 0.15s;
+  animation: arrive 0.24s var(--ease) backwards;
+}
+
+.row + .row::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--s2) auto;
+  height: 1px;
+  background: var(--line);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--tint);
+  }
+
+  /* Labels and buttons would vanish against it. */
+  .row:hover > * {
+    --tint: var(--panel);
+  }
+}
+
+.name {
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

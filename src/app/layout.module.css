@@ -1,0 +1,229 @@
+.app {
+  min-height: 100dvh;
+}
+
+.main {
+  position: relative;
+  background: var(--panel);
+}
+
+.side nav {
+  position: relative;
+  display: grid;
+}
+
+.side nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: color 0.18s;
+}
+
+.side nav a:hover,
+.side nav a[aria-current='page'],
+.side nav a[aria-current='true'] {
+  color: var(--ink);
+}
+
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgb(15 20 30 / 10%);
+  transition:
+    transform 0.5s var(--spring),
+    width 0.5s var(--spring);
+}
+
+/* A bar at the bottom, within reach of the thumb. */
+@media (max-width: 760px) {
+  /* What the keyboard moves to stops above the menu, not behind it. */
+  :global(html) {
+    scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
+  .main {
+    min-height: 100dvh;
+    padding: var(--s1) var(--s4) calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .side {
+    position: fixed;
+    z-index: 5;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 10px;
+    padding: 5px;
+    border-radius: 26px;
+    background: color-mix(in oklab, var(--panel) 88%, transparent);
+    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
+    view-transition-name: menu;
+  }
+
+  .side nav {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  .side nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    border-radius: 21px;
+    font-size: 11px;
+  }
+
+  .side nav a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .pill {
+    border-radius: 21px;
+    background: var(--track);
+    box-shadow: none;
+  }
+
+  .topCompany {
+    display: flex;
+    margin: 0 -6px;
+  }
+
+  /* No entries yet, so no bar. */
+  .side:not(:has(nav)),
+  .logo,
+  .sideCompany,
+  .group,
+  .theme,
+  .side nav .onComputer {
+    display: none;
+  }
+}
+
+/* A column on the left, next to the page. */
+@media (min-width: 761px) {
+  .app {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+
+  .main {
+    min-height: calc(100dvh - 16px);
+    margin: 8px 8px 8px 0;
+    padding: 34px max(36px, (100% - 1168px) / 2) 60px;
+    border-radius: var(--radius-block);
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden auto;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tap);
+    margin-bottom: 2px;
+    padding: 0 9px;
+    border-radius: var(--radius);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .sideCompany {
+    display: grid;
+    margin-bottom: var(--s3);
+  }
+
+  .sideCompany > :first-child {
+    padding: 0 var(--s3);
+  }
+
+  .topCompany {
+    display: none;
+  }
+
+  .theme {
+    margin-top: auto;
+  }
+
+  .side nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .side nav .last {
+    margin-top: auto;
+  }
+
+  .side nav a {
+    gap: var(--s3);
+    min-height: var(--tap);
+    flex: none;
+    padding: 0 var(--s4);
+  }
+
+  .group {
+    padding: 18px var(--s4) 6px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .theme {
+    padding: var(--s1);
+  }
+
+  .side nav .onPhone {
+    display: none;
+  }
+}
+
+/* Room for the icons only: the names are still read out, and shown when pointed at. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .sideCompany > :first-child > svg {
+    display: none;
+  }
+
+  .sideCompany > :first-child > :nth-child(2),
+  .logo span,
+  .side nav a span,
+  .group span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .group {
+    height: 1px;
+    margin: 10px 14px;
+    padding: 0;
+    background: var(--line);
+  }
+}
+
+@media (min-width: 1101px) {
+  .app {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+}

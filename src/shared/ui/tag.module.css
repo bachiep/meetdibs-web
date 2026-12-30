@@ -1,0 +1,21 @@
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--tint);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.good {
+  color: var(--good);
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.flat {
+  color: var(--muted);
+}

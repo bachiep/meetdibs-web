@@ -1,0 +1,32 @@
+.page {
+  display: grid;
+  gap: var(--s6);
+  max-width: 560px;
+}
+
+.links {
+  border-bottom: 1px solid var(--line);
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 64px;
+  padding: 0 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.links a {
+  border-top: 1px solid var(--line);
+}
+
+.links a:focus-visible {
+  outline-offset: -3px;
+}
+
+.links svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}

@@ -24,7 +24,9 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
+      - run: npm run api:types:check
       - run: npm run typecheck
+      - run: npm test
       - run: npm run build
 
   image:
@@ -48,6 +50,43 @@ jobs:
           docker buildx create --use
           docker buildx build --platform linux/arm64 .
 
+  # The whole system with sample data: this web app in front of the API's develop branch.
+  browser:
+    name: browser (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [phone, desktop]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/meetdibs-api
+          ref: develop
+          path: meetdibs-api
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Start the API with sample data
+        working-directory: meetdibs-api
+        run: |
+          sed "s/change-me/$(openssl rand -hex 16)/" .env.example > .env
+          docker compose up -d --build --wait
+          docker compose exec -T api node dist/cli/seed.js
+      - run: docker compose up -d --build --wait
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - name: Show logs
+        if: failure()
+        run: |
+          docker compose logs --no-color
+          docker compose --project-directory meetdibs-api logs --no-color
+
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -56,3 +95,24 @@ jobs:
         with:
           fetch-depth: 0
       - run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  # Only what reached main can be put on the server. Nothing is called "latest": deploy.sh takes a commit.
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, image, browser, secrets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build for the ARM64 server and push
+        env:
+          TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx create --use
+          docker buildx build --platform linux/arm64 --push -t "$IMAGE" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .

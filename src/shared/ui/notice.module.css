@@ -1,0 +1,30 @@
+.notice {
+  display: flex;
+  gap: var(--s3);
+  padding: 14px var(--s4);
+  border-radius: 18px;
+  background: var(--tint);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  animation: rise 0.3s var(--ease);
+}
+
+.error {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.warning {
+  color: var(--warn);
+}
+
+.done {
+  color: var(--good);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

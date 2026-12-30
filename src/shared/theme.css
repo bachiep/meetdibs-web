@@ -1,0 +1,270 @@
+:root {
+  --bg: #eceef1;
+  --panel: #fff;
+  --tint: #f4f5f7;
+  --ink: #14161a;
+  --muted: #5d636c;
+  --line: rgb(15 20 30 / 10%);
+  --hover: rgb(15 20 30 / 5.5%);
+  --field: #8b919b;
+  --lamp: #ffc23a;
+  --on-lamp: #2b1d00;
+  --good: #0b7a4b;
+  --bad: #c0271c;
+  --bad-soft: #fdeceb;
+  --warn: #8a5200;
+  --track: #dfe2e7;
+  --thumb: #fff;
+  --shadow: 0 18px 50px rgb(15 20 30 / 16%);
+  --backdrop: rgb(8 10 14 / 50%);
+  /* Behind a room with its light on (coloured by --hue) and off, and what the dark does to it. */
+  --stage-l: 0.925;
+  --stage-c: 0.055;
+  --off-stage: #e9ebee;
+  /* A meeting in the calendar, in the colour of its room. */
+  --event-l: 0.91;
+  --event-c: 0.07;
+  --on-event-l: 0.33;
+  --off: saturate(0.12) brightness(0.97) opacity(0.62);
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --radius: 14px;
+  --radius-block: 24px;
+  --tap: 44px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A damped spring that goes about 4% too far, then settles. */
+  --spring: linear(
+    0,
+    0.04193,
+    0.1434,
+    0.2749,
+    0.4153,
+    0.5505,
+    0.6717,
+    0.7746,
+    0.8578,
+    0.922,
+    0.9689,
+    1.001,
+    1.022,
+    1.033,
+    1.038,
+    1.038,
+    1.035,
+    1.03,
+    1.025,
+    1.02,
+    1.015,
+    1.01,
+    1.007,
+    1.004,
+    1.002,
+    1,
+    0.9995,
+    0.9989,
+    0.9986,
+    0.9985,
+    0.9986,
+    0.9987,
+    0.9989,
+    0.9991,
+    0.9993,
+    0.9995,
+    0.9997,
+    0.9998,
+    0.9999,
+    1,
+    1
+  );
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0b0c0e;
+  --panel: #141619;
+  --tint: #1c1f23;
+  --ink: #f2f3f5;
+  --muted: #a0a6af;
+  --line: rgb(255 255 255 / 10%);
+  --hover: rgb(255 255 255 / 7%);
+  --field: #7b828c;
+  --good: #5fd6a0;
+  --bad: #ff8a80;
+  --bad-soft: #3a1b19;
+  --warn: #ffc87a;
+  --track: #2a2e34;
+  --thumb: #4a515b;
+  --shadow: 0 18px 60px rgb(0 0 0 / 60%);
+  --stage-l: 0.31;
+  --stage-c: 0.06;
+  --off-stage: #1a1d20;
+  --event-l: 0.36;
+  --event-c: 0.08;
+  --on-event-l: 0.94;
+  --off: saturate(0.3) brightness(0.42);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    400 15px/1.45 'Be Vietnam Pro',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  scroll-margin-top: 48px;
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 760px) {
+  h1 {
+    font-size: 28px;
+  }
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+}
+
+/* Every icon comes from lucide-react, which hides it from screen readers. */
+.lucide {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* From page to page only the content moves; the menu stays where it is. */
+main {
+  view-transition-name: main;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(main) {
+  animation: page-out 0.13s both;
+}
+
+::view-transition-new(main) {
+  animation: page-in 0.28s var(--ease) both;
+}
+
+::view-transition-group(selected-room) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease);
+}
+[data-changing='theme'] {
+  --room-transition: none;
+}
+
+/* Light and dark: the whole page at once, in a circle that grows from the button. */
+[data-changing='theme'] main {
+  view-transition-name: none;
+}
+
+[data-changing='theme']::view-transition-new(root) {
+  animation: spread 0.52s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--from-x) var(--from-y));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--from-x) var(--from-y));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The same for people who chose it on the account page. */
+:root[data-motion='calm'] {
+  &,
+  & *,
+  & ::before,
+  & ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}

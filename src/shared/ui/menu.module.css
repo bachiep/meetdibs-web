@@ -1,0 +1,58 @@
+.menu {
+  min-width: 212px;
+  padding: 6px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow);
+}
+
+.menu:popover-open {
+  display: grid;
+  animation: open 0.2s var(--ease);
+}
+
+/* Next to its button. A browser that cannot do this shows it in the middle of the screen. */
+@supports (position-area: bottom span-left) {
+  .menu {
+    position: absolute;
+    inset: auto;
+    margin: var(--s1) 0;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover {
+  background: var(--tint);
+}
+
+.menu button:focus-visible {
+  outline-offset: -3px;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

@@ -1,0 +1,78 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+}
+
+.found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  transition: opacity 0.2s;
+}
+
+/* Still the answer to the search before. */
+.found[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.device {
+  grid-template-areas: 'picture name menu' 'picture place menu' 'picture status menu';
+  grid-template-columns: 52px minmax(0, 1fr) var(--tap);
+}
+
+.picture {
+  grid-area: picture;
+  align-self: start;
+  height: 44px;
+}
+
+.picture svg {
+  width: 100%;
+  height: 100%;
+}
+
+.name {
+  grid-area: name;
+}
+
+.place {
+  grid-area: place;
+}
+
+.status {
+  grid-area: status;
+  margin-top: 4px;
+}
+
+.menu {
+  grid-area: menu;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+@media (min-width: 700px) {
+  .device {
+    grid-template-areas: 'picture name place status menu';
+    grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.2fr) 150px var(--tap);
+  }
+
+  .picture {
+    align-self: center;
+  }
+
+  .status {
+    margin-top: 0;
+  }
+}

@@ -3,3 +3,5 @@ dist
 coverage
 package-lock.json
 *.md
+api/openapi.json
+src/shared/api-types.ts

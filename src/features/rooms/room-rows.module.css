@@ -1,0 +1,63 @@
+.room {
+  grid-template-areas: 'picture name' 'picture equipment' 'picture status';
+  grid-template-columns: 92px minmax(0, 1fr);
+  column-gap: var(--s4);
+  row-gap: 6px;
+}
+
+.picture {
+  grid-area: picture;
+  align-self: start;
+  height: 76px;
+  --radius-block: 16px;
+}
+
+.equipment {
+  grid-area: equipment;
+}
+
+.equipment:not(:has(span)) {
+  display: none;
+}
+
+.status {
+  grid-area: status;
+}
+
+.name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin: -8px 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* The whole row opens the room. */
+.name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: 2.5px solid var(--ink);
+  outline-offset: -3px;
+}
+
+@media (min-width: 700px) {
+  .room {
+    grid-template-areas: 'picture name equipment status';
+    grid-template-columns: 92px minmax(0, 1.1fr) minmax(0, 1.3fr) 150px;
+  }
+
+  .picture {
+    align-self: center;
+  }
+}
