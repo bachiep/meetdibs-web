@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from 'react';
+import { useRef, useState, type PointerEvent } from 'react';
 import { clock, minute, taken, type DayRoom, type Need } from './need';
 import styles from './booking.module.css';
 const QUARTERS = ['00', '15', '30', '45'];
@@ -13,12 +13,8 @@ function lengthText(minutes: number): string {
   return [hours > 0 && `${hours} giờ`, rest > 0 && `${rest} phút`].filter(Boolean).join(' ');
 }
 
-export function windowOf(start: number, end: number) {
-  return end > 1440
-    ? ([720, 2160] as const)
-    : start < 420 || end > 1140
-      ? ([0, 1440] as const)
-      : ([420, 1140] as const);
+export function windowOf(start: number, end: number): readonly [number, number] {
+  return end > 1440 ? [720, 2160] : start < 420 || end > 1140 ? [0, 1440] : [420, 1140];
 }
 type Move = 'start' | 'end' | 'range';
 export type Period = Pick<Need, 'time' | 'minutes'>;
@@ -40,9 +36,15 @@ export function TimePicker({
 }) {
   const start = minute(need.time),
     end = start + need.minutes;
-  const [first, last] = windowOf(start, end);
+  // The scale stays put while dragging. Changing it would pull the handle away from the pointer.
+  const [held, setHeld] = useState<readonly [number, number] | null>(null);
+  const [first, last] = held ?? windowOf(start, end);
   const span = last - first;
-  const pos = (n: number) => ((n - first) / span) * 100 + '%';
+  const pos = (n: number) => ((limit(n, first, last) - first) / span) * 100 + '%';
+  const chosen = {
+    left: pos(start),
+    width: ((limit(end, first, last) - limit(start, first, last)) / span) * 100 + '%',
+  };
   const drag = useRef<{ mode: Move; x: number; scale: number; a: number; b: number } | null>(null);
   function move(a: number, b: number, mode: Move, delta: number) {
     if (mode === 'start') a = limit(a + delta, Math.max(0, b - 480), Math.min(1425, b - 15));
@@ -69,6 +71,7 @@ export function TimePicker({
     const a = minute(moved.time);
     drag.current = { mode, x: e.clientX, scale: span / width, a, b: a + moved.minutes };
     el.setPointerCapture(e.pointerId);
+    setHeld([first, last]);
     onChange(moved);
   }
   function update(e: PointerEvent<HTMLDivElement>, done: boolean) {
@@ -77,6 +80,7 @@ export function TimePicker({
     const value = move(d.a, d.b, d.mode, Math.round(((e.clientX - d.x) * d.scale) / 15) * 15);
     if (done) {
       drag.current = null;
+      setHeld(null);
       onDone(value);
     } else onChange(value);
   }
@@ -150,11 +154,12 @@ export function TimePicker({
         onPointerUp={(e) => update(e, true)}
         onPointerCancel={() => {
           drag.current = null;
+          setHeld(null);
           onChange(null);
         }}
       >
         <div className={styles.hist} aria-hidden="true">
-          <span style={{ left: pos(start), width: (need.minutes / span) * 100 + '%' }} />
+          <span style={chosen} />
           {Array.from({ length: span / 15 }, (_, i) => {
             const t = first + 15 * i;
             const free = candidates.filter((r) => !taken(r, t, 15)).length;
@@ -174,7 +179,7 @@ export function TimePicker({
           {past >= first && past < last && <b style={{ left: pos(past) }} />}
         </div>
         <div className={styles.rail}>
-          <span style={{ left: pos(start), width: (need.minutes / span) * 100 + '%' }} />
+          <span style={chosen} />
           {handle('start', 'Chỉnh giờ đầu')}
           {handle('end', 'Chỉnh giờ cuối')}
           {handle('range', 'Dời cả khoảng')}

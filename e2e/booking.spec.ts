@@ -227,3 +227,28 @@ test('drag changes lights but keeps the room order until release', async ({ page
   await expect(first).toContainText('Bận');
   await page.mouse.up();
 });
+
+test('a handle dragged past 19:00 stays under the pointer until release', async ({
+  page,
+}, info) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/book?date=' + day(5) + '&time=17:00');
+  await page.getByText('Vừa nhất').waitFor();
+  const phone = info.project.name === 'phone';
+  const knob = page.getByRole('button', { name: phone ? /Dời cả khoảng/ : /Chỉnh giờ cuối/ });
+  const center = async () => {
+    const box = await knob.boundingBox();
+    return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };
+  };
+  const rail = await knob.locator('..').boundingBox();
+  const edge = rail!.x + rail!.width;
+  const from = await center();
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(edge + rail!.width / 48, from.y, { steps: 6 });
+  await expect(page.getByText(/^\d\d:\d\d – 19:[1-5]\d$|^\d\d:\d\d – 20:\d\d$/)).toBeVisible();
+  expect(Math.abs((await center()).x - edge)).toBeLessThan(2);
+  await page.mouse.up();
+  // Only now does the scale widen to the whole day.
+  await expect.poll(async () => (await center()).x).toBeLessThan(edge - 20);
+});
