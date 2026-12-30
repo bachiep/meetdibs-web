@@ -65,7 +65,7 @@ test('TC-2-67 mistakes are shown next to the field', async ({ page }) => {
 
 test('TC-2-68 only administrators manage equipment', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  await page.getByRole('link', { name: 'Phòng', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Đặt phòng', exact: true }).waitFor();
   await expect(adminEntries(page)).toHaveCount(0);
   await page.goto('/equipment');
   await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();

@@ -33,7 +33,10 @@ function RoomDetails({ room }: { room: Room }) {
         isSaved && <Notice kind="done">Đã lưu phòng.</Notice>
       )}
       <div className={styles.facts}>
-        <div className={styles.plan}>
+        <div
+          className={styles.plan}
+          style={{ viewTransitionName: 'var(--room-transition, selected-room)' }}
+        >
           <RoomPicture
             hue={hueOf(room.id)}
             capacity={room.capacity}

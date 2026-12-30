@@ -8,7 +8,7 @@ import { Logo } from '../shared/ui/logo';
 import { LoadFailed, Loading } from '../shared/ui/page';
 import { Slider } from '../shared/ui/slider';
 import styles from './layout.module.css';
-import { account, findRoom, manage, managed, placeOf, rooms, type Place } from './places';
+import { account, findRoom, manage, managed, placeOf, type Place } from './places';
 
 /** Everything inside needs a signed-in user. The API enforces it; this only picks what to show. */
 export function Layout() {
@@ -29,7 +29,7 @@ export function Layout() {
   }
 
   const isAdmin = user.roles.includes('ADMIN');
-  const own = isAdmin ? managed : [rooms];
+  const own = isAdmin ? managed : [];
   const here = placeOf([findRoom, ...own, manage, account], location.pathname);
   const link = ({ to, label, Icon }: Place, look?: string) => (
     <Link

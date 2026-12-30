@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { reasonText } from '../src/features/find-room/find-room-api';
+import { reasonText } from '../src/features/booking/booking-api';
 
 const projector = (count: number) => ({ type: 'Máy chiếu', count });
 const webcam = (count: number) => ({ type: 'Webcam', count });

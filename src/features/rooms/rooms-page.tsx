@@ -24,7 +24,7 @@ export function RoomsPage() {
             Thêm phòng
           </ButtonLink>
         )}
-        <ButtonLink kind="primary" to="/rooms/find">
+        <ButtonLink kind="primary" to="/book">
           Tìm phòng trống
         </ButtonLink>
       </PageHead>

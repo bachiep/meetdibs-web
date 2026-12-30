@@ -1,0 +1,95 @@
+import { memo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Link, useViewTransitionState } from 'react-router';
+import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
+import { statusNames, roomKey } from '../../shared/rooms-api';
+import { clock, minute, taken, type Need, type DayRoom } from './need';
+import { Timeline } from './timeline';
+import styles from './booking.module.css';
+const Picture = memo(function Picture({ room, lit }: { room: DayRoom; lit: boolean }) {
+  return (
+    <RoomPicture
+      hue={hueOf(room.id)}
+      capacity={room.capacity}
+      equipment={room.equipment.map((e) => e.type)}
+      lit={lit}
+    />
+  );
+});
+export function RoomCard({
+  room,
+  need,
+  reason,
+  checking,
+  best,
+  expanded,
+  choose,
+}: {
+  room: DayRoom;
+  need: Need;
+  reason: string | undefined;
+  checking: boolean;
+  best: boolean;
+  expanded: boolean;
+  choose: (patch: Partial<Need>) => void;
+}) {
+  const to = '/rooms/' + room.id;
+  const moving = useViewTransitionState(to);
+  const client = useQueryClient();
+  const start = minute(need.time);
+  const busy = taken(room, start, need.minutes);
+  const next = room.busy.find((t) => t.start >= start + need.minutes && t.start < 1440);
+  const lit = reason !== undefined;
+  const status =
+    lit && checking
+      ? 'Chờ kiểm tra thiết bị'
+      : lit
+        ? next
+          ? 'Trống tới ' + clock(next.start)
+          : 'Trống'
+        : room.status !== 'ACTIVE'
+          ? statusNames[room.status]
+          : busy
+            ? 'Bận tới ' + clock(busy.end)
+            : 'Không khả dụng';
+  return (
+    <li className={styles.card}>
+      {!expanded && (
+        <div
+          className={styles.picture}
+          style={{ viewTransitionName: moving ? 'selected-room' : undefined }}
+        >
+          <Picture room={room} lit={lit} />
+          {best && <strong>Vừa nhất</strong>}
+        </div>
+      )}
+      <div>
+        <div className={styles.title}>
+          <Link
+            viewTransition
+            to={to}
+            onClick={() =>
+              client.setQueryData(roomKey(room.id), (old) => old ?? room, { updatedAt: 1 })
+            }
+          >
+            {room.name}
+          </Link>
+          <span className={lit ? styles.free : undefined}>{status}</span>
+        </div>
+        <p>
+          {[
+            room.location,
+            reason ?? room.capacity + ' chỗ',
+            ...room.equipment
+              .filter((e) => !reason?.toLowerCase().includes(e.type.toLowerCase()))
+              .map((e) => e.type),
+          ]
+            .filter(Boolean)
+            .join(', ')}
+        </p>
+        {expanded && best && <strong>Vừa nhất</strong>}
+      </div>
+      <Timeline room={room} need={need} expanded={expanded} choose={choose} />
+    </li>
+  );
+}

@@ -15,7 +15,7 @@ export interface Place {
   Icon: LucideIcon;
 }
 
-export const findRoom: Place = { to: '/rooms/find', label: 'Tìm phòng', Icon: CalendarSearch };
+export const findRoom: Place = { to: '/book', label: 'Đặt phòng', Icon: CalendarSearch };
 export const rooms: Place = { to: '/rooms', label: 'Phòng', Icon: DoorOpen };
 export const account: Place = { to: '/account', label: 'Tài khoản', Icon: CircleUser };
 

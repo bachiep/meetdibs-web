@@ -33,7 +33,7 @@ test('TC-2-98 light until dark is chosen, then dark on every visit', async ({ pa
   await checkFit(page);
   await fillSignIn(page, ORGANIZER.email);
   await page.getByRole('button', { name: 'Đăng nhập' }).click();
-  await expect(heading(page, 'Tìm phòng trống')).toBeVisible();
+  await expect(heading(page, 'Đặt phòng')).toBeVisible();
   expect(await look(page)).toBe('dark');
 });
 
@@ -51,8 +51,8 @@ test('TC-2-100 with less motion, pages and states change at once', async ({ page
   await signIn(page, ORGANIZER.email, '/account');
   await page.getByRole('button', { name: 'Tối', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await menu(page).getByRole('link', { name: 'Phòng', exact: true }).click();
-  await expect(heading(page, 'Phòng họp')).toBeVisible();
+  await menu(page).getByRole('link', { name: 'Đặt phòng', exact: true }).click();
+  await expect(heading(page, 'Đặt phòng')).toBeVisible();
   const moving = await page.evaluate(
     () => document.getAnimations().filter((one) => one.playState === 'running').length,
   );
@@ -89,21 +89,21 @@ test('TC-2-100 a browser without view transitions still changes pages', async ({
   await signIn(page, ORGANIZER.email, '/account');
   await page.getByRole('button', { name: 'Tối', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await menu(page).getByRole('link', { name: 'Phòng', exact: true }).click();
-  await expect(heading(page, 'Phòng họp')).toBeVisible();
+  await menu(page).getByRole('link', { name: 'Đặt phòng', exact: true }).click();
+  await expect(heading(page, 'Đặt phòng')).toBeVisible();
 });
 
 test('TC-2-101 the keyboard reaches every menu entry, and each has a name', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  const places = ['Tìm phòng', 'Phòng', 'Thiết bị', 'Nội quy', 'Người dùng', 'Tài khoản'];
+  const places = ['Đặt phòng', 'Phòng', 'Thiết bị', 'Nội quy', 'Người dùng', 'Tài khoản'];
   for (const [width, expected] of [
     [1280, places],
     [1000, places],
-    [360, ['Tìm phòng', 'Quản lý', 'Tài khoản']],
+    [360, ['Đặt phòng', 'Quản lý', 'Tài khoản']],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/rooms/find');
-    await expect(heading(page, 'Tìm phòng trống')).toBeFocused();
+    await page.goto('/book');
+    await expect(heading(page, 'Đặt phòng')).toBeFocused();
     const reached: string[] = [];
     // Backwards from the title, until there is nothing before.
     for (let presses = 0; presses < 20; presses++) {
@@ -120,7 +120,7 @@ test('TC-2-101 the keyboard reaches every menu entry, and each has a name', asyn
     for (const name of expected) {
       await expect(menu(page).getByRole('link', { name, exact: true })).toHaveCount(1);
     }
-    await expect(menu(page).locator('[aria-current="page"]')).toHaveText('Tìm phòng');
+    await expect(menu(page).locator('[aria-current="page"]')).toHaveText('Đặt phòng');
     await checkFit(page);
   }
 });
