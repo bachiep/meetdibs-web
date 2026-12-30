@@ -9,7 +9,14 @@ import { PageTitle } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
 import { listTooLarge, type Upcoming } from '../upcoming/upcoming-api';
 import { UpcomingList } from '../upcoming/upcoming-list';
-import { addRoom, changeRoom, roomKey, roomsKey, type Room, type RoomInput } from './rooms-api';
+import {
+  addRoom,
+  changeRoom,
+  roomKey,
+  roomsKey,
+  type Room,
+  type RoomInput,
+} from '../../shared/rooms-api';
 import styles from './rooms.module.css';
 import { WithRoom } from './with-room';
 

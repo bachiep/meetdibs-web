@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import rows from '../../shared/ui/rows.module.css';
-import { EquipmentList } from '../equipment/equipment-list';
-import type { Room } from './rooms-api';
+import { EquipmentList } from '../../shared/ui/equipment-list';
+import type { Room } from '../../shared/rooms-api';
 import styles from './room-rows.module.css';
-import { StatusTag } from './status-tag';
+import { StatusTag } from '../../shared/ui/status-tag';
 
 /** Every room, one below the other, to look one up. A room with its light off is not in use. */
 export const RoomRows = ({ rooms }: { rooms: Room[] }) => (

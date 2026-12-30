@@ -1,5 +1,5 @@
-import { Tag } from '../../shared/ui/tag';
-import { statusNames, type Status } from './rooms-api';
+import { Tag } from './tag';
+import { statusNames, type Status } from '../rooms-api';
 
 const kinds = { ACTIVE: 'good', MAINTENANCE: 'warn', INACTIVE: 'flat' } as const;
 

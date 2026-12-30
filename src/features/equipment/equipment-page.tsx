@@ -10,8 +10,8 @@ import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import rows from '../../shared/ui/rows.module.css';
-import { roomsKey, type Status } from '../rooms/rooms-api';
-import { StatusTag } from '../rooms/status-tag';
+import { roomsKey, type Status } from '../../shared/rooms-api';
+import { StatusTag } from '../../shared/ui/status-tag';
 import { StatusDialog } from '../upcoming/status-dialog';
 import { DeviceDialog } from './device-dialog';
 import {
@@ -23,7 +23,7 @@ import {
   typesKey,
   type Device,
   type DeviceSearch,
-} from './equipment-api';
+} from '../../shared/equipment-api';
 import { EquipmentFilter, LONGEST_SEARCH, type Filter } from './equipment-filter';
 import styles from './equipment.module.css';
 import { PlaceDialog } from './place-dialog';

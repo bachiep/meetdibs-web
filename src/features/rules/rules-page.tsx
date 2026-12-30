@@ -6,7 +6,7 @@ import { DevicePicture } from '../../shared/ui/device-picture';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageTitle } from '../../shared/ui/page';
 import rows from '../../shared/ui/rows.module.css';
-import { changeGuide, listTypes, typesKey, type EquipmentType } from '../equipment/equipment-api';
+import { changeGuide, listTypes, typesKey, type EquipmentType } from '../../shared/equipment-api';
 import { HouseRules } from './house-rules';
 import { readRules, rulesKey, writeRules } from './rules-api';
 import styles from './rules.module.css';

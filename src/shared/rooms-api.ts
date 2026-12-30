@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { callApi } from '../../shared/api';
-import type { paths } from '../../shared/api-types';
+import { callApi } from './api';
+import type { paths } from './api-types';
 
 type ApiRoomList = paths['/api/v1/rooms']['get']['responses'][200]['content']['application/json'];
 

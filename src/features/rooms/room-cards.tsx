@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { Tag } from '../../shared/ui/tag';
-import { EquipmentList } from '../equipment/equipment-list';
-import type { Room } from './rooms-api';
+import { EquipmentList } from '../../shared/ui/equipment-list';
+import type { Room } from '../../shared/rooms-api';
 import styles from './rooms.module.css';
-import { StatusTag } from './status-tag';
+import { StatusTag } from '../../shared/ui/status-tag';
 
 interface Props<T extends Room> {
   rooms: T[];
