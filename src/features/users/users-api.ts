@@ -19,8 +19,8 @@ export type User = z.infer<typeof UserList>['items'][number];
 
 export const usersKey = ['users'] as const;
 
-export const listUsers = (page: number) =>
-  callApi(`/users?page=${page}&pageSize=${PAGE_SIZE}`, UserList);
+export const listUsers = (company: string, page: number) =>
+  callApi(`/users?page=${page}&pageSize=${PAGE_SIZE}`, UserList, { company });
 
-export const replaceRoles = (userId: string, roles: Role[]) =>
-  callApi(`/users/${userId}/roles`, RolesResult, { method: 'PUT', body: { roles } });
+export const replaceRoles = (company: string, userId: string, roles: Role[]) =>
+  callApi(`/users/${userId}/roles`, RolesResult, { company, method: 'PUT', body: { roles } });

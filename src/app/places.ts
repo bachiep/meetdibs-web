@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 export interface Place {
+  /** Inside a company. */
   to: string;
   label: string;
   Icon: LucideIcon;
@@ -28,8 +29,8 @@ export const managed: Place[] = [
 ];
 export const manage: Place = { to: '/manage', label: 'Quản lý', Icon: Settings2 };
 
-/** The place a page belongs to: the longest address it starts with. */
-export const placeOf = (places: Place[], pathname: string): Place | undefined =>
+/** The place a page belongs to: the longest address it starts with, after `home`. */
+export const placeOf = (places: Place[], home: string, pathname: string): Place | undefined =>
   places
-    .filter(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+    .filter(({ to }) => `${pathname}/`.startsWith(`${home}${to}/`))
     .toSorted((a, b) => b.to.length - a.to.length)[0];

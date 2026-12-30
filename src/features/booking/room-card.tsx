@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useViewTransitionState } from 'react-router';
+import { useCompany } from '../../shared/company';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { statusNames, roomKey } from '../../shared/rooms-api';
 import { clock, minute, taken, type Need, type DayRoom } from './need';
@@ -33,7 +34,7 @@ export function RoomCard({
   expanded: boolean;
   choose: (patch: Partial<Need>) => void;
 }) {
-  const to = '/rooms/' + room.id;
+  const to = useCompany().inCompany('/rooms/' + room.id);
   const moving = useViewTransitionState(to);
   const client = useQueryClient();
   const start = minute(need.time);

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
+import { useCompany } from '../../shared/company';
 import { Button } from '../../shared/ui/button';
 import { DevicePicture } from '../../shared/ui/device-picture';
 import { Notice } from '../../shared/ui/notice';
@@ -15,8 +16,9 @@ import { TextDialog } from './text-dialog';
 /** Where administrators write the house rules and how to use each kind of device. */
 export function RulesPage() {
   const client = useQueryClient();
-  const rules = useQuery({ queryKey: rulesKey, queryFn: readRules });
-  const types = useQuery({ queryKey: typesKey, queryFn: listTypes });
+  const { company } = useCompany();
+  const rules = useQuery({ queryKey: rulesKey, queryFn: () => readRules(company) });
+  const types = useQuery({ queryKey: typesKey, queryFn: () => listTypes(company) });
   const [opened, setOpened] = useState<'rules' | EquipmentType | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
@@ -73,7 +75,7 @@ export function RulesPage() {
           value={rules.data.content}
           maxLength={5000}
           emptyError="Nhập ít nhất một điều."
-          save={writeRules}
+          save={(content) => writeRules(company, content)}
           onSaved={() => {
             setSaved('Đã lưu nội quy.');
             void client.invalidateQueries({ queryKey: rulesKey });
@@ -87,7 +89,7 @@ export function RulesPage() {
           label="Cách dùng, để trống nếu không cần"
           value={opened.guide ?? ''}
           maxLength={2000}
-          save={(text) => changeGuide(opened.id, text || null)}
+          save={(text) => changeGuide(company, opened.id, text || null)}
           onSaved={() => {
             setSaved(`Đã lưu hướng dẫn ${opened.name}.`);
             void client.invalidateQueries({ queryKey: typesKey });

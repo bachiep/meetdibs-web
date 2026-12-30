@@ -87,6 +87,12 @@
   gap: var(--s3);
 }
 
+.companies {
+  display: grid;
+  gap: var(--s3);
+}
+
+.companies h2,
 .look h2 {
   font-size: 16px;
 }

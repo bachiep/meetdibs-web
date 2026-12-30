@@ -26,7 +26,7 @@ test('TC-2-93 long names of rooms stay inside the screen', async ({ page }) => {
   const room = page.getByRole('link', { name: LONG }).first();
   await room.waitFor();
   await checkFit(page);
-  const path = (await room.getAttribute('href'))!;
+  const path = (await room.getAttribute('href'))!.replace(/^\/c\/[^/]+/, '');
 
   await lengthen(page, `**/api/v1${path}`, 'name');
   await room.click();

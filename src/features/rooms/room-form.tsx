@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { useCompany } from '../../shared/company';
 import { isTaken } from '../../shared/field-problem';
 import { Button, ButtonLink } from '../../shared/ui/button';
 import { Field, LongField } from '../../shared/ui/field';
@@ -32,6 +33,7 @@ const isSeatCount = (text: string) =>
 function RoomForm({ room }: { room?: Room }) {
   const client = useQueryClient();
   const navigate = useNavigate();
+  const { company, inCompany } = useCompany();
   // As it was when the form opened: a later refresh must not change what counts as edited.
   const [before] = useState(room);
   const [name, setName] = useState(room?.name ?? '');
@@ -45,22 +47,22 @@ function RoomForm({ room }: { room?: Room }) {
 
   const save = useSubmit({
     mutationFn: async (input: RoomInput) => {
-      if (!before) return addRoom(input);
+      if (!before) return addRoom(company, input);
       const { capacity } = input;
       if (capacity < before.capacity && tooLarge?.capacity !== capacity) {
-        const upcoming = await listTooLarge(before.id, capacity);
+        const upcoming = await listTooLarge(company, before.id, capacity);
         if (upcoming.total > 0) {
           setTooLarge({ capacity, upcoming });
           return null; // asks first; saving again goes through
         }
       }
       const changes = changedFields(before, input);
-      return Object.keys(changes).length > 0 ? changeRoom(before.id, changes) : before;
+      return Object.keys(changes).length > 0 ? changeRoom(company, before.id, changes) : before;
     },
     onSuccess: async (saved) => {
       if (!saved) return;
       client.setQueryData(roomKey(saved.id), saved);
-      await navigate(`/rooms/${saved.id}`, { replace: true, state: { isSaved: true } });
+      await navigate(inCompany(`/rooms/${saved.id}`), { replace: true, state: { isSaved: true } });
       await client.invalidateQueries({ queryKey: roomsKey });
     },
     onError: (error) => {
@@ -69,7 +71,7 @@ function RoomForm({ room }: { room?: Room }) {
   });
 
   const warning = tooLarge?.capacity === Number(capacity) ? tooLarge : null;
-  const cancelPath = room ? `/rooms/${room.id}` : '/rooms';
+  const cancelPath = inCompany(room ? `/rooms/${room.id}` : '/rooms');
   const nameError =
     isChecked && !name.trim()
       ? 'Nhập tên phòng.'

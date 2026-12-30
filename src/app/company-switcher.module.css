@@ -1,0 +1,110 @@
+.here {
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+button.here {
+  cursor: pointer;
+}
+
+button.here:hover {
+  background: var(--hover);
+}
+
+.here > :first-child {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.here svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.dialog {
+  max-height: calc(100dvh - 40px);
+  padding: var(--s2);
+  border: 0;
+  border-radius: 20px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow);
+  overflow-y: auto;
+}
+
+.dialog[open] {
+  animation: open 0.28s var(--ease);
+}
+
+.dialog h2 {
+  padding: 10px var(--s3) 6px;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* From the bottom of the screen, within reach of the thumb. */
+@media (max-width: 760px) {
+  /* Nothing to tap, so it takes less of a small screen. */
+  p.here {
+    min-height: 36px;
+  }
+
+  .dialog {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    margin: 0;
+    border-radius: 26px;
+  }
+
+  .dialog::backdrop {
+    background: var(--backdrop);
+  }
+}
+
+/* Below the name it was opened from. */
+@media (min-width: 761px) {
+  .dialog {
+    inset: 110px auto auto 12px;
+    width: 320px;
+    margin: 0;
+  }
+
+  .dialog::backdrop {
+    background: none;
+  }
+}

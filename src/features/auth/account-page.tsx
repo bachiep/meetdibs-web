@@ -1,36 +1,22 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { LogOut } from 'lucide-react';
-import { useNavigate } from 'react-router';
-import { z } from 'zod';
-import { callApi } from '../../shared/api';
+import { useCompany } from '../../shared/company';
 import { useMotion } from '../../shared/motion';
 import { useTheme } from '../../shared/theme';
 import { Avatar } from '../../shared/ui/avatar';
-import { Button } from '../../shared/ui/button';
-import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
 import { Tag } from '../../shared/ui/tag';
 import { Segmented } from '../../shared/ui/segmented';
-import { useSubmit } from '../../shared/use-submit';
 import styles from './auth.module.css';
+import { CompanyList } from './company-list';
 import { roleNames } from './role-names';
-import { endSession, useSession } from './session';
+import { useAccount, useSession } from './session';
+import { SignOutButtons } from './sign-out-buttons';
 
 export function AccountPage() {
-  const client = useQueryClient();
-  const navigate = useNavigate();
   const { user } = useSession();
+  const { companies } = useAccount();
+  const { company } = useCompany();
   const [theme, setTheme] = useTheme();
   const [motion, setMotion] = useMotion();
-  const signOut = useSubmit({
-    mutationFn: (path: '/auth/logout' | '/auth/logout-all') =>
-      callApi(path, z.void(), { method: 'POST' }),
-    onSuccess: async () => {
-      // Left on purpose: the next person to sign in should not land on this page.
-      await navigate('.', { replace: true, state: { isLeaving: true } });
-      endSession(client);
-    },
-  });
   if (!user) return null;
 
   return (
@@ -57,6 +43,10 @@ export function AccountPage() {
           </div>
         </dl>
       </div>
+      <section className={styles.companies}>
+        <h2>Công ty của tôi</h2>
+        <CompanyList companies={companies ?? []} here={company} mark={<span>Đang mở</span>} />
+      </section>
       <section className={styles.look}>
         <h2>Giao diện</h2>
         <Segmented
@@ -87,16 +77,7 @@ export function AccountPage() {
           />
         )}
       </section>
-      {signOut.error && <Notice kind="error">{signOut.error.message}</Notice>}
-      <div className={styles.actions}>
-        <Button sending={signOut.isSending} onClick={() => signOut.submit('/auth/logout')}>
-          <LogOut />
-          Đăng xuất
-        </Button>
-        <Button sending={signOut.isSending} onClick={() => signOut.submit('/auth/logout-all')}>
-          Đăng xuất mọi thiết bị
-        </Button>
-      </div>
+      <SignOutButtons everywhere />
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
+import { useCompany } from '../../shared/company';
 import { ApiFailure } from '../../shared/api';
 import { Button } from '../../shared/ui/button';
 import { Choice, Choices } from '../../shared/ui/choice';
@@ -33,9 +34,10 @@ export function StatusDialog<Saved>({
 }: StatusDialogProps<Saved>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState(target.status);
+  const { company } = useCompany();
   const upcoming = useQuery({
     queryKey: ['upcoming', kind, target.id],
-    queryFn: () => listUpcoming(kind, target.id),
+    queryFn: () => listUpcoming(company, kind, target.id),
   });
   const saving = useSubmit({
     mutationFn: save,

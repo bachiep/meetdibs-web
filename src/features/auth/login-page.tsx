@@ -12,12 +12,12 @@ import { PageTitle } from '../../shared/ui/page';
 import { useSubmit } from '../../shared/use-submit';
 import styles from './auth.module.css';
 import { NightBuilding } from './night-building';
-import { CurrentUser, startSession, useSession } from './session';
+import { MyCompanies, startSession, useAccount } from './session';
 
 export function LoginPage() {
   const client = useQueryClient();
   const [search] = useSearchParams();
-  const { user } = useSession();
+  const { companies } = useAccount();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isShown, setShown] = useState(false);
@@ -27,9 +27,9 @@ export function LoginPage() {
 
   const signIn = useSubmit({
     mutationFn: (body: { email: string; password: string }) =>
-      callApi('/auth/login', CurrentUser, { method: 'POST', body }),
+      callApi('/auth/login', MyCompanies, { method: 'POST', body }),
     meta: { signIn: true },
-    onSuccess: (signedIn) => startSession(client, signedIn),
+    onSuccess: ({ items }) => startSession(client, items),
     onError: () => {
       setPassword('');
       setChecked(false);
@@ -37,7 +37,7 @@ export function LoginPage() {
     },
   });
 
-  if (user) return <Navigate to={safeReturnPath(search.get('next'))} replace />;
+  if (companies) return <Navigate to={safeReturnPath(search.get('next'))} replace />;
 
   const onSubmit = (event: SyntheticEvent) => {
     event.preventDefault();

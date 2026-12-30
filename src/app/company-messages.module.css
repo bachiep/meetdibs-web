@@ -1,0 +1,36 @@
+.alone {
+  min-height: 100dvh;
+  padding: 40px var(--s4);
+  display: grid;
+  place-content: center;
+  background: var(--panel);
+}
+
+.alone > div {
+  width: min(440px, 100vw - 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+
+.alone h1 {
+  font-size: 28px;
+}
+
+.alone h2 {
+  font-size: 16px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}

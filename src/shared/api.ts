@@ -32,22 +32,26 @@ export class ApiFailure extends Error {
 interface CallOptions {
   method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** Left out only for what belongs to the account itself, such as signing in. */
+  company?: string;
 }
 
 /** The only way the web app talks to the API. Data that does not match the schema never gets out. */
 export async function callApi<T>(
   path: string,
   schema: z.ZodType<T>,
-  { method, body }: CallOptions = {},
+  { method, body, company }: CallOptions = {},
 ): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
       method: method ?? 'GET',
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      ...(body === undefined
-        ? {}
-        : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      headers: {
+        ...(company !== undefined && { 'Company-Id': company }),
+        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
     });
   } catch {
     throw new ApiFailure('NETWORK', 'Không kết nối được. Kiểm tra mạng rồi thử lại.');

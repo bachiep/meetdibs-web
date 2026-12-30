@@ -36,11 +36,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** Format: uuid */
-                            id: string;
-                            email: string;
-                            fullName: string;
-                            roles: ("ADMIN" | "ORGANIZER" | "PARTICIPANT")[];
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                unavailable: ("PERSON_PENDING" | "PERSON_LOCKED" | "PERSON_INACTIVE" | "COMPANY_REJECTED" | "COMPANY_SUSPENDED" | "COMPANY_CLOSED") | null;
+                            }[];
                         };
                     };
                 };
@@ -155,7 +156,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -210,7 +213,9 @@ export interface paths {
                     q?: string;
                     typeId?: string;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -270,7 +275,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -347,7 +354,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -405,7 +414,9 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -460,7 +471,9 @@ export interface paths {
                     startAt: string;
                     endAt: string;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -526,7 +539,9 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -599,7 +614,9 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -673,7 +690,9 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -747,7 +766,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -807,7 +828,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -840,7 +863,9 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -883,6 +908,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/companies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                unavailable: ("PERSON_PENDING" | "PERSON_LOCKED" | "PERSON_INACTIVE" | "COMPANY_REJECTED" | "COMPANY_SUSPENDED" | "COMPANY_CLOSED") | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meetings": {
         parameters: {
             query?: never;
@@ -896,7 +972,9 @@ export interface paths {
                     from: string;
                     to: string;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -950,7 +1028,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1046,7 +1126,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -1126,7 +1208,9 @@ export interface paths {
                     page?: number;
                     pageSize?: number;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1172,7 +1256,9 @@ export interface paths {
         post: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1242,7 +1328,9 @@ export interface paths {
                     excludeMeetingId?: string;
                     equipment?: string[];
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1312,7 +1400,9 @@ export interface paths {
                 query: {
                     date: string;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1382,7 +1472,9 @@ export interface paths {
         get: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -1431,7 +1523,9 @@ export interface paths {
         patch: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -1494,7 +1588,9 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -1561,7 +1657,9 @@ export interface paths {
                 query?: {
                     overCapacity?: number;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -1624,7 +1722,9 @@ export interface paths {
                     page?: number;
                     pageSize?: number;
                 };
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path?: never;
                 cookie?: never;
             };
@@ -1678,7 +1778,9 @@ export interface paths {
         put: {
             parameters: {
                 query?: never;
-                header?: never;
+                header: {
+                    "Company-Id": string;
+                };
                 path: {
                     id: string;
                 };
@@ -1727,7 +1829,7 @@ export interface components {
     schemas: {
         ApiError: {
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "ROOM_UNAVAILABLE" | "EQUIPMENT_UNAVAILABLE" | "CAPACITY_EXCEEDED" | "MEETING_CHANGED" | "INVALID_STATE" | "BOOKING_LIMIT_REACHED" | "HAS_UPCOMING_BOOKINGS" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "COMPANY_UNAVAILABLE" | "NOT_FOUND" | "ROOM_UNAVAILABLE" | "EQUIPMENT_UNAVAILABLE" | "CAPACITY_EXCEEDED" | "MEETING_CHANGED" | "INVALID_STATE" | "BOOKING_LIMIT_REACHED" | "HAS_UPCOMING_BOOKINGS" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTERNAL_ERROR";
             message: string;
             details: {
                 [key: string]: unknown;

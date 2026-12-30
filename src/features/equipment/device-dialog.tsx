@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
+import { useCompany } from '../../shared/company';
 import { isTaken } from '../../shared/field-problem';
 import { Button } from '../../shared/ui/button';
 import { Dialog } from '../../shared/ui/dialog';
@@ -53,8 +54,9 @@ interface Choice {
 }
 
 function NewDeviceForm(props: FormProps) {
-  const types = useQuery({ queryKey: typesKey, queryFn: listTypes });
-  const rooms = useQuery({ queryKey: [...roomsKey, 'all'], queryFn: listAllRooms });
+  const { company } = useCompany();
+  const types = useQuery({ queryKey: typesKey, queryFn: () => listTypes(company) });
+  const rooms = useQuery({ queryKey: [...roomsKey, 'all'], queryFn: () => listAllRooms(company) });
 
   if (types.data && rooms.data) {
     const open = rooms.data.filter(({ status }) => status !== 'INACTIVE');
@@ -95,6 +97,7 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
   const [model, setModel] = useState(before.model ?? '');
   const [serialNumber, setSerialNumber] = useState(before.serialNumber ?? '');
   const client = useQueryClient();
+  const { company } = useCompany();
   const [isChecked, setChecked] = useState(false);
   const typeInput = useRef<HTMLSelectElement>(null);
   const codeInput = useRef<HTMLInputElement>(null);
@@ -103,10 +106,10 @@ function DeviceForm({ device, types = [], rooms = [], onSaved, onCancel }: Devic
 
   const save = useSubmit({
     mutationFn: async (input: Required<DeviceChanges>) => {
-      if (!device) return addDevice({ typeId, roomId: roomId || null, ...input });
+      if (!device) return addDevice(company, { typeId, roomId: roomId || null, ...input });
       const { assetCode, name } = device;
       const changes = changedFields({ assetCode, name, ...before }, input);
-      return Object.keys(changes).length > 0 ? changeDevice(device.id, changes) : device;
+      return Object.keys(changes).length > 0 ? changeDevice(company, device.id, changes) : device;
     },
     onSuccess: onSaved,
     onError: async (error, input) => {

@@ -1,18 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { ADMIN, asPage, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 const RULES = '/api/v1/house-rules';
 const TYPES = '/api/v1/equipment-types';
 
 async function send(page: Page, method: 'PUT' | 'PATCH', path: string, data: object) {
-  const headers = { Origin: new URL(page.url()).origin };
+  const headers = asPage(page);
   const response = await page.request.fetch(path, { method, data, headers });
   expect(response.ok()).toBe(true);
 }
 
 /** Opens a room as somebody who is not an administrator. */
 async function openRoom(page: Page, name: string) {
-  const response = await page.request.get('/api/v1/rooms?pageSize=100');
+  const response = await page.request.get('/api/v1/rooms?pageSize=100', { headers: asPage(page) });
   const { items } = (await response.json()) as { items: { id: string; name: string }[] };
   await page.goto(`/rooms/${items.find((room) => room.name === name)!.id}`);
   await expect(heading(page, name)).toBeVisible();
@@ -23,7 +23,7 @@ test('AC-US14-09 AC-US10-04 TC-2-118 a guide is written once and shown in every 
   browser,
 }) => {
   await signIn(page, ADMIN.email);
-  const list = await page.request.get(TYPES);
+  const list = await page.request.get(TYPES, { headers: asPage(page) });
   const { items } = (await list.json()) as {
     items: { id: string; name: string; guide: string | null }[];
   };
@@ -67,7 +67,7 @@ test('AC-US10-05 TC-2-119 administrators change the house rules, everyone reads 
   browser,
 }) => {
   await signIn(page, ADMIN.email);
-  const response = await page.request.get(RULES);
+  const response = await page.request.get(RULES, { headers: asPage(page) });
   const { content } = (await response.json()) as { content: string };
   try {
     await page.goto('/rules');

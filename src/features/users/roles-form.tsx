@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState, type SyntheticEvent } from 'react';
+import { useCompany } from '../../shared/company';
 import { ApiFailure } from '../../shared/api';
 import { Button } from '../../shared/ui/button';
 import { Choice, Choices } from '../../shared/ui/choice';
@@ -7,7 +8,7 @@ import { Dialog } from '../../shared/ui/dialog';
 import { Notice } from '../../shared/ui/notice';
 import { useSubmit } from '../../shared/use-submit';
 import { roleNames } from '../auth/role-names';
-import { Role, sessionKey } from '../auth/session';
+import { Role, profileKey } from '../auth/session';
 import { replaceRoles, usersKey, type User } from './users-api';
 import styles from './users.module.css';
 
@@ -19,18 +20,19 @@ interface RolesFormProps {
 
 export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
   const client = useQueryClient();
+  const { company } = useCompany();
   const dialog = useRef<HTMLDialogElement>(null);
   const title = `Vai trò của ${user.fullName}`;
   const [roles, setRoles] = useState<Role[]>(user.roles);
   const [isEmptyRefused, setEmptyRefused] = useState(false);
 
   const save = useSubmit({
-    mutationFn: (next: Role[]) => replaceRoles(user.id, next),
+    mutationFn: (next: Role[]) => replaceRoles(company, user.id, next),
     onSuccess: async () => {
       onSaved();
       dialog.current?.close();
-      // The session too: people may change their own roles.
-      await client.invalidateQueries({ queryKey: sessionKey });
+      // The profile too: people may change their own roles.
+      await client.invalidateQueries({ queryKey: profileKey });
       await client.invalidateQueries({ queryKey: usersKey });
     },
     onError: (error) => {

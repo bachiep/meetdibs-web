@@ -1,19 +1,18 @@
 import { expect, test, type Page } from '@playwright/test';
-import { actOnDevice, ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { actOnDevice, ADMIN, asPage, checkFit, heading, ORGANIZER, signIn } from './helpers';
 
 interface Named {
   id: string;
   name: string;
 }
 
-const origin = (page: Page) => ({ Origin: new URL(page.url()).origin });
 const detail = (page: Page, text: string) => page.getByRole('definition').filter({ hasText: text });
 const row = (page: Page, text: string) => page.getByRole('listitem').filter({ hasText: text });
 
 async function newRoom(page: Page): Promise<Named> {
   const response = await page.request.post('/api/v1/rooms', {
     data: { name: `Phòng trạng thái ${Date.now()}-${Math.random()}`, capacity: 4 },
-    headers: origin(page),
+    headers: asPage(page),
   });
   return (await response.json()) as Named;
 }
@@ -84,7 +83,7 @@ test('TC-2-73 warns before a room becomes too small for its meetings', async ({ 
   const reset = async () => {
     const response = await page.request.patch(`/api/v1/rooms/${id}`, {
       data: { capacity },
-      headers: origin(page),
+      headers: asPage(page),
     });
     expect(response.ok()).toBe(true);
   };
@@ -110,7 +109,7 @@ test('TC-2-73 warns before a room becomes too small for its meetings', async ({ 
 
 test('TC-2-74 moves a device and changes its status', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  const list = await page.request.get('/api/v1/equipment-types');
+  const list = await page.request.get('/api/v1/equipment-types', { headers: asPage(page) });
   const { items } = (await list.json()) as { items: Named[] };
   const code = `A-${9e12 - Date.now()}`;
   const added = await page.request.post('/api/v1/equipment', {
@@ -119,7 +118,7 @@ test('TC-2-74 moves a device and changes its status', async ({ page }) => {
       assetCode: code,
       name: code,
     },
-    headers: origin(page),
+    headers: asPage(page),
   });
   expect(added.ok()).toBe(true);
   await page.goto('/equipment');
@@ -144,11 +143,13 @@ test('TC-2-74 moves a device and changes its status', async ({ page }) => {
 
 test('TC-2-74 a booked device stays where it is', async ({ page }) => {
   await signIn(page, ADMIN.email);
-  const list = await page.request.get('/api/v1/equipment?pageSize=100');
+  const list = await page.request.get('/api/v1/equipment?pageSize=100', { headers: asPage(page) });
   const { items } = (await list.json()) as { items: (Named & { room: Named | null })[] };
   let booked: Named | undefined;
   for (const device of items.filter(({ room }) => room === null)) {
-    const answer = await page.request.get(`/api/v1/equipment/${device.id}/upcoming-bookings`);
+    const answer = await page.request.get(`/api/v1/equipment/${device.id}/upcoming-bookings`, {
+      headers: asPage(page),
+    });
     if (((await answer.json()) as { total: number }).total > 0) booked ??= device;
     if (booked) break;
   }

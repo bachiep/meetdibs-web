@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { useCompany } from '../../shared/company';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import { readRules, rulesKey } from './rules-api';
 import styles from './rules.module.css';
 
 /** The rules everyone follows, numbered. */
 export function HouseRules({ action }: { action?: ReactNode }) {
-  const rules = useQuery({ queryKey: rulesKey, queryFn: readRules });
+  const { company } = useCompany();
+  const rules = useQuery({ queryKey: rulesKey, queryFn: () => readRules(company) });
   return (
     <section className={styles.part} aria-busy={rules.isPending}>
       <header className={styles.head}>

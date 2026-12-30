@@ -22,9 +22,9 @@ const Upcoming = z.object({
 export type Upcoming = z.infer<typeof Upcoming>;
 
 /** Meetings that have not ended yet in a room, or that rely on a device. */
-export const listUpcoming = (kind: 'rooms' | 'equipment', id: string) =>
-  callApi(`/${kind}/${id}/upcoming-bookings`, Upcoming);
+export const listUpcoming = (company: string, kind: 'rooms' | 'equipment', id: string) =>
+  callApi(`/${kind}/${id}/upcoming-bookings`, Upcoming, { company });
 
 /** Meetings in a room with more people than `capacity`. */
-export const listTooLarge = (roomId: string, capacity: number) =>
-  callApi(`/rooms/${roomId}/upcoming-bookings?overCapacity=${capacity}`, Upcoming);
+export const listTooLarge = (company: string, roomId: string, capacity: number) =>
+  callApi(`/rooms/${roomId}/upcoming-bookings?overCapacity=${capacity}`, Upcoming, { company });

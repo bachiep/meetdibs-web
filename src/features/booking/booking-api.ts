@@ -35,10 +35,10 @@ export function periodOf({ date, time, minutes }: Pick<Search, 'date' | 'time' |
   return { startAt: start.toISOString(), endAt: end.toISOString() };
 }
 
-export function findRooms(search: Search): Promise<Availability> {
+export function findRooms(company: string, search: Search): Promise<Availability> {
   const query = new URLSearchParams({ ...periodOf(search), attendees: String(search.people) });
   for (const need of search.equipment) query.append('equipment', need);
-  return callApi(`/rooms/availability?${query.toString()}`, Availability);
+  return callApi(`/rooms/availability?${query.toString()}`, Availability, { company });
 }
 
 const listed = new Intl.ListFormat('vi', { type: 'conjunction' });
@@ -69,5 +69,6 @@ const Schedule = z.object({
     }),
   ),
 });
-export const scheduleOn = (date: string) => callApi('/rooms/schedule?date=' + date, Schedule);
+export const scheduleOn = (company: string, date: string) =>
+  callApi('/rooms/schedule?date=' + date, Schedule, { company });
 export type ScheduleRoom = z.infer<typeof Schedule>['rooms'][number];
