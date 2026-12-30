@@ -20,9 +20,9 @@ const main = (page: Page) => page.getByRole('main');
 const dayAfter = (date: string, days: number) =>
   new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 const today = () => new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
-/** The Monday of a week without sample meetings. Each project has its own weeks. */
+/** From week 1 on, a Monday after every day that `book-room.spec.ts` books in the same project. */
 function freeMonday(week: number) {
-  const day = dayAfter(today(), (isPhone() ? 34 : 62) + 7 * week);
+  const day = dayAfter(today(), (isPhone() ? 39 : 69) + 7 * week);
   return dayAfter(day, -((new Date(day).getUTCDay() + 6) % 7));
 }
 const at = (date: string, time: string) => new Date(`${date}T${time}:00+07:00`).toISOString();
@@ -401,7 +401,7 @@ test('TC-3-82 the new pages fit every screen, light and dark, with readable word
   test.skip(isPhone(), 'it sets the sizes itself');
   test.setTimeout(60_000);
   await signIn(page, ORGANIZER.email);
-  const day = freeMonday(4);
+  const day = dayAfter(freeMonday(2), 4);
   const id = await book(page, 'Xem cỡ màn hình', at(day, '09:00'), at(day, '10:30'));
   const room = await idOf(page, '/rooms?pageSize=100', 'Hoa Cúc');
   for (const theme of ['light', 'dark']) {
