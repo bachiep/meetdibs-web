@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { useRef, useState, type SyntheticEvent } from 'react';
-import { Navigate, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useSearchParams } from 'react-router';
 import { ApiFailure, callApi } from '../../shared/api';
 import { safeReturnPath } from '../../shared/return-path';
 import { Button } from '../../shared/ui/button';
@@ -17,6 +17,7 @@ import { MyCompanies, startSession, useAccount } from './session';
 export function LoginPage() {
   const client = useQueryClient();
   const [search] = useSearchParams();
+  const { hash } = useLocation();
   const { companies } = useAccount();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,7 +38,7 @@ export function LoginPage() {
     },
   });
 
-  if (companies) return <Navigate to={safeReturnPath(search.get('next'))} replace />;
+  if (companies) return <Navigate to={safeReturnPath((search.get('next') ?? '') + hash)} replace />;
 
   const onSubmit = (event: SyntheticEvent) => {
     event.preventDefault();

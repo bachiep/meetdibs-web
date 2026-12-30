@@ -139,7 +139,7 @@ export const meetingsKey = ['meetings'] as const;
 export const myMeetings = (company: string, from: string, to: string) =>
   callApi(`/meetings?from=${from}&to=${to}`, MyMeetings, { company });
 
-const Meeting = MyMeeting.extend({
+export const Meeting = MyMeeting.extend({
   description: z.string().nullable(),
   expectedAttendees: z.number().int(),
   equipment: z.array(
@@ -204,6 +204,10 @@ export const cancelMeeting = (
   id: string,
   body: { reasonId: string; note: string | null },
 ) => callApi(`/meetings/${id}/cancel`, Meeting, { company, method: 'POST', body });
+
+/** Gives the room back before the end. Safe to send again. */
+export const checkOut = (company: string, id: string) =>
+  callApi(`/meetings/${id}/check-out`, Meeting, { company, method: 'POST' });
 
 export type Booking = Required<
   Omit<
