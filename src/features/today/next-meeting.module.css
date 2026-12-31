@@ -1,0 +1,144 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding: 26px;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--night);
+  color: var(--on-night);
+  overflow-wrap: anywhere;
+}
+
+.card h2 {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 27px;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.card p {
+  color: var(--night-muted);
+}
+
+.picture {
+  order: 1;
+  flex: 1 0 190px;
+  height: 0;
+  margin: 0 -8px;
+}
+
+.picture > div,
+.picture > div::before {
+  background: none;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.count b {
+  display: block;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.ring {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  color: var(--lamp);
+}
+
+.ring > circle {
+  fill: none;
+  stroke: var(--night-soft);
+  stroke-width: 7;
+}
+
+.ring > circle + circle {
+  stroke: currentColor;
+  stroke-dasharray: var(--part) 1;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 0.6s var(--ease);
+}
+
+.count[data-in] .ring {
+  color: #5fd6a0;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+  list-style: none;
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.facts svg {
+  flex: none;
+  color: var(--lamp);
+}
+
+.actions {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* Only its own buttons: a box opened from here keeps the colours of the page. */
+.actions > a {
+  background: var(--night-soft);
+  color: var(--on-night);
+}
+
+.actions > div > button {
+  background: var(--lamp);
+  color: var(--on-lamp);
+}
+
+/* One card across the page: the room stands next to the words. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: center;
+  }
+
+  .card > * {
+    grid-column: 1;
+  }
+
+  .picture {
+    grid-row: 1 / span 6;
+    grid-column: 2;
+    height: 300px;
+  }
+}
+
+@media (max-width: 760px) {
+  .card {
+    gap: var(--s3);
+    padding: 20px;
+  }
+
+  .picture {
+    flex-basis: 150px;
+  }
+}

@@ -23,7 +23,7 @@ export const mondayOf = (date: string) => dayAfter(date, -((new Date(date).getUT
 /** The meetings come in the order they start. */
 export function piecesOn(date: string, meetings: MyMeeting[]): Piece[] {
   const zero = fromVietnam(date, '00:00').getTime();
-  const minutes = (moment: string) => (Date.parse(moment) - zero) / 60_000;
+  const minutes = (moment: string) => Math.floor((Date.parse(moment) - zero) / 60_000);
   const pieces: Piece[] = [];
   let group: Piece[] = [];
   for (const meeting of meetings) {

@@ -6,10 +6,10 @@ export const TILT = 0.866;
 export const colour = (l: number, c: number, h: number) => `oklch(${l} ${c} ${h})`;
 export const short = (n: number) => n.toFixed(2);
 
-/** Draws in space, seen from above at an angle, with the room's corner at x, z. */
-export function painter(ox: number, oz: number) {
+/** Draws in space, seen from above at an angle, with the room's corner at x, z, y. */
+export function painter(ox: number, oz: number, oy = 0) {
   const at = (x: number, y: number, z: number) =>
-    [(x + ox - y) * TILT, (x + ox + y) * 0.5 - z - oz] as const;
+    [(x + ox - y - oy) * TILT, (x + ox + y + oy) * 0.5 - z - oz] as const;
   const corner = (point: Point) =>
     at(...point)
       .map(short)

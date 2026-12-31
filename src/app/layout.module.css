@@ -7,6 +7,11 @@
   background: var(--panel);
 }
 
+/* Pages made of cards: the cards stand on the ground of the app, not on a sheet of their own. */
+.main:has([data-board]) {
+  background: none;
+}
+
 .side nav {
   position: relative;
   display: grid;
@@ -24,10 +29,13 @@
   transition: color 0.18s;
 }
 
-.side nav a:hover,
+.side nav a:hover {
+  color: var(--ink);
+}
+
 .side nav a[aria-current='page'],
 .side nav a[aria-current='true'] {
-  color: var(--ink);
+  color: var(--panel);
 }
 
 .pill {
@@ -35,8 +43,7 @@
   top: 0;
   left: 0;
   border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: 0 1px 3px rgb(15 20 30 / 10%);
+  background: var(--ink);
   transition:
     transform 0.5s var(--spring),
     width 0.5s var(--spring);
@@ -88,8 +95,6 @@
 
   .pill {
     border-radius: 21px;
-    background: var(--track);
-    box-shadow: none;
   }
 
   .topCompany {
@@ -152,7 +157,11 @@
   }
 
   .sideCompany > :first-child {
+    min-height: 54px;
     padding: 0 var(--s3);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: var(--lift);
   }
 
   .topCompany {
