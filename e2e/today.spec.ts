@@ -34,6 +34,10 @@ async function openAt(
   await page.unrouteAll();
   await page.route('**/api/v1/rooms/schedule?*', (route) => route.fulfill({ json: { rooms } }));
   await page.route('**/api/v1/meetings?*', (route) => route.fulfill({ json: { items: meetings } }));
+  // The server has the real time, and refuses to look for rooms at an hour that has passed.
+  await page.route('**/api/v1/rooms/availability?*', (route) =>
+    route.fulfill({ json: { rooms: [], noneBecause: 'BUSY' } }),
+  );
   await page.clock.setFixedTime(at(today(), time));
   await page.goto('/');
   await expect(main(page).getByRole('heading', { name: 'Lịch hôm nay' })).toBeVisible();
