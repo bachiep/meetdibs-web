@@ -3,26 +3,12 @@ import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useCompany } from '../../shared/company';
 import { groupByPlace } from '../../shared/places-of-rooms';
-import { statusNames } from '../../shared/rooms-api';
 import { Button } from '../../shared/ui/button';
 import { FLOOR_ROOMS, FloorPicture, pinsOf } from '../../shared/ui/floor-picture';
 import type { Sky } from '../../shared/ui/room-look';
 import { hueOf } from '../../shared/ui/room-picture';
-import { asQuery, clock, minute, taken, type DayRoom, type Need } from '../booking/need';
+import { asQuery, roomNow, type DayRoom, type Need } from '../booking/need';
 import styles from './floor-plan.module.css';
-
-/** Whether a room can be used for as long as `need` says, and until when that stays so. */
-export function roomNow(room: DayRoom, need: Need): { isFree: boolean; text: string } {
-  if (room.status !== 'ACTIVE') return { isFree: false, text: statusNames[room.status] };
-  const start = minute(need.time);
-  const busy = taken(room, start, need.minutes);
-  if (busy) {
-    const text = busy.start <= start ? `Bận tới ${clock(busy.end)}` : null;
-    return { isFree: false, text: text ?? `Có người đặt ${clock(busy.start)}` };
-  }
-  const next = room.busy.find((one) => one.start >= start + need.minutes && one.start < 1440);
-  return { isFree: true, text: next ? `Trống tới ${clock(next.start)}` : 'Trống tới hết ngày' };
-}
 
 /** The rooms of one place at a time, lit while they are free; each leads to its own page. */
 export function FloorPlan({ rooms, need, sky }: { rooms: DayRoom[]; need: Need; sky: Sky }) {

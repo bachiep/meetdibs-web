@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
-import { useCompany } from '../../shared/company';
-import { ApiFailure } from '../../shared/api';
-import { ButtonLink } from '../../shared/ui/button';
-import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
-import { getRoom, roomKey, type Room } from '../../shared/rooms-api';
+import { useCompany } from './company';
+import { ApiFailure } from './api';
+import { ButtonLink } from './ui/button';
+import { LoadFailed, Loading, PageState, PageTitle } from './ui/page';
+import { getRoom, roomKey, type Room } from './rooms-api';
 
 /** Loads the room named in the address, or says why it cannot be shown. */
 export function WithRoom({ children }: { children: (room: Room) => ReactNode }) {

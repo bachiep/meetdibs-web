@@ -15,7 +15,7 @@ import { StatusDialog } from '../upcoming/status-dialog';
 import { roomKey, roomsKey, setRoomStatus, type Room, type Status } from '../../shared/rooms-api';
 import styles from './rooms.module.css';
 import { StatusTag } from '../../shared/ui/status-tag';
-import { WithRoom } from './with-room';
+import { WithRoom } from '../../shared/with-room';
 
 export const RoomPage = () => <WithRoom>{(room) => <RoomDetails room={room} />}</WithRoom>;
 

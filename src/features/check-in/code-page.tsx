@@ -11,7 +11,7 @@ import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageTitle } from '../../shared/ui/page';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { useSubmit } from '../../shared/use-submit';
-import { WithRoom } from '../rooms/with-room';
+import { WithRoom } from '../../shared/with-room';
 import { changeRoomCode, checkInAddress, codeKey, roomCode } from './check-in-api';
 import { QrCode } from './qr-code';
 import styles from './check-in.module.css';
