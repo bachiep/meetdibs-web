@@ -1,5 +1,16 @@
+.rows {
+  padding: 8px 12px;
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+}
+
 .room {
-  grid-template-areas: 'picture name' 'picture equipment' 'picture status';
+  grid-template-areas: 'picture name' 'picture status' 'equipment equipment' 'day day';
+  /* Out of sight a row is not drawn: there may be a thousand of them. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px;
+  animation: none; /* it would run each time a row scrolls into sight */
   grid-template-columns: 92px minmax(0, 1fr);
   column-gap: var(--s4);
   row-gap: 6px;
@@ -20,8 +31,36 @@
   display: none;
 }
 
+.day {
+  grid-area: day;
+}
+
+.day > * {
+  margin: 0;
+}
+
 .status {
+  display: flex;
   grid-area: status;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* A lamp that is on, or off. */
+.status:not(:empty)::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--field);
+}
+
+.status[data-free]::before {
+  background: var(--lamp);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamp) 28%, transparent);
 }
 
 .name {
@@ -53,11 +92,19 @@
 
 @media (min-width: 700px) {
   .room {
-    grid-template-areas: 'picture name equipment status';
-    grid-template-columns: 92px minmax(0, 1.1fr) minmax(0, 1.3fr) 150px;
+    grid-template-areas: 'picture name status' 'picture equipment day';
+    grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr);
+    contain-intrinsic-size: auto 104px;
   }
 
   .picture {
     align-self: center;
+  }
+}
+
+@media (min-width: 1180px) {
+  .room {
+    grid-template-areas: 'picture name equipment day status';
+    grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.6fr) 165px;
   }
 }

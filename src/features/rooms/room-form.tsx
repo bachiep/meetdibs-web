@@ -19,7 +19,7 @@ import {
   type RoomInput,
 } from '../../shared/rooms-api';
 import styles from './rooms.module.css';
-import { WithRoom } from './with-room';
+import { WithRoom } from '../../shared/with-room';
 
 export const NewRoomPage = () => <RoomForm />;
 

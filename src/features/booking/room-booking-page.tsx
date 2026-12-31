@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useCompany } from '../../shared/company';
-import { WithRoom } from '../rooms/with-room';
+import { WithRoom } from '../../shared/with-room';
 import { Booked } from './booked';
 import { BookingForm, type BookedMeeting, type Draft } from './booking-form';
 import { WithMove } from './with-move';

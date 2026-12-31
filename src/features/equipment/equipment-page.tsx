@@ -11,7 +11,7 @@ import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import rows from '../../shared/ui/rows.module.css';
-import { roomsKey, type Status } from '../../shared/rooms-api';
+import { roomsKey, statusNames, type Status } from '../../shared/rooms-api';
 import { StatusTag } from '../../shared/ui/status-tag';
 import { StatusDialog } from '../upcoming/status-dialog';
 import { DeviceDialog } from './device-dialog';
@@ -70,7 +70,7 @@ export function EquipmentPage() {
     setAddress({ ...(q && { q }), ...(typeId && { typeId }) }, { replace: true });
 
   return (
-    <section className={styles.page}>
+    <section data-board className={styles.page}>
       <PageHead title="Thiết bị" note={devices.data && `${devices.data.total} thiết bị`}>
         <Button kind="primary" onClick={() => open({ form: 'new' })}>
           <Plus />
@@ -144,7 +144,7 @@ function Devices({ devices, search, onOpen }: DevicesProps) {
     );
   }
   return (
-    <ul className={rows.rows}>
+    <ul className={`${rows.rows} ${styles.devices}`}>
       {devices.map((device) => (
         <li key={device.id} className={`${rows.row} ${styles.device}`}>
           <div className={styles.picture}>
@@ -159,7 +159,12 @@ function Devices({ devices, search, onOpen }: DevicesProps) {
           </div>
           <p className={styles.place}>{placeText(device)}</p>
           <div className={styles.status}>
-            <StatusTag status={device.status} />
+            {/* Only what cannot be used stands out; the others say it to who listens. */}
+            {device.status === 'ACTIVE' ? (
+              <span className={styles.sr}>{statusNames.ACTIVE}</span>
+            ) : (
+              <StatusTag status={device.status} />
+            )}
           </div>
           <div className={styles.menu}>
             <Menu

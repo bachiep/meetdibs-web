@@ -2,7 +2,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { fromVietnam, toVietnam } from '../../shared/time';
-import type { Room } from '../../shared/rooms-api';
+import { statusNames, type Room } from '../../shared/rooms-api';
 import { Search, type Meeting, type ScheduleRoom } from './booking-api';
 
 export type Need = Omit<Search, 'equipment'> & { equipment: { typeId: string; count: number }[] };
@@ -138,6 +138,21 @@ export function onDay(
 }
 export const taken = (r: DayRoom, start: number, length: number) =>
   r.busy.find((b) => b.start < start + length && b.end > start);
+/** Whether a room can be used for as long as `need` says, and until when that stays so. */
+export function roomNow(
+  room: DayRoom,
+  need: Pick<Need, 'time' | 'minutes'>,
+): { isFree: boolean; text: string } {
+  if (room.status !== 'ACTIVE') return { isFree: false, text: statusNames[room.status] };
+  const start = minute(need.time);
+  const busy = taken(room, start, need.minutes);
+  if (busy) {
+    const text = busy.start <= start ? `Bận tới ${clock(busy.end)}` : null;
+    return { isFree: false, text: text ?? `Có người đặt ${clock(busy.start)}` };
+  }
+  const next = room.busy.find((one) => one.start >= start + need.minutes && one.start < 1440);
+  return { isFree: true, text: next ? `Trống tới ${clock(next.start)}` : 'Trống tới hết ngày' };
+}
 export function freeRooms(rooms: DayRoom[], need: Need) {
   const start = minute(need.time);
   return rooms.filter(

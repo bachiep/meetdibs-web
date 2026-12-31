@@ -1,0 +1,181 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ADMIN, checkFit, heading, inCompany, signIn } from './helpers';
+import { at, today } from './meetings';
+
+const LONG = 'Phòng họp có tên rất dài '.repeat(5).slice(0, 100);
+type Status = 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';
+type Busy = [from: string, to: string][];
+const room = (n: number, name: string, busy: Busy = [], status: Status = 'ACTIVE') => ({
+  id: `00000000-0000-7000-8000-${String(n).padStart(12, '0')}`,
+  name,
+  status,
+  capacity: 6,
+  location: 'Tầng 2' as string | null,
+  description: null,
+  equipment: [{ type: 'Webcam', count: 1 }],
+  busy: busy.map(([from, to]) => ({
+    startAt: at(today(), from),
+    endAt: at(today(), to),
+    meeting: null,
+  })),
+});
+type Sample = ReturnType<typeof room>;
+
+/** Answers a page at a time, as the API does, at 10:15. */
+async function openWith(page: Page, rooms: Sample[], path = '/rooms') {
+  await signIn(page, ADMIN.email);
+  await page.route(/\/api\/v1\/rooms\?/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const [number, size] = [Number(query.get('page')), Number(query.get('pageSize'))];
+    const items = rooms
+      .slice((number - 1) * size, number * size)
+      .map((one) => ({ ...one, busy: undefined }));
+    return route.fulfill({ json: { items, total: rooms.length } });
+  });
+  // The schedule leaves out the rooms that are not in use any more.
+  const inUse = rooms.filter(({ status }) => status !== 'INACTIVE');
+  await page.route('**/api/v1/rooms/schedule?*', (route) =>
+    route.fulfill({ json: { rooms: inUse } }),
+  );
+  await page.clock.setFixedTime(new Date(at(today(), '10:15')));
+  await page.goto(path);
+}
+const row = (page: Page, name: string) =>
+  page
+    .getByRole('main')
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name, exact: true }) });
+const numbers = (page: Page) => page.getByRole('group', { name: 'Số liệu hôm nay' });
+
+test('TC-2-131 AC-US10-02 the numbers of now add up, and a closed room stands apart', async ({
+  page,
+}) => {
+  const rooms = [
+    room(1, 'An', [['13:00', '14:00']]),
+    room(2, 'Bình'),
+    room(3, 'Cam', [
+      ['10:00', '11:30'],
+      ['15:00', '16:00'],
+    ]),
+    room(4, 'Phượng Vỹ', [['10:00', '11:00']], 'MAINTENANCE'),
+    room(5, 'Phòng Cũ', [], 'INACTIVE'),
+  ];
+  await openWith(page, rooms);
+  await expect(numbers(page)).toContainText('2 đang trống');
+  await expect(numbers(page)).toContainText('1 đang có lịch');
+  await expect(numbers(page)).toContainText('1 bảo trì');
+  await expect(numbers(page)).toContainText('4 lượt đặt hôm nay');
+  await expect(row(page, 'An')).toContainText('Trống tới 13:00');
+  await expect(row(page, 'Bình')).toContainText('Trống tới hết ngày');
+  await expect(row(page, 'Cam')).toContainText('Bận tới 11:30');
+  await expect(
+    row(page, 'Cam').getByRole('img', { name: 'Bận 10:00–11:30, Bận 15:00–16:00' }),
+  ).toBeVisible();
+  await expect(row(page, 'Phượng Vỹ')).toContainText('Đang bảo trì');
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+    'Tầng 2',
+    'Đã ngừng dùng',
+  ]);
+  await expect(page.getByRole('list', { name: 'Đã ngừng dùng' })).toContainText('Phòng Cũ');
+  await expect(page.getByRole('list', { name: 'Đã ngừng dùng' }).getByRole('img')).toHaveCount(0);
+  await checkFit(page);
+});
+
+test('TC-2-132 every room is on one page, also from an old link', async ({ page }) => {
+  const rooms = Array.from({ length: 145 }, (_, i) => room(i, `Phòng ${i}`));
+  await openWith(page, rooms, '/rooms?page=2');
+  await expect(heading(page, 'Phòng họp')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Tầng 2' }).getByRole('listitem')).toHaveCount(145);
+  await expect(page.getByRole('link', { name: /^Trang / })).toHaveCount(0);
+});
+
+test('TC-2-133 AC-US17-03 without the schedule the rooms can still be opened', async ({ page }) => {
+  const rooms = [room(1, 'An'), room(2, 'Cam', [['10:00', '11:30']])];
+  await openWith(page, rooms);
+  await page.route('**/api/v1/rooms/schedule?*', (route) =>
+    route.fulfill({ status: 500, body: 'oops' }),
+  );
+  await page.reload();
+  await expect(page.getByText('Chưa tải được lịch hôm nay.')).toBeVisible();
+  await expect(numbers(page)).toHaveCount(0);
+  await expect(row(page, 'Cam')).not.toContainText(/Trống|Bận/);
+  await expect(row(page, 'An').getByRole('link')).toHaveAttribute(
+    'href',
+    await inCompany(page, `/rooms/${rooms[0]!.id}`),
+  );
+  await page.route('**/api/v1/rooms/schedule?*', (route) => route.fulfill({ json: { rooms } }));
+  await page.getByRole('button', { name: 'Thử lại' }).click();
+  await expect(numbers(page)).toContainText('1 đang có lịch');
+  await expect(row(page, 'Cam')).toContainText('Bận tới 11:30');
+});
+
+test('TC-2-134 AC-US14-06 the kinds of devices show what the API counted', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  const answer = page.waitForResponse('**/api/v1/equipment?*');
+  await page.goto('/equipment');
+  const { byType } = (await (await answer).json()) as {
+    byType: { typeId: string; count: number }[];
+  };
+  const kinds = page.getByRole('group', { name: 'Lọc theo loại' }).getByRole('button');
+  await kinds.first().waitFor();
+  const shown = (await kinds.allTextContents()).slice(1);
+  const counts = shown.map((text) => Number(/(\d+) thiết bị/.exec(text)![1]));
+  const byNumber = (a: number, b: number) => a - b;
+  expect(counts.filter(Boolean).sort(byNumber)).toEqual(
+    byType.map(({ count }) => count).sort(byNumber),
+  );
+});
+
+const device = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
+
+test('TC-2-135 only a device that cannot be used stands out', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  const states: Status[] = ['ACTIVE', 'MAINTENANCE', 'INACTIVE'];
+  await page.route('**/api/v1/equipment?*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { items: { status: Status; name: string }[] };
+    body.items = body.items.slice(0, 3);
+    for (const [i, one] of body.items.entries()) {
+      one.status = states[i]!;
+      one.name = `Máy ${i}`;
+    }
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto('/equipment');
+  const words = ['Đang hoạt động', 'Đang bảo trì', 'Đã ngừng dùng'];
+  for (const [i, text] of words.entries()) {
+    await expect(device(page, `Máy ${i}`)).toContainText(text);
+    const { width } = (await device(page, `Máy ${i}`).getByText(text).boundingBox())!;
+    expect(width > 2).toBe(i > 0);
+  }
+});
+
+test('TC-2-136 AC-US17-01 the pages of rooms and devices fit every screen', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name === 'phone', 'it sets the sizes itself');
+  test.setTimeout(60_000);
+  const rooms = [room(1, LONG, [['10:00', '11:30']]), room(2, 'An')];
+  await openWith(page, rooms);
+  await page.route('**/api/v1/rooms/availability?*', (route) =>
+    route.fulfill({
+      json: {
+        rooms: rooms.map((one) => ({ ...one, builtIn: [], toBring: [] })),
+        noneBecause: null,
+      },
+    }),
+  );
+  await page.route(`**/api/v1/rooms/${rooms[0]!.id}`, (route) => route.fulfill({ json: rooms[0] }));
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((value) => localStorage.setItem('theme', value), theme);
+    for (const width of [360, 768, 1366]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ['/book', `/book/${rooms[0]!.id}`, '/rooms', '/equipment']) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+        await expect(page.getByRole('status', { name: 'Đang tải' })).toHaveCount(0);
+        await checkFit(page);
+      }
+    }
+  }
+});
