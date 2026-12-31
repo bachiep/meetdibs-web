@@ -54,8 +54,11 @@ export function findRooms(company: string, search: Search): Promise<Availability
 const listed = new Intl.ListFormat('vi', { type: 'conjunction' });
 /** A kind of device in the middle of a sentence. */
 export const inSentence = (type: string) => type.charAt(0).toLowerCase() + type.slice(1);
-const names = (devices: Suggestion['builtIn'], write: (count: number) => string) =>
+/** For example "máy chiếu và 2 webcam". */
+export const listDevices = (devices: Suggestion['builtIn'], write: (count: number) => string) =>
   listed.format(devices.map(({ type, count }) => write(count) + inSentence(type)));
+
+export const countOver1 = (count: number) => (count > 1 ? `${count} ` : '');
 
 /** For example "10 chỗ, có sẵn máy chiếu". */
 export function reasonText({
@@ -65,8 +68,8 @@ export function reasonText({
 }: Pick<Suggestion, 'capacity' | 'builtIn' | 'toBring'>): string {
   return [
     `${capacity} chỗ`,
-    builtIn.length > 0 && `có sẵn ${names(builtIn, (count) => (count > 1 ? `${count} ` : ''))}`,
-    toBring.length > 0 && `mang tới ${names(toBring, (count) => `${count} `)}`,
+    builtIn.length > 0 && `có sẵn ${listDevices(builtIn, countOver1)}`,
+    toBring.length > 0 && `mang tới ${listDevices(toBring, (count) => `${count} `)}`,
   ]
     .filter(Boolean)
     .join(', ');

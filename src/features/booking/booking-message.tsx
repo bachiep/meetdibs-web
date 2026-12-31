@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
 import { useCompany } from '../../shared/company';
 import { roomKey, type Room } from '../../shared/rooms-api';
 import { formatRange } from '../../shared/time';
 import { ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import type { Meeting, MyMeeting } from './booking-api';
+import { clock, type DayRoom } from './need';
 import type { Problem } from './problem';
 import styles from './room-booking.module.css';
 
@@ -15,6 +17,10 @@ interface BookingMessageProps {
   isStale: boolean;
   isUnsure: boolean;
   problem: Problem | null;
+  /** Who else has the room then: only the hours, not whose meeting it is. */
+  busyAt: DayRoom['busy'][number] | undefined;
+  /** Looked up, and nobody has the room at this time. */
+  isFree: boolean;
   /** Rooms that do fit; `undefined` until they are known. */
   others: Room[] | undefined;
   /** What was asked for, to take along to another room. */
@@ -26,7 +32,7 @@ interface BookingMessageProps {
 
 /** The one thing to know before pressing the button right below it. */
 export function BookingMessage(props: BookingMessageProps) {
-  const { moving, isStale, isUnsure, problem, others, query, error, clash } = props;
+  const { moving, isStale, isUnsure, problem, busyAt, isFree, others, query, error, clash } = props;
   if (isUnsure) {
     return (
       <Notice kind="error">
@@ -40,6 +46,7 @@ export function BookingMessage(props: BookingMessageProps) {
       <>
         <Notice kind="error">
           <strong>{problem.reason}.</strong>{' '}
+          {busyAt && `Đã đặt ${clock(Math.max(busyAt.start, 0))}–${clock(busyAt.end)}. `}
           {moving && `Giờ và phòng cũ vẫn giữ cho bạn: ${placeOf(moving)}. `}
           {others &&
             (others.length > 0
@@ -68,7 +75,12 @@ export function BookingMessage(props: BookingMessageProps) {
       </Notice>
     );
   }
-  return null;
+  return isFree ? (
+    <p className={styles.free}>
+      <Check />
+      Phòng trống giờ này
+    </p>
+  ) : null;
 }
 
 const placeOf = ({ startAt, endAt, room }: Meeting) =>

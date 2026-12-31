@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { formatWeekday } from '../../shared/time';
 import type { Day } from '../meetings/week';
 import { minutesPerDay } from './day';
-import { lengthText } from './until';
+import { lengthText } from '../../shared/time';
 import styles from './week-hours.module.css';
 
 /** How long the meetings of each day are; a weekend without any is left out. */

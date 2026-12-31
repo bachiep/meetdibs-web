@@ -8,7 +8,7 @@ import { ButtonLink } from '../../shared/ui/button';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
 import type { Meeting } from './booking-api';
 import { useMeeting } from './use-meeting';
-import styles from './booking.module.css';
+import styles from './book.module.css';
 
 type Show = (moving?: Meeting) => ReactNode;
 

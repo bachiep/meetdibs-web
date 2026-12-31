@@ -1,0 +1,188 @@
+/* Buttons and fields without the looks of a browser; any class may change them again. */
+:where(.plain) :is(button, select, input) {
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.plain) button {
+  padding: 0;
+  transition: scale 0.3s var(--spring);
+}
+
+:where(.plain) button:active:not([data-mode]) {
+  scale: 0.96;
+}
+
+.row,
+.people,
+.people div,
+.chips,
+.chips button,
+.chosen {
+  display: flex;
+  align-items: center;
+}
+
+.row {
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+
+.days,
+.people div {
+  position: relative;
+  isolation: isolate;
+  border-radius: 99px;
+  background: var(--track);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  transition:
+    transform 0.45s var(--spring),
+    width 0.45s var(--spring);
+}
+
+.pill::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 99px;
+  background: var(--thumb);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 13%);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(416px, 100%);
+}
+
+.days :is(button, label) {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 54px;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.days :is(button[aria-pressed='true'], label[aria-current]) {
+  color: var(--ink);
+}
+
+.days small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.days input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.days label:focus-within {
+  border-radius: 99px;
+  outline: 2px solid var(--ink);
+}
+
+.people {
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.people div {
+  color: var(--ink);
+}
+
+.people button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border: 3px solid var(--track);
+  border-radius: 50%;
+  background: var(--thumb);
+}
+
+.people input {
+  width: 44px;
+  font-size: 16px;
+  text-align: center;
+  cursor: text;
+}
+
+.chips {
+  flex-wrap: wrap;
+  gap: var(--s2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chips > :is(button, .chosen) {
+  flex: none;
+  gap: 6px;
+  padding: 0 15px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.chips > .chosen {
+  gap: 3px;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.chosen button {
+  justify-content: center;
+  width: 38px;
+}
+
+.chosen select {
+  width: 48px;
+}
+
+.chosen option {
+  background: var(--ink);
+}
+
+:where(.plain) :is(.people, .chips, .days) svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 760px) {
+  .days :is(button, label) {
+    font-size: 13px;
+  }
+
+  .days small {
+    font-size: 11px;
+  }
+
+  /* One line until something is chosen, so that the first room is in sight. */
+  .chips[data-none] {
+    flex-wrap: nowrap;
+    justify-self: stretch;
+    margin: 0 -18px;
+    padding: 0 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
