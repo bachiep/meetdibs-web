@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { colour, painter, PROJECTOR, SPEAKER, TV, WEBCAM, WHITEBOARD } from './room-shapes';
+import { colour, painter } from './iso';
+import { PROJECTOR, SPEAKER, TV, WEBCAM, WHITEBOARD } from './room-shapes';
 
 const { at, box, flat } = painter(0, 0);
 const BODY = ['#7a8490', '#535c67', '#3a4048'] as const;

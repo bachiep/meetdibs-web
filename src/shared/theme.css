@@ -25,7 +25,7 @@
   --event-l: 0.91;
   --event-c: 0.07;
   --on-event-l: 0.33;
-  --off: saturate(0.12) brightness(0.97) opacity(0.62);
+  --dark-room: rgb(38 44 58 / 58%);
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -105,7 +105,7 @@
   --event-l: 0.36;
   --event-c: 0.08;
   --on-event-l: 0.94;
-  --off: saturate(0.3) brightness(0.42);
+  --dark-room: rgb(10 12 17 / 72%);
   color-scheme: dark;
 }
 

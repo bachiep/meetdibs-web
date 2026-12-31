@@ -1,6 +1,7 @@
 import { memo, useEffect, useId, useState } from 'react';
 import { isCalm } from '../../shared/motion';
 import { toVietnam } from '../../shared/time';
+import { skyAt, type Sky } from '../../shared/ui/room-look';
 import { LampLight, PROJECTOR, roomShapes, TV } from '../../shared/ui/room-shapes';
 import styles from './night-building.module.css';
 
@@ -146,6 +147,7 @@ export function NightBuilding() {
               level={level}
               index={index}
               light={light}
+              sky={skyAt(clock(hours))}
               isFree={!busy.some(([from, to]) => from <= hours && hours < to)}
             />
           )),
@@ -160,11 +162,12 @@ interface RoomProps {
   level: number;
   index: number;
   light: string;
+  sky: Sky;
   isFree: boolean;
 }
 
-/** Drawn again only when its light changes, not on every tick of the clock. */
-const Room = memo(function Room({ level, index, light, isFree }: RoomProps) {
+/** Drawn again only when its light or the sky changes, not on every tick of the clock. */
+const Room = memo(function Room({ level, index, light, sky, isFree }: RoomProps) {
   const floor = FLOORS[level]!;
   const { capacity, hue } = floor[index]!;
   const width = WIDTH / floor.length;
@@ -176,6 +179,7 @@ const Room = memo(function Room({ level, index, light, isFree }: RoomProps) {
           capacity,
           equipment: [capacity > 8 ? PROJECTOR : TV],
           seated: isFree ? 0 : capacity,
+          sky,
         },
         {
           x: index * width,

@@ -32,12 +32,15 @@
   position: relative;
   width: 100%;
   height: 100%;
-  filter: var(--off);
-  transition: filter 0.4s;
 }
 
-.lit svg {
-  filter: none;
+/* A shade over the drawing instead of a filter: a page can hold a hundred rooms. */
+.stage [data-dark] {
+  transition: opacity 0.4s;
+}
+
+.lit [data-dark] {
+  opacity: 0;
 }
 
 .stage [data-glow] {
