@@ -83,7 +83,7 @@ export function MeetingSummary({ meeting }: { meeting: Meeting }) {
           </div>
         )}
       </dl>
-      {meetingUrl !== null && (
+      {meetingUrl !== null && meeting.state !== 'CANCELLED' && (
         <div>
           <ButtonLink to={meetingUrl} target="_blank" rel="noopener noreferrer">
             <Video />

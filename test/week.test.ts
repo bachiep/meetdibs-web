@@ -66,3 +66,18 @@ test('TC-3-56 a time with seconds is a whole minute in the calendar', () => {
   odd.endAt = '2027-01-04T04:14:42.351Z';
   expect(parts('2027-01-04', [odd])).toEqual([['odd', 614, 674]]);
 });
+
+test('TC-3-95 a short meeting is drawn as half an hour, and the next one stands beside it', () => {
+  const places = piecesOn('2027-01-04', [
+    meeting('short', '2027-01-04T09:00', '2027-01-04T09:15'),
+    meeting('next', '2027-01-04T09:15', '2027-01-04T10:00'),
+    meeting('half', '2027-01-04T14:00', '2027-01-04T14:30'),
+    meeting('after', '2027-01-04T14:30', '2027-01-04T15:00'),
+  ]).map(({ meeting: { id }, to, bottom, lane, lanes }) => [id, to, bottom, lane, lanes]);
+  expect(places).toEqual([
+    ['short', 555, 570, 0, 2],
+    ['next', 600, 600, 1, 2],
+    ['half', 870, 870, 0, 1],
+    ['after', 900, 900, 0, 1],
+  ]);
+});
