@@ -123,7 +123,7 @@ test('TC-2-126 the large room stays while dragging, and changes on release', asy
 
 test('TC-2-127 no large room on the timeline, nor while a meeting moves', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
-  const day = dayAfter(freeMonday(1), 1);
+  const day = dayAfter(freeMonday(2), 2);
   await page.goto(`/book?date=${day}&time=15:00&minutes=60&people=2`);
   await expect(large(page)).toHaveCount(1);
   const all = await cards(page).count();
@@ -165,7 +165,7 @@ test('TC-2-129 AC-US08-08 the light of a room follows what is asked, and the roo
   page,
 }) => {
   await signIn(page, ORGANIZER.email);
-  const day = dayAfter(freeMonday(1), 2);
+  const day = dayAfter(freeMonday(2), 5);
   await book(page, 'Đã đặt trước', at(day, '13:00'), at(day, '14:00'), { room: 'Hoa Mai' });
   const id = await idOf(page, '/rooms?pageSize=100', 'Hoa Mai');
   await page.goto(`/book/${id}?date=${day}&time=10:00&minutes=60&people=8`);
