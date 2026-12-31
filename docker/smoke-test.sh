@@ -16,11 +16,12 @@ expect 'web page' 'id="root"' "$(curl -s "$url/")"
 expect 'deep link opens the web page' 'id="root"' "$(curl -s "$url/users")"
 expect 'missing file is not the web page' 404 "$(status "$url/assets/none.js")"
 expect 'health check is private' 404 "$(status "$url/health/ready")"
-page=$(curl -sI "$url/")
-api=$(curl -s -D - -o /dev/null "$url/api/v1/auth/me")
+# In lower case: a proxy in front may write the names of headers its own way.
+page=$(curl -sI "$url/" | tr '[:upper:]' '[:lower:]')
+api=$(curl -s -D - -o /dev/null "$url/api/v1/auth/me" | tr '[:upper:]' '[:lower:]')
 expect 'API is reached' 'application/json' "$api"
-expect 'security headers on the page' 'Content-Security-Policy' "$page"
-expect 'security headers on the API' 'Content-Security-Policy' "$api"
+expect 'security headers on the page' 'content-security-policy' "$page"
+expect 'security headers on the API' 'content-security-policy' "$api"
 expect 'API answers are not stored' 'no-store' "$api"
 
 if [ "${2:-}" = fake ]; then
