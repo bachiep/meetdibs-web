@@ -1,7 +1,7 @@
 import { CalendarDays, Clock, MapPin, Users } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useCompany } from '../../shared/company';
-import { toVietnam } from '../../shared/time';
+import { lengthText, toVietnam } from '../../shared/time';
 import { ButtonLink } from '../../shared/ui/button';
 import type { Sky } from '../../shared/ui/room-look';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
@@ -9,7 +9,7 @@ import type { MyMeeting } from '../booking/booking-api';
 import type { DayRoom } from '../booking/need';
 import { useMeeting } from '../booking/use-meeting';
 import { RoomClaim } from '../meetings/room-claim';
-import { lengthText, untilText } from './until';
+import { untilText } from './until';
 import styles from './next-meeting.module.css';
 
 const MINUTE = 60_000;

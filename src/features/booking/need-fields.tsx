@@ -2,7 +2,7 @@ import { CalendarDays, Minus, Plus } from 'lucide-react';
 import { Slider } from '../../shared/ui/slider';
 import { EquipmentNeeds } from './equipment-needs';
 import { dayAfter, type Need } from './need';
-import styles from './booking.module.css';
+import styles from './need.module.css';
 
 interface DayFieldProps {
   need: Need;

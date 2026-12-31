@@ -4,7 +4,7 @@ import { useCompany } from '../../shared/company';
 import { equipmentKey, listTypes } from '../../shared/equipment-api';
 import { LoadFailed, Loading } from '../../shared/ui/page';
 import type { Need } from './need';
-import styles from './booking.module.css';
+import styles from './need.module.css';
 export function EquipmentNeeds({
   value,
   onChange,
@@ -22,7 +22,12 @@ export function EquipmentNeeds({
     onChange(count ? [...rest, { typeId, count }] : rest);
   }
   return (
-    <div role="group" aria-label="Thiết bị cần dùng" className={styles.chips}>
+    <div
+      role="group"
+      aria-label="Thiết bị cần dùng"
+      className={styles.chips}
+      data-none={value.length === 0 || undefined}
+    >
       {types.data &&
         value
           .filter((e) => !types.data.items.some((t) => t.id === e.typeId))

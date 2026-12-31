@@ -1,17 +1,12 @@
 import { useRef, useState, type PointerEvent } from 'react';
+import { lengthText } from '../../shared/time';
 import { clock, hoursOf, minute, taken, type DayRoom, type Need } from './need';
-import styles from './booking.module.css';
+import styles from './time-picker.module.css';
 const QUARTERS = ['00', '15', '30', '45'];
 const TIMES = Array.from({ length: 24 }, (_, hour) =>
   QUARTERS.map((minute) => `${String(hour).padStart(2, '0')}:${minute}`),
 ).flat();
 const LENGTHS = Array.from({ length: 32 }, (_, index) => (index + 1) * 15);
-
-function lengthText(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return [hours > 0 && `${hours} giờ`, rest > 0 && `${rest} phút`].filter(Boolean).join(' ');
-}
 
 export function windowOf(start: number, end: number): readonly [number, number] {
   return end > 1440 ? [720, 2160] : start < 420 || end > 1140 ? [0, 1440] : [420, 1140];
@@ -21,7 +16,8 @@ export type Period = Pick<Need, 'time' | 'minutes'>;
 const limit = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 export function TimePicker({
   need,
-  rooms,
+  rooms = [],
+  room,
   past,
   error,
   onChange,
@@ -29,7 +25,9 @@ export function TimePicker({
 }: {
   need: Need;
   /** The rooms that could be used; the bars show how many of them are free. */
-  rooms: DayRoom[];
+  rooms?: DayRoom[];
+  /** Only this room: shows when it is taken instead. */
+  room?: DayRoom | undefined;
   past: number;
   error: string | undefined;
   onChange: (next: Period | null) => void;
@@ -46,6 +44,7 @@ export function TimePicker({
     left: pos(start),
     width: ((limit(end, first, last) - limit(start, first, last)) / span) * 100 + '%',
   };
+  const clash = room && taken(room, start, need.minutes);
   const drag = useRef<{ mode: Move; x: number; scale: number; a: number; b: number } | null>(null);
   function move(a: number, b: number, mode: Move, delta: number) {
     if (mode === 'start') a = limit(a + delta, Math.max(0, b - 480), Math.min(1425, b - 15));
@@ -158,9 +157,23 @@ export function TimePicker({
           onChange(null);
         }}
       >
-        <div className={styles.hist} aria-hidden="true">
+        <div
+          className={styles.hist}
+          data-room={room && ''}
+          data-clash={clash && ''}
+          aria-hidden="true"
+        >
           <span style={chosen} />
-          {Array.from({ length: span / 15 }, (_, i) => {
+          {room?.busy
+            .filter((busy) => busy.start < last && busy.end > first)
+            .map((busy) => (
+              <em
+                key={busy.start}
+                title={`Bận ${clock(Math.max(busy.start, 0))}–${clock(busy.end)}`}
+                style={{ left: pos(busy.start), right: `calc(100% - ${pos(busy.end)})` }}
+              />
+            ))}
+          {Array.from({ length: room ? 0 : span / 15 }, (_, i) => {
             const t = first + 15 * i;
             const free = rooms.filter((r) => !taken(r, t, 15)).length;
             return (

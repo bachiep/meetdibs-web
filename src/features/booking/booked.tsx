@@ -5,6 +5,7 @@ import { formatRange, formatWeekday, toVietnam } from '../../shared/time';
 import { ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
+import { skyAt } from '../../shared/ui/room-look';
 import { DeviceGuides } from '../rules/device-guides';
 import type { BookedMeeting } from './booking-form';
 import { RoomHero } from './room-hero';
@@ -18,9 +19,9 @@ export function Booked({ meeting, isEarlier, people, room }: BookedMeeting & { r
   const at = (moment: string) => toVietnam(new Date(moment)).time;
   const brought = equipment.map(({ type }) => type);
   return (
-    <section className={styles.columns}>
-      <RoomHero room={room} brought={brought} people={people} lit />
-      <div className={styles.side}>
+    <section data-board className={styles.columns}>
+      <RoomHero room={room} brought={brought} people={people} sky={skyAt(at(startAt))} lit />
+      <div className={`${styles.card} ${styles.side}`}>
         <span className={styles.tick} aria-hidden="true">
           <Check />
         </span>

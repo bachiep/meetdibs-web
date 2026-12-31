@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react';
 import { clock, dayAfter, minute, type DayRoom, type Need } from './need';
 import { windowOf } from './time-picker';
-import styles from './booking.module.css';
+import styles from './room-card.module.css';
 export function Timeline({
   room,
   need,
@@ -112,6 +112,24 @@ export function Timeline({
       {bars}
     </button>
   ) : (
-    <div className={styles.mini}>{bars}</div>
+    <div className={styles.day}>
+      <div
+        className={styles.mini}
+        role="img"
+        aria-label={
+          room.busy
+            .filter((t) => t.start < b && t.end > a)
+            .map((t) => `Bận ${clock(Math.max(t.start, 0))}–${clock(t.end)}`)
+            .join(', ') || 'Chưa có ai đặt'
+        }
+      >
+        {bars}
+      </div>
+      <p className={styles.scale} aria-hidden="true">
+        {[a, (a + b) / 2, b].map((t) => (
+          <span key={t}>{t === 1440 && a === 0 ? '24:00' : clock(t)}</span>
+        ))}
+      </p>
+    </div>
   );
 }

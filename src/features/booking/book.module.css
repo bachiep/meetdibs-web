@@ -1,0 +1,240 @@
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-bottom: 18px;
+}
+
+.head h2 {
+  font-size: 34px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  animation: roll 0.22s var(--ease);
+}
+
+.head p {
+  margin-top: var(--s1);
+  color: var(--muted);
+}
+
+.mode {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  border-radius: 99px;
+  background: var(--track);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mode button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  color: var(--muted);
+}
+
+.mode button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.mode svg {
+  width: 18px;
+  height: 18px;
+}
+
+.form,
+.timeline,
+.grid > li {
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+}
+
+.form p[id] {
+  color: var(--bad);
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.suggest {
+  margin-bottom: var(--s4);
+  padding: 0 15px;
+  border-radius: 99px;
+  background: var(--lamp);
+  color: var(--on-lamp);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.grid,
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 18px;
+}
+
+.grid > li {
+  padding: 10px 10px 14px;
+}
+
+.grid > li:not([data-large]) > :last-child {
+  padding-inline: 4px;
+}
+
+.grid > [data-large] {
+  grid-column: 1 / -1;
+  padding: 14px;
+}
+
+.busy {
+  margin: 28px 0 14px;
+}
+
+.timeline {
+  padding: 8px 20px;
+}
+
+.timeline > li {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: center;
+  padding: 8px 0;
+  contain-intrinsic-size: auto 68px;
+}
+
+.timeline > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.timeline > li > :first-child {
+  padding-right: 10px;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 20px 6px 240px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* A meeting is being moved: what it has now, above the search for something else. */
+.moving {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+  overflow-wrap: anywhere;
+}
+
+.moving p {
+  flex: 1 1 260px;
+}
+
+@keyframes roll {
+  from {
+    transform: translateY(5px);
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 760px) {
+  .head {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--s2);
+    margin-bottom: 12px;
+  }
+
+  .head h2 {
+    font-size: 25px;
+  }
+
+  .head p {
+    margin-top: 0;
+    font-size: 14px;
+  }
+
+  .mode {
+    flex: none;
+  }
+
+  /* Only the pictures, with the words for whoever listens. */
+  .mode button {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .mode button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .form {
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 14px 18px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid > li {
+    padding: 8px 8px 12px;
+  }
+
+  .timeline > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+
+  .axis {
+    margin: 0 20px 6px;
+  }
+}

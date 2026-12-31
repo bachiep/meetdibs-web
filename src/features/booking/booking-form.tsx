@@ -1,20 +1,23 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, MapPin, Users } from 'lucide-react';
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { useLocation } from 'react-router';
 import { isNoAnswer } from '../../shared/api';
 import { useCompany } from '../../shared/company';
 import { equipmentKey, listTypes, typesKey } from '../../shared/equipment-api';
 import { hasProblem } from '../../shared/field-problem';
 import type { Room } from '../../shared/rooms-api';
 import { Button, ButtonLink } from '../../shared/ui/button';
-import { EquipmentList } from '../../shared/ui/equipment-list';
+import { DeviceTiles } from '../../shared/ui/device-picture';
 import { Field } from '../../shared/ui/field';
 import { PageTitle } from '../../shared/ui/page';
+import { skyAt } from '../../shared/ui/room-look';
 import { useSubmit } from '../../shared/use-submit';
 import { mayBook, useSession } from '../auth/session';
 import { DeviceGuides } from '../rules/device-guides';
 import { HouseRules } from '../rules/house-rules';
+import type { BookState } from './best-room';
 import {
   availabilityKey,
   bookRoom,
@@ -49,7 +52,7 @@ import { RoomHero } from './room-hero';
 import { TimePicker } from './time-picker';
 import { useRefresh } from './use-meeting';
 import { TOO_FAR, useNeedForm, useSchedule } from './use-need-form';
-import booking from './booking.module.css';
+import plain from './need.module.css';
 import styles from './room-booking.module.css';
 
 export interface Draft {
@@ -98,7 +101,8 @@ export function BookingForm({
   const { day, after, rooms } = useSchedule(saved.date, form.hasDate, crossesMidnight, moving?.id);
   // The schedule is asked for again every minute, so it knows best what the room is like now.
   const room = rooms.find(({ id }) => id === loaded.id) ?? { ...loaded, busy: [] };
-  const isBusy = taken(room, start, need.minutes) !== undefined;
+  const busyAt = taken(room, start, need.minutes);
+  const isBusy = busyAt !== undefined;
 
   // Free when this time was chosen and taken now: somebody was faster.
   const chosen = `${need.date} ${need.time} ${need.minutes}`;
@@ -204,6 +208,13 @@ export function BookingForm({
     toFirstError();
   }, [error]);
 
+  // Came here to book, so start with what to write. It is after the title takes the focus.
+  const state = useLocation().state as BookState | null;
+  const [startsInForm] = useState(state?.toForm === true);
+  useLayoutEffect(() => {
+    if (startsInForm) formElement.current?.querySelector<HTMLElement>('[name=title]')?.focus();
+  }, [startsInForm]);
+
   function onSubmit(event: SyntheticEvent) {
     event.preventDefault();
     if (!canBook) return;
@@ -242,7 +253,7 @@ export function BookingForm({
       : (problem?.button ?? `${moving ? 'Đổi sang' : 'Đặt'} ${hoursOf(need)}`);
 
   return (
-    <section>
+    <section data-board>
       <ButtonLink to={inCompany(`/book?${asQuery(saved)}`)}>
         <ArrowLeft />
         Tất cả phòng
@@ -252,9 +263,9 @@ export function BookingForm({
           room={room}
           brought={brought.map(({ name }) => name)}
           people={need.people}
+          sky={skyAt(need.time)}
           lit={problem === null && !form.isEarly}
-        />
-        <form ref={formElement} className={styles.side} onSubmit={onSubmit} noValidate>
+        >
           <header className={styles.head}>
             <PageTitle>{room.name}</PageTitle>
             <div className={styles.about}>
@@ -268,16 +279,21 @@ export function BookingForm({
                 <Users />
                 {room.capacity} chỗ
               </span>
-              {room.equipment.length > 0 && <EquipmentList items={room.equipment} />}
             </div>
           </header>
-
-          <div className={`${booking.page} ${styles.block}`}>
+        </RoomHero>
+        <form
+          ref={formElement}
+          className={`${styles.card} ${styles.side} ${styles.form}`}
+          onSubmit={onSubmit}
+          noValidate
+        >
+          <div className={`${plain.plain} ${styles.block}`}>
             <DayField {...fields} />
             {dateError && <p id="dateError">{dateError}</p>}
             <TimePicker
               need={need}
-              rooms={form.hasDate ? [room] : []}
+              room={form.hasDate ? room : undefined}
               past={past}
               error={timeError}
               onChange={form.setPreview}
@@ -297,21 +313,12 @@ export function BookingForm({
             )}
           </div>
 
-          <details className={styles.rules} onToggle={(e) => setRulesOpen(e.currentTarget.open)}>
-            <summary>Xem nội quy và hướng dẫn</summary>
-            {areRulesOpen && (
-              <>
-                <DeviceGuides types={room.equipment.map(({ type }) => type)} />
-                <HouseRules />
-              </>
-            )}
-          </details>
-
           {canBook ? (
             <>
               {!moving && (
                 <Field
                   label="Nội dung họp"
+                  name="title"
                   autoComplete="off"
                   maxLength={200}
                   value={draft.title}
@@ -319,7 +326,7 @@ export function BookingForm({
                   error={isTitleMissing ? 'Nhập nội dung họp.' : undefined}
                 />
               )}
-              <div className={`${booking.page} ${styles.needs}`}>
+              <div className={`${plain.plain} ${styles.needs}`}>
                 <PeopleField {...fields} />
                 {fields.peopleError && <p id="peopleError">{fields.peopleError}</p>}
                 <h2>Thiết bị cần có</h2>
@@ -353,6 +360,8 @@ export function BookingForm({
                   isStale={moving?.version !== firstVersion}
                   isUnsure={draft.isUnsure}
                   problem={problem}
+                  busyAt={busyAt}
+                  isFree={isKnown && form.isValid}
                   others={others.data?.rooms.filter(({ id }) => id !== room.id).slice(0, 3)}
                   query={asQuery(saved).toString()}
                   error={timeError || dateError ? null : error}
@@ -380,6 +389,23 @@ export function BookingForm({
             </p>
           )}
         </form>
+        <div className={`${styles.card} ${styles.inside}`}>
+          {room.equipment.length > 0 && (
+            <>
+              <h2>Có sẵn trong phòng</h2>
+              <DeviceTiles items={room.equipment} />
+            </>
+          )}
+          <details className={styles.rules} onToggle={(e) => setRulesOpen(e.currentTarget.open)}>
+            <summary>Xem nội quy và hướng dẫn</summary>
+            {areRulesOpen && (
+              <>
+                <DeviceGuides types={room.equipment.map(({ type }) => type)} />
+                <HouseRules />
+              </>
+            )}
+          </details>
+        </div>
       </div>
     </section>
   );

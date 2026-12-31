@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { colour, painter } from './iso';
+import styles from './device-picture.module.css';
 import { PROJECTOR, SPEAKER, TV, WEBCAM, WHITEBOARD } from './room-shapes';
 
 const { at, box, flat } = painter(0, 0);
@@ -101,3 +102,15 @@ export function DevicePicture({ type }: { type: string }) {
     </svg>
   );
 }
+
+/** What a room has, each with its picture. */
+export const DeviceTiles = ({ items }: { items: { type: string; count: number }[] }) => (
+  <ul className={styles.tiles}>
+    {items.map(({ type, count }) => (
+      <li key={type}>
+        <DevicePicture type={type} />
+        {count > 1 ? `${type} (${count})` : type}
+      </li>
+    ))}
+  </ul>
+);
