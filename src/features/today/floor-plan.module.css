@@ -1,0 +1,156 @@
+.places {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--s3);
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--tint);
+  overflow-x: auto;
+}
+
+.places button {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 15px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.places [aria-pressed='true'] {
+  background: var(--thumb);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 14%);
+}
+
+.plan {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+}
+
+.plan ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan a {
+  display: grid;
+  align-content: center;
+  min-height: var(--tap);
+  font-size: 13px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.plan b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.plan small::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--field);
+}
+
+.plan small[data-free]::before {
+  background: var(--lamp);
+  box-shadow: 0 0 0 3px rgb(255 194 58 / 28%);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  min-height: var(--tap);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.foot div {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 761px) {
+  .name {
+    display: none;
+  }
+
+  .plan li {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    max-width: 34%;
+    transform: translate(-50%, -50%);
+  }
+
+  .plan a {
+    padding: 5px 13px;
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 22%);
+    transition: transform 0.2s var(--spring);
+  }
+
+  .plan a:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (max-width: 760px) {
+  .name {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    max-width: 34%;
+    overflow: hidden;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--panel);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 20%);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+  }
+
+  .plan ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+    margin-top: var(--s2);
+  }
+
+  .plan a {
+    padding: var(--s2) var(--s3);
+    border-radius: var(--radius);
+    background: var(--tint);
+  }
+}

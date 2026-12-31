@@ -1,0 +1,18 @@
+.floor {
+  display: block;
+  width: 100%;
+}
+
+.room [data-dark],
+.room [data-glow] {
+  transition: opacity 0.4s;
+}
+
+.room [data-glow],
+.lit [data-dark] {
+  opacity: 0;
+}
+
+.lit [data-glow] {
+  opacity: 1;
+}

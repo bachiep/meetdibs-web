@@ -14,13 +14,17 @@ export interface RoomData {
   sky?: Sky;
 }
 
-interface Place {
+export interface Place {
   x?: number;
+  y?: number;
   z?: number;
   /** A room in a building takes the size it is given; otherwise the seats decide. */
   width?: number;
   depth?: number;
   height?: number;
+  /** Between two rooms on a floor there is only a low wall, to look over. */
+  isLeftLow?: boolean;
+  isBackLow?: boolean;
   /** The id of the gradient for the light, defined once in the drawing. */
   light: string;
 }
@@ -39,7 +43,7 @@ const METAL = ['#4a5059', '#2c3037', '#1c1f24'] as const;
 const PAPER = '#fff';
 
 /** Up to 16 seats go around one table, more in rows towards the front. */
-function measure(capacity: number) {
+export function measure(capacity: number) {
   const seats = Math.min(capacity, MOST_SEATS);
   const isTable = seats <= LARGEST_TABLE;
   // From 5 seats, one at each end of the table.
@@ -76,16 +80,32 @@ export function frameOf(capacity: number, height = 3.5) {
   return [(left + right - w) / 2, (top + bottom - h) / 2, w, h].map(short).join(' ');
 }
 
+const LOW_WALL = 1.15;
+
+/** The room and how high each of its two walls is. */
+function sizeOf(capacity: number, place: Partial<Place>) {
+  const size = measure(capacity);
+  const { width = size.width, depth = size.depth, height = 3.5 } = place;
+  return {
+    size,
+    W: width,
+    D: depth,
+    left: place.isLeftLow ? LOW_WALL : height,
+    back: place.isBackLow ? LOW_WALL : height,
+  };
+}
+
 /** Everything the light is taken from while a room is dark. */
-export function outlineOf(capacity: number, height = 3.5) {
-  const { width: W, depth: D } = measure(capacity);
-  const { flats } = painter(0, 0);
+export function outlineOf(capacity: number, place: Partial<Place> = {}) {
+  const { W, D, left, back } = sizeOf(capacity, place);
+  const { flats } = painter(place.x ?? 0, place.z ?? 0, place.y);
   return flats(
     [
       [
-        [-0.18, D, height],
-        [-0.18, -0.18, height],
-        [W, -0.18, height],
+        [-0.18, D, left],
+        [-0.18, -0.18, left],
+        [-0.18, -0.18, back],
+        [W, -0.18, back],
         [W, 0, -0.35],
         [W, D, -0.35],
         [0, D, -0.35],
@@ -98,18 +118,11 @@ export function outlineOf(capacity: number, height = 3.5) {
 /** A room cut open: two walls, its seats and its equipment. No image files, only its own data. */
 export function roomShapes(room: RoomData, place: Place) {
   const { hue, equipment, seated, sky = 'day' } = room;
-  const size = measure(room.capacity);
+  const { size, W, D, left: leftWall, back: backWall } = sizeOf(room.capacity, place);
   const { seats, isTable, isRound, ends, perSide, table, columns, rows } = size;
-  const {
-    x: ox = 0,
-    z: oz = 0,
-    width: W = size.width,
-    depth: D = size.depth,
-    height: H = 3.5,
-  } = place;
   const isAlone = place.width === undefined;
   const look = lookOf(hue);
-  const paint = painter(ox, oz);
+  const paint = painter(place.x ?? 0, place.z ?? 0, place.y);
   const { at, flat, flats, box, disc, drum } = paint;
   const middle = D / 2;
   const around = (turn: number) => (hue + turn + 360) % 360;
@@ -171,12 +184,13 @@ export function roomShapes(room: RoomData, place: Place) {
     <>
       {box([0, 0, -0.35], [W, D, 0.35], [floorColour(), '#b9a78f', '#a39079'])}
       {floorPattern()}
-      {flat(onLeft(0, D, 0, H), k(0.88, 0.045))}
-      {flat(onBack(0, W, 0, H), k(0.945, 0.028))}
+      {flat(onLeft(0, D, 0, leftWall), k(0.88, 0.045))}
+      {flat(onBack(0, W, 0, backWall), k(0.945, 0.028))}
       {look.wall === 'slats' &&
+        !place.isLeftLow &&
         flats(
           Array.from({ length: Math.floor((D - 0.2) / 0.34) }, (_, i) =>
-            onLeft(0.18 + i * 0.34, 0.35 + i * 0.34, 0.1, H - 0.12, 0.02),
+            onLeft(0.18 + i * 0.34, 0.35 + i * 0.34, 0.1, leftWall - 0.12, 0.02),
           ),
           '#c08f5f',
           0.8,
@@ -187,21 +201,29 @@ export function roomShapes(room: RoomData, place: Place) {
           {flat(onBack(0, W, 0, 1.1), k(0.76, 0.07))}
         </>
       )}
-      {flat(
+      {flats(
         [
-          [0, 0, H],
-          [0, D, H],
-          [-0.18, D, H],
-          [-0.18, -0.18, H],
-          [W, -0.18, H],
-          [W, 0, H],
+          [
+            [0, 0, leftWall],
+            [0, D, leftWall],
+            [-0.18, D, leftWall],
+            [-0.18, -0.18, leftWall],
+          ],
+          [
+            [0, 0, backWall],
+            [W, 0, backWall],
+            [W, -0.18, backWall],
+            [-0.18, -0.18, backWall],
+          ],
         ],
         k(0.76, 0.06),
       )}
-      {windows(paint, look.extra === 'shelf' && isAlone ? 2.4 : 0.5, W - 0.2, W, sky)}
+      {!place.isBackLow &&
+        windows(paint, look.extra === 'shelf' && isAlone ? 2.4 : 0.5, W - 0.2, W, sky)}
       {isAlone && extra()}
-      {screen}
-      {device(WEBCAM, box([0.05, middle - 0.28, high + 0.12], [0.3, 0.56, 0.24], METAL))}
+      {!place.isLeftLow && screen}
+      {!place.isLeftLow &&
+        device(WEBCAM, box([0.05, middle - 0.28, high + 0.12], [0.3, 0.56, 0.24], METAL))}
       {device(
         WHITEBOARD,
         <>
@@ -334,7 +356,7 @@ export function roomShapes(room: RoomData, place: Place) {
           box([centre + 0.2, middle - 0.3, top], [0.7, 0.6, 0.28], ['#fff', '#d7dbe0', '#c2c7ce']),
         )}
         {chairs(near)}
-        {lamp(paint, centre, middle, H + 0.1)}
+        {!place.isLeftLow && !place.isBackLow && lamp(paint, centre, middle, leftWall + 0.1)}
       </>
     );
   }

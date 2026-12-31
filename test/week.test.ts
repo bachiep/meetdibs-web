@@ -59,3 +59,10 @@ test('a day is written with its year only when that is another one', () => {
   expect(dayText('2026-12-30', '2026-12-28')).toBe('30/12');
   expect(dayText('2027-01-03', '2026-12-28')).toBe('03/01/2027');
 });
+
+test('TC-3-56 a time with seconds is a whole minute in the calendar', () => {
+  const odd = meeting('odd', '2027-01-04T10:14', '2027-01-04T11:14');
+  odd.startAt = '2027-01-04T03:14:42.351Z';
+  odd.endAt = '2027-01-04T04:14:42.351Z';
+  expect(parts('2027-01-04', [odd])).toEqual([['odd', 614, 674]]);
+});
