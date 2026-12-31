@@ -37,13 +37,14 @@ async function answerMeetings(page: Page, items: object[]) {
   await page.route('**/api/v1/meetings?*', (route) => route.fulfill({ json: { items } }));
 }
 
-/** Opens a meeting from the list of days, or from the box in the week. */
+/** Opens a meeting from the list of days, or from beside the week. */
 async function openFrom(page: Page, weekday: string, date: string, title: string) {
   const day = dayList(page, weekday, date);
   if (isPhone()) await day.getByRole('link', { name: title }).click();
   else {
     await day.getByRole('button', { name: title }).click();
-    await page.getByRole('dialog').getByRole('link', { name: 'Mở trang cuộc họp' }).click();
+    await expect(page.getByRole('complementary').getByRole('heading')).toHaveText(title);
+    await page.getByRole('link', { name: 'Mở trang cuộc họp' }).click();
   }
   await expect(heading(page, title)).toBeFocused();
 }
@@ -203,9 +204,9 @@ test('TC-3-56 TC-3-63 TC-3-81 a week from Monday, with every hour that is needed
     const evening = dayList(page, 'Thứ Sáu', friday).getByRole('button');
     await evening.scrollIntoViewIfNeeded();
     await evening.click();
-    const box = page.getByRole('dialog', { name: 'Họp tối' });
+    const box = page.getByRole('complementary', { name: 'Chi tiết cuộc họp' });
+    await expect(box).toContainText('Họp tối');
     await expect(box).toContainText('20:00–21:30');
-    await page.keyboard.press('Escape');
     await expect(evening).toBeFocused();
   }
 

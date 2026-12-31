@@ -1,5 +1,12 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { useCompany } from '../../shared/company';
@@ -16,22 +23,31 @@ import { DayList } from './day-list';
 import { MeetingRoom, MeetingSummary } from './meeting-summary';
 import { useMyMeetings } from './use-meetings';
 import { dayText, mondayOf, weekOf } from './week';
-import { WeekGrid } from './week-grid';
+import { isOff, isOver } from './states';
+import { WeekGrid, type WeekGridProps } from './week-grid';
 import styles from './meetings.module.css';
 
-const wide = matchMedia('(min-width: 901px)');
-function onWidth(change: () => void) {
-  wide.addEventListener('change', change);
-  return () => wide.removeEventListener('change', change);
+/** Wide enough for the seven days, and for a meeting beside them. */
+const WEEK = '(min-width: 901px)';
+const ROOMY = '(min-width: 1180px)';
+function useMedia(query: string) {
+  const media = useMemo(() => matchMedia(query), [query]);
+  const follow = useCallback(
+    (change: () => void) => {
+      media.addEventListener('change', change);
+      return () => media.removeEventListener('change', change);
+    },
+    [media],
+  );
+  return useSyncExternalStore(follow, () => media.matches);
 }
 
 export function CalendarPage() {
   const { inCompany } = useCompany();
   const { user } = useSession();
   const [params, setParams] = useSearchParams();
-  const isWide = useSyncExternalStore(onWidth, () => wide.matches);
+  const isWide = useMedia(WEEK);
   const { date: today, time } = toVietnam(useNow());
-  const [open, setOpen] = useState<MyMeeting | null>(null);
 
   const thisWeek = mondayOf(today);
   const monday = mondayOf(z.iso.date().safeParse(params.get('week')).data ?? today);
@@ -43,7 +59,7 @@ export function CalendarPage() {
     setParams(week === thisWeek ? {} : { week }, { preventScrollReset: true });
 
   return (
-    <section>
+    <section data-board>
       <PageHead title="Lịch của tôi" note={monday === thisWeek ? `Tuần này, ${range}` : range}>
         <Button kind="icon" aria-label="Tuần trước" onClick={() => show(dayAfter(monday, -7))}>
           <ChevronLeft />
@@ -77,27 +93,69 @@ export function CalendarPage() {
             )}
           </PageState>
         ) : isWide ? (
-          <WeekGrid
+          <Week
             key={monday}
+            meetings={data.items}
             days={days}
             now={{ date: today, minutes: minute(time) }}
-            onOpen={setOpen}
           />
         ) : (
           <DayList days={days} today={today} />
         )}
       </div>
-      {open && <MeetingBox meeting={open} onClose={() => setOpen(null)} />}
     </section>
   );
 }
 
-function MeetingBox({ meeting, onClose }: { meeting: MyMeeting; onClose: () => void }) {
-  const { inCompany } = useCompany();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const { data, error, refetch } = useMeeting(meeting.id);
+/** The seven days, with one meeting beside them, or in a box when there is no place for it. */
+function Week({
+  meetings,
+  ...week
+}: { meetings: MyMeeting[] } & Pick<WeekGridProps, 'days' | 'now'>) {
+  const isRoomy = useMedia(ROOMY);
+  const [open, setOpen] = useState<MyMeeting | null>(null);
+  // Chosen once: the reader keeps what is open, also when it is cancelled meanwhile.
+  const [chosen, setChosen] = useState(
+    () => meetings.find((meeting) => !isOff(meeting) && !isOver(meeting.state))?.id,
+  );
+  const shown = meetings.find(({ id }) => id === chosen);
   return (
-    <Dialog ref={dialog} title={meeting.title} onClose={onClose}>
+    <div className={styles.wide}>
+      <div className={styles.board}>
+        <WeekGrid
+          {...week}
+          chosen={isRoomy ? (chosen ?? '') : undefined}
+          onChoose={(meeting) => {
+            setChosen(meeting.id);
+            if (!isRoomy) setOpen(meeting);
+          }}
+        />
+        <p className={styles.legend}>Màu của mỗi ô là màu của phòng họp.</p>
+      </div>
+      {isRoomy ? (
+        <aside className={styles.board} aria-label="Chi tiết cuộc họp">
+          {shown ? (
+            <>
+              {/* One element for every meeting, so that a change is read out. */}
+              <h2 aria-live="polite">{shown.title}</h2>
+              <Details key={shown.id} id={shown.id} />
+            </>
+          ) : (
+            <p className={styles.quiet}>Chọn một cuộc họp để xem chi tiết.</p>
+          )}
+        </aside>
+      ) : (
+        open && <MeetingBox meeting={open} onClose={() => setOpen(null)} />
+      )}
+    </div>
+  );
+}
+
+function Details({ id, children }: { id: string; children?: ReactNode }) {
+  const { inCompany } = useCompany();
+  const { data, error, refetch } = useMeeting(id);
+  return (
+    <>
       {data ? (
         <>
           <MeetingRoom meeting={data} />
@@ -109,11 +167,22 @@ function MeetingBox({ meeting, onClose }: { meeting: MyMeeting; onClose: () => v
         <Loading />
       )}
       <div className={styles.actions}>
-        <ButtonLink kind="primary" to={inCompany(`/meetings/${meeting.id}`)}>
+        <ButtonLink kind="primary" to={inCompany(`/meetings/${id}`)}>
           Mở trang cuộc họp
         </ButtonLink>
-        <Button onClick={() => dialog.current?.close()}>Đóng</Button>
+        {children}
       </div>
+    </>
+  );
+}
+
+function MeetingBox({ meeting, onClose }: { meeting: MyMeeting; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <Dialog ref={dialog} title={meeting.title} onClose={onClose}>
+      <Details id={meeting.id}>
+        <Button onClick={() => dialog.current?.close()}>Đóng</Button>
+      </Details>
     </Dialog>
   );
 }
