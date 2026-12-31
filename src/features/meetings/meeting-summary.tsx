@@ -7,7 +7,7 @@ import { ButtonLink } from '../../shared/ui/button';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
 import { Tag } from '../../shared/ui/tag';
 import { useSession } from '../auth/session';
-import { checkInWindow, type Meeting } from '../booking/booking-api';
+import type { Meeting } from '../booking/booking-api';
 import { lookOf, stateText } from './states';
 import styles from './meetings.module.css';
 
@@ -39,10 +39,9 @@ export function MeetingRoom({ meeting }: { meeting: Meeting }) {
 /** Everything about a meeting but its title, which names the page or the box it is in. */
 export function MeetingSummary({ meeting }: { meeting: Meeting }) {
   const { user } = useSession();
-  const { startAt, endAt, room, organizer, equipment, description, meetingUrl } = meeting;
+  const { startAt, endAt, room, organizer, equipment, description, meetingUrl, checkIn } = meeting;
   const isMine = organizer.id === user?.id;
-  // How late it may be depends on when it was booked, which is not known here.
-  const { from } = checkInWindow(meeting, new Date(startAt));
+  const at = (moment: string) => toVietnam(new Date(moment)).time;
   return (
     <div className={styles.summary}>
       <div>
@@ -65,10 +64,12 @@ export function MeetingSummary({ meeting }: { meeting: Meeting }) {
           <dt>Số người dự kiến</dt>
           <dd>{meeting.expectedAttendees} người</dd>
         </div>
-        {meeting.state === 'UPCOMING' && (
+        {(meeting.state === 'UPCOMING' || meeting.state === 'AWAITING_CHECK_IN') && (
           <div>
             <dt>Nhận phòng</dt>
-            <dd>từ {toVietnam(from).time}</dd>
+            <dd>
+              từ {at(checkIn.opensAt)} đến {at(checkIn.deadline)}
+            </dd>
           </div>
         )}
         {equipment.length > 0 && (
@@ -82,7 +83,7 @@ export function MeetingSummary({ meeting }: { meeting: Meeting }) {
           </div>
         )}
       </dl>
-      {meetingUrl !== null && (
+      {meetingUrl !== null && meeting.state !== 'CANCELLED' && (
         <div>
           <ButtonLink to={meetingUrl} target="_blank" rel="noopener noreferrer">
             <Video />

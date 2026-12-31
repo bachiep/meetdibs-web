@@ -2,10 +2,11 @@ import tseslint from 'typescript-eslint';
 
 /** The other features each feature may use. A new one starts with none. */
 const featureUses = {
-  booking: ['auth', 'rooms', 'rules'],
+  booking: ['auth', 'rules'],
+  'check-in': ['auth', 'booking'],
   equipment: ['upcoming'],
   meetings: ['auth', 'booking', 'rules'],
-  rooms: ['auth', 'rules', 'upcoming'],
+  rooms: ['auth', 'booking', 'rules', 'upcoming'],
   today: ['auth', 'booking', 'meetings'],
   users: ['auth'],
 };

@@ -1,7 +1,8 @@
 import { useState, type PointerEvent } from 'react';
+import { DayBar, spanOn } from './day-bar';
 import { clock, dayAfter, minute, type DayRoom, type Need } from './need';
 import { windowOf } from './time-picker';
-import styles from './booking.module.css';
+import styles from './room-card.module.css';
 export function Timeline({
   room,
   need,
@@ -15,12 +16,7 @@ export function Timeline({
 }) {
   const start = minute(need.time);
   const [a, b] = windowOf(start, start + need.minutes);
-  function box(left: number, right: number) {
-    return {
-      left: ((Math.max(left, a) - a) / (b - a)) * 100 + '%',
-      width: ((Math.min(right, b) - Math.max(left, a)) / (b - a)) * 100 + '%',
-    };
-  }
+  const box = spanOn([a, b]);
   const [selection, setSelection] = useState<{ anchor: number; from: number; to: number } | null>(
     null,
   );
@@ -46,26 +42,8 @@ export function Timeline({
       minutes: to - from,
     });
   }
-  const bars = (
-    <>
-      {room.busy
-        .filter((t) => t.start < b && t.end > a)
-        .map((t) => (
-          <span
-            key={t.start}
-            style={box(t.start, t.end)}
-            title={'Bận ' + clock(Math.max(t.start, 0)) + '–' + clock(t.end)}
-          >
-            {expanded && (
-              <>
-                <em>Bận</em>
-                <small>{clock(Math.max(t.start, 0)) + '–' + clock(t.end)}</small>
-              </>
-            )}
-          </span>
-        ))}
-      <b style={selection ? box(selection.from, selection.to) : box(start, start + need.minutes)} />
-    </>
+  const chosen = (
+    <b style={selection ? box(selection.from, selection.to) : box(start, start + need.minutes)} />
   );
   return expanded ? (
     <button
@@ -109,9 +87,22 @@ export function Timeline({
         }
       }}
     >
-      {bars}
+      {room.busy
+        .filter((t) => t.start < b && t.end > a)
+        .map((t) => {
+          const hours = clock(Math.max(t.start, 0)) + '–' + clock(t.end);
+          return (
+            <span key={t.start} style={box(t.start, t.end)} title={'Bận ' + hours}>
+              <em>Bận</em>
+              <small>{hours}</small>
+            </span>
+          );
+        })}
+      {chosen}
     </button>
   ) : (
-    <div className={styles.mini}>{bars}</div>
+    <DayBar busy={room.busy} window={[a, b]}>
+      {chosen}
+    </DayBar>
   );
 }

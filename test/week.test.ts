@@ -11,6 +11,13 @@ const meeting = (id: string, start: string, end: string): MyMeeting => ({
   room: { id: 'room', name: 'Hoa Cúc', location: null },
   organizer: { id: 'an', fullName: 'An' },
   myResponse: null,
+  checkIn: {
+    opensAt: '2026-12-01T00:00:00.000Z',
+    deadline: '2026-12-01T00:25:00.000Z',
+    checkedInAt: null,
+    checkedOutAt: null,
+    releasedAt: null,
+  },
 });
 const parts = (date: string, meetings: MyMeeting[]) =>
   piecesOn(date, meetings).map(({ meeting: { id }, from, to }) => [id, from, to]);
@@ -51,4 +58,26 @@ test('meetings at the same time stand side by side, the others use the whole wid
 test('a day is written with its year only when that is another one', () => {
   expect(dayText('2026-12-30', '2026-12-28')).toBe('30/12');
   expect(dayText('2027-01-03', '2026-12-28')).toBe('03/01/2027');
+});
+
+test('TC-3-56 a time with seconds is a whole minute in the calendar', () => {
+  const odd = meeting('odd', '2027-01-04T10:14', '2027-01-04T11:14');
+  odd.startAt = '2027-01-04T03:14:42.351Z';
+  odd.endAt = '2027-01-04T04:14:42.351Z';
+  expect(parts('2027-01-04', [odd])).toEqual([['odd', 614, 674]]);
+});
+
+test('TC-3-95 a short meeting is drawn as half an hour, and the next one stands beside it', () => {
+  const places = piecesOn('2027-01-04', [
+    meeting('short', '2027-01-04T09:00', '2027-01-04T09:15'),
+    meeting('next', '2027-01-04T09:15', '2027-01-04T10:00'),
+    meeting('half', '2027-01-04T14:00', '2027-01-04T14:30'),
+    meeting('after', '2027-01-04T14:30', '2027-01-04T15:00'),
+  ]).map(({ meeting: { id }, to, bottom, lane, lanes }) => [id, to, bottom, lane, lanes]);
+  expect(places).toEqual([
+    ['short', 555, 570, 0, 2],
+    ['next', 600, 600, 1, 2],
+    ['half', 870, 870, 0, 1],
+    ['after', 900, 900, 0, 1],
+  ]);
 });

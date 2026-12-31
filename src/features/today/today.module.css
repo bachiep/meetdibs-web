@@ -28,70 +28,40 @@
   color: var(--muted);
 }
 
-.hero {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  overflow: hidden;
-  margin: var(--s6) 0 38px;
-  border-radius: 30px;
-  background: oklch(var(--stage-l) var(--stage-c) var(--hue));
+.card {
+  min-width: 0;
+  padding: 22px 24px;
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--lift);
 }
 
-.words {
+.top,
+.low {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 18px 0;
+}
+
+/* Loading, or an error. */
+.top > div {
+  align-self: center;
+}
+
+.floor,
+.week {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s2);
-  min-width: 0;
-  padding: 36px 38px;
 }
 
-.words h2 {
-  font-size: 34px;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+.floor > a {
+  align-self: flex-start;
+  margin-top: var(--s4);
 }
 
-.words > a {
-  margin-top: auto;
-}
-
-.picture {
-  height: 340px;
-}
-
-/* The room stands on the colour of the whole block. */
-.picture > div,
-.picture > div::before {
-  background: none;
-}
-
-.count {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.count::before {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--bad);
-  animation: beat 1.6s infinite;
-}
-
-.count[data-in]::before {
-  background: var(--good);
-  animation: none;
-}
-
-.two {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
+.book {
+  order: 2;
 }
 
 .rooms {
@@ -107,39 +77,26 @@
   display: grid;
   justify-items: start;
   gap: var(--s3);
+  margin-top: var(--s3);
 }
 
 @media (min-width: 1101px) {
-  .two {
-    grid-template-columns: minmax(0, 1fr) 320px;
+  .top {
+    grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr);
+  }
+
+  .low {
+    grid-template-columns: minmax(0, 8fr) minmax(250px, 4fr);
   }
 }
 
 @media (max-width: 760px) {
   .hello {
-    font-size: 28px;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .picture {
-    order: -1;
-    height: 220px;
-  }
-
-  .words {
-    padding: 0 22px 22px;
-  }
-
-  .words h2 {
     font-size: 26px;
   }
 
-  .words > a {
-    width: 100%;
-    margin-top: var(--s3);
+  .card {
+    padding: 18px;
   }
 
   /* Two next to each other; a third would stand alone. */
@@ -150,11 +107,5 @@
 
   .rooms > :nth-child(3) {
     display: none;
-  }
-}
-
-@keyframes beat {
-  50% {
-    opacity: 0.35;
   }
 }

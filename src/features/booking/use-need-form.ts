@@ -81,12 +81,18 @@ function useDay(date: string, enabled: boolean) {
 }
 
 /** When every room is taken on this day, and on the next one when that is needed too. */
-export function useSchedule(date: string, enabled: boolean, needsNextDay: boolean) {
+export function useSchedule(
+  date: string,
+  enabled: boolean,
+  needsNextDay: boolean,
+  /** The meeting that is being moved. */
+  moving?: string,
+) {
   const day = useDay(date, enabled);
   const after = useDay(dayAfter(date), enabled && needsNextDay);
   const rooms = useMemo(
-    () => onDay(date, day.data?.rooms ?? [], after.data?.rooms ?? []),
-    [date, day.data, after.data],
+    () => onDay(date, day.data?.rooms ?? [], after.data?.rooms ?? [], moving),
+    [date, day.data, after.data, moving],
   );
   return { day, after, rooms };
 }

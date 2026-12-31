@@ -28,6 +28,28 @@
   font-weight: 600;
 }
 
+.days .rows {
+  display: grid;
+  gap: 10px;
+}
+
+/* In the week each meeting stands on the colour of its room. */
+.days .rows a {
+  margin: 0;
+  padding: 12px 14px;
+  background: oklch(var(--event-l) var(--event-c) var(--hue));
+  color: oklch(var(--on-event-l) 0.05 var(--hue));
+}
+
+.days .rows small {
+  color: inherit;
+}
+
+.days .rows [data-look] {
+  background: var(--panel);
+  color: var(--muted);
+}
+
 .rows {
   margin: var(--s2) 0 0;
   padding: 0;
@@ -73,12 +95,56 @@
   background: var(--field);
 }
 
+.wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  min-width: 0;
+  padding: 20px;
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+  overflow-wrap: anywhere;
+}
+
+aside.board .picture {
+  height: 200px;
+  aspect-ratio: auto;
+}
+
+aside.board .facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+aside.board .actions > * {
+  flex: 1;
+  justify-content: center;
+}
+
+.legend {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (min-width: 1180px) {
+  .wide {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
 /* The week as seven columns. It scrolls inside, so the names of the days stay in sight. */
 .week {
   position: relative;
   display: grid;
   grid-template-columns: 52px repeat(7, minmax(0, 1fr));
-  max-height: max(420px, calc(100dvh - 170px));
+  max-height: max(420px, calc(100dvh - 236px));
   overflow: hidden auto;
 }
 
@@ -157,17 +223,38 @@
     box-shadow 0.2s;
 }
 
+.column button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2.5px var(--ink);
+}
+
 .column button:hover {
   transform: scale(1.025);
   box-shadow: var(--shadow);
 }
 
-.column button[data-short] {
-  padding: 3px 9px;
+.column button b {
+  display: -webkit-box;
+  flex: none;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: max(1, var(--lines) - 1);
+}
+
+.column button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* No room for a second line: it is still read out. */
+.column button[data-short] {
+  padding: 3px 7px;
+}
+
+.column button[data-short] b {
+  -webkit-line-clamp: max(1, var(--lines));
+}
+
+/* No room for the time and the room: they are still read out. */
 .column button[data-short] span {
   position: absolute;
   clip-path: inset(50%);
@@ -236,6 +323,19 @@ dialog .picture {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
+}
+
+.steps {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-left: 22px;
+}
+
+.news {
+  display: block;
+  margin: var(--s1) 0;
+  font-weight: 600;
 }
 
 .columns {

@@ -41,7 +41,10 @@ test('TC-2-76 finds free rooms and keeps them after looking at one', async ({ pa
   await expect(heading(page, 'Đặt phòng')).toBeVisible();
   await search(page, { date: dayFromNow(80), time: '10:00', people: '9' });
   const [year, month, day] = dayFromNow(80).split('-');
-  await expect(page.getByRole('status')).toContainText(`${day}/${month}/${year}, 10:00–11:00`);
+  // While rooms are loading there is a second status, after this one.
+  await expect(page.getByRole('status').first()).toContainText(
+    `${day}/${month}/${year}, 10:00–11:00`,
+  );
   // The least spare seats first; Hoa Mai has 8 seats and Phượng Vỹ is under maintenance.
   await expect(page.getByRole('listitem').first()).toContainText('Hoa Cúc');
   await expect(room(page, 'Hoa Mai')).toHaveCount(0);

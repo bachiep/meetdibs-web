@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleDot, Pencil } from 'lucide-react';
+import { CircleDot, Pencil, QrCode } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { useCompany } from '../../shared/company';
@@ -15,7 +15,7 @@ import { StatusDialog } from '../upcoming/status-dialog';
 import { roomKey, roomsKey, setRoomStatus, type Room, type Status } from '../../shared/rooms-api';
 import styles from './rooms.module.css';
 import { StatusTag } from '../../shared/ui/status-tag';
-import { WithRoom } from './with-room';
+import { WithRoom } from '../../shared/with-room';
 
 export const RoomPage = () => <WithRoom>{(room) => <RoomDetails room={room} />}</WithRoom>;
 
@@ -91,6 +91,10 @@ function RoomDetails({ room }: { room: Room }) {
               <CircleDot />
               Đổi trạng thái
             </Button>
+            <ButtonLink to={inCompany(`/rooms/${room.id}/check-in-code`)}>
+              <QrCode />
+              Mã nhận phòng
+            </ButtonLink>
           </>
         )}
         <ButtonLink to={inCompany('/rooms')}>Tất cả phòng</ButtonLink>

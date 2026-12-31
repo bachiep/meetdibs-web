@@ -1,0 +1,47 @@
+.total {
+  margin-top: var(--s1);
+  color: var(--muted);
+}
+
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  flex: 1;
+  min-height: 170px;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.hours {
+  align-self: end;
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.bars i {
+  align-self: end;
+  height: max(8px, calc(100% * var(--part)));
+  border-radius: 10px;
+  background: var(--track);
+}
+
+.bars [data-today] {
+  color: var(--ink);
+}
+
+.bars [data-today] i {
+  background: var(--lamp);
+}

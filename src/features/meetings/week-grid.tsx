@@ -10,18 +10,20 @@ import styles from './meetings.module.css';
 /** Pixels for one hour, and the hours that are always there. */
 const HOUR = 55;
 const [OPENS, CLOSES] = [7, 19];
+/** How many lines of words fit into a meeting. */
+const linesIn = (minutes: number) => Math.floor(((minutes / 60) * HOUR - 15) / 17);
 
-/** A week on a wide screen: a column for each day, as many hours as the meetings need. */
-export function WeekGrid({
-  days,
-  now,
-  onOpen,
-}: {
+export interface WeekGridProps {
   days: Day[];
   /** The day and the time in Vietnam. */
   now: { date: string; minutes: number };
-  onOpen: (meeting: MyMeeting) => void;
-}) {
+  /** The one that is open beside the week. Without a place for that, there is none. */
+  chosen?: string | undefined;
+  onChoose: (meeting: MyMeeting) => void;
+}
+
+/** A week on a wide screen: a column for each day, as many hours as the meetings need. */
+export function WeekGrid({ days, now, chosen, onChoose }: WeekGridProps) {
   const box = useRef<HTMLDivElement>(null);
   const pieces = days.flatMap((day) => day.pieces);
   const first = Math.min(OPENS, ...pieces.map(({ from }) => Math.floor(from / 60)));
@@ -36,8 +38,11 @@ export function WeekGrid({
     <div ref={box} className={styles.week}>
       <div className={styles.corner} />
       {days.map(({ date }) => (
-        <h2 key={date} id={`day-${date}`} data-today={date === now.date || undefined}>
-          {formatWeekday(date)} <span>{dayText(date, now.date)}</span>
+        <h2 key={date} data-today={date === now.date || undefined}>
+          {formatWeekday(date)}{' '}
+          <span>
+            {date.slice(8)}/{date.slice(5, 7)}
+          </span>
         </h2>
       ))}
       <div className={styles.hours} style={{ height: (last - first) * HOUR }}>
@@ -48,13 +53,17 @@ export function WeekGrid({
         ))}
       </div>
       {days.map(({ date, pieces }) => (
-        <ul key={date} className={styles.column} aria-labelledby={`day-${date}`}>
-          {pieces.map(({ meeting, from, to, lane, lanes }) => (
+        <ul
+          key={date}
+          className={styles.column}
+          aria-label={`${formatWeekday(date)} ${dayText(date, now.date)}`}
+        >
+          {pieces.map(({ meeting, from, to, bottom, lane, lanes }) => (
             <li
               key={meeting.id}
               style={{
                 top: top(from) + 1,
-                height: ((to - from) / 60) * HOUR - 3,
+                height: ((bottom - from) / 60) * HOUR - 3,
                 left: `${(lane / lanes) * 100}%`,
                 width: `${100 / lanes}%`,
               }}
@@ -62,9 +71,16 @@ export function WeekGrid({
               <button
                 type="button"
                 data-look={lookOf(meeting)}
-                data-short={to - from < 60 || undefined}
-                style={{ '--hue': hueOf(meeting.room.id) } as CSSProperties}
-                onClick={() => onOpen(meeting)}
+                data-short={linesIn(bottom - from) < 3 || undefined}
+                style={
+                  {
+                    '--hue': hueOf(meeting.room.id),
+                    '--lines': linesIn(bottom - from),
+                  } as CSSProperties
+                }
+                title={`${meeting.title}, ${clock(from)}–${clock(to)}, ${meeting.room.name}`}
+                aria-pressed={chosen === undefined ? undefined : chosen === meeting.id}
+                onClick={() => onChoose(meeting)}
               >
                 <b>
                   {isOff(meeting) && `${stateText(meeting)}: `}

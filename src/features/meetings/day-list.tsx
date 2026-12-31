@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useCompany } from '../../shared/company';
 import { formatWeekday } from '../../shared/time';
@@ -39,22 +39,32 @@ export function MeetingRows({ pieces, labelledBy }: { pieces: Piece[]; labelledB
 }
 
 /** A week on a narrow screen: only the days with something, and today. */
-export const DayList = ({ days, today }: { days: Day[]; today: string }) => (
-  <div className={styles.days}>
-    {days
-      .filter(({ date, pieces }) => pieces.length > 0 || date === today)
-      .map(({ date, pieces }) => (
-        <section key={date}>
-          {date === today && <p className={styles.today}>Hôm nay</p>}
-          <h2 id={`day-${date}`}>
-            {formatWeekday(date)} <span>{dayText(date, today)}</span>
-          </h2>
-          {pieces.length > 0 ? (
-            <MeetingRows pieces={pieces} labelledBy={`day-${date}`} />
-          ) : (
-            <p className={styles.quiet}>Không có cuộc họp</p>
-          )}
-        </section>
-      ))}
-  </div>
-);
+export function DayList({ days, today }: { days: Day[]; today: string }) {
+  const todayElement = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const element = todayElement.current;
+    // The part of a screen that the menu leaves free.
+    if (element && element.getBoundingClientRect().bottom > innerHeight * 0.85)
+      element.scrollIntoView();
+    // Only when the list appears, not while somebody reads it.
+  }, []);
+  return (
+    <div className={styles.days}>
+      {days
+        .filter(({ date, pieces }) => pieces.length > 0 || date === today)
+        .map(({ date, pieces }) => (
+          <section key={date} ref={date === today ? todayElement : undefined}>
+            {date === today && <p className={styles.today}>Hôm nay</p>}
+            <h2 id={`day-${date}`}>
+              {formatWeekday(date)} <span>{dayText(date, today)}</span>
+            </h2>
+            {pieces.length > 0 ? (
+              <MeetingRows pieces={pieces} labelledBy={`day-${date}`} />
+            ) : (
+              <p className={styles.quiet}>Không có cuộc họp</p>
+            )}
+          </section>
+        ))}
+    </div>
+  );
+}

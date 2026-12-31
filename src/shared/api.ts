@@ -29,6 +29,13 @@ export class ApiFailure extends Error {
   }
 }
 
+/**
+ * Whether nobody knows what became of the request. Also when a server in between answered instead
+ * of the API.
+ */
+export const isNoAnswer = (error: Error | null) =>
+  error instanceof ApiFailure && ['NETWORK', 'INTERNAL_ERROR'].includes(error.code);
+
 interface CallOptions {
   method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;

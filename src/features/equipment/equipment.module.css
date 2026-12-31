@@ -16,15 +16,33 @@
   opacity: 0.5;
 }
 
+.devices {
+  padding: 8px 12px;
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--lift);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .device {
-  grid-template-areas: 'picture name menu' 'picture place menu' 'picture status menu';
-  grid-template-columns: 52px minmax(0, 1fr) var(--tap);
+  grid-template-areas: 'picture name menu' 'picture place place' 'picture status status';
+  grid-template-columns: 64px minmax(0, 1fr) var(--tap);
 }
 
 .picture {
   grid-area: picture;
   align-self: start;
-  height: 44px;
+  height: 54px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--tint);
 }
 
 .picture svg {
@@ -64,12 +82,19 @@
 
 @media (min-width: 700px) {
   .device {
-    grid-template-areas: 'picture name place status menu';
-    grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.2fr) 150px var(--tap);
+    grid-template-areas: 'picture name place menu' 'picture name status menu';
+    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr) var(--tap);
   }
 
   .picture {
     align-self: center;
+  }
+}
+
+@media (min-width: 1000px) {
+  .device {
+    grid-template-areas: 'picture name place status menu';
+    grid-template-columns: 72px minmax(0, 1.3fr) minmax(0, 1fr) 130px var(--tap);
   }
 
   .status {

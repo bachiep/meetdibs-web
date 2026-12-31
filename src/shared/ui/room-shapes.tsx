@@ -1,34 +1,37 @@
 import { Fragment, type ReactNode } from 'react';
+import { bookshelf, chair, lamp, person, plant, windows, type Side } from './furniture';
+import { colour, onBack, onFloor, onLeft, painter, short, TILT, type Point } from './iso';
+import { lookOf, type Sky } from './room-look';
 
-/** Metres: x along the right-hand wall, y along the left-hand wall, z up. */
-type Point = readonly [x: number, y: number, z: number];
-type Side = 'n' | 's' | 'w' | 'e';
-
-export interface RoomLook {
+export interface RoomData {
   hue: number;
   capacity: number;
   /** Names of the types, as the API gives them; ones without a drawing are left out. */
   equipment: string[];
   /** People on the chairs, at most one on each. */
   seated: number;
+  /** What the windows show; by day when left out. */
+  sky?: Sky;
 }
 
-interface Place {
+export interface Place {
   x?: number;
+  y?: number;
   z?: number;
   /** A room in a building takes the size it is given; otherwise the seats decide. */
   width?: number;
   depth?: number;
   height?: number;
+  /** Between two rooms on a floor there is only a low wall, to look over. */
+  isLeftLow?: boolean;
+  isBackLow?: boolean;
   /** The id of the gradient for the light, defined once in the drawing. */
   light: string;
 }
 
 const MOST_SEATS = 60;
 const LARGEST_TABLE = 16;
-const TILT = 0.866;
-const SHIRTS = [25, 250, 150, 60, 310, 200, 95, 275, 5, 175, 130, 225];
-const SKINS = ['#f0c8a4', '#e3b18a', '#f4d4b6', '#d9a27a'];
+const ROUND_TABLE = 4;
 
 export const TV = 'Màn hình TV';
 export const PROJECTOR = 'Máy chiếu';
@@ -36,130 +39,30 @@ export const SPEAKER = 'Loa hội nghị';
 export const WEBCAM = 'Webcam';
 export const WHITEBOARD = 'Bảng trắng';
 
-export const colour = (l: number, c: number, h: number) => `oklch(${l} ${c} ${h})`;
-const short = (n: number) => n.toFixed(2);
-
-/** Draws in space, seen from above at an angle, with the room's corner at x, z. */
-export function painter(ox: number, oz: number) {
-  const at = (x: number, y: number, z: number) =>
-    [(x + ox - y) * TILT, (x + ox + y) * 0.5 - z - oz] as const;
-  const flat = (points: readonly Point[], fill: string, stroke?: string) => (
-    <polygon
-      points={points
-        .map((point) =>
-          at(...point)
-            .map(short)
-            .join(),
-        )
-        .join(' ')}
-      fill={fill}
-      stroke={stroke}
-      strokeWidth={stroke && 0.09}
-    />
-  );
-  const box = (
-    [x, y, z]: Point,
-    [w, d, h]: Point,
-    [top, left, right]: readonly [string, string, string],
-  ) => (
-    <>
-      {flat(
-        [
-          [x, y + d, z],
-          [x + w, y + d, z],
-          [x + w, y + d, z + h],
-          [x, y + d, z + h],
-        ],
-        left,
-      )}
-      {flat(
-        [
-          [x + w, y, z],
-          [x + w, y + d, z],
-          [x + w, y + d, z + h],
-          [x + w, y, z + h],
-        ],
-        right,
-      )}
-      {flat(
-        [
-          [x, y, z + h],
-          [x + w, y, z + h],
-          [x + w, y + d, z + h],
-          [x, y + d, z + h],
-        ],
-        top,
-      )}
-    </>
-  );
-  return { at, flat, box };
-}
-type Painter = ReturnType<typeof painter>;
-
-function person({ at }: Painter, x: number, y: number, index: number) {
-  const [a, b] = at(x, y, 0.5);
-  return (
-    // Everyone sits down a moment after the one before.
-    <g data-person style={{ animationDelay: `${Math.min(index, 24) * 28}ms` }}>
-      <path
-        d={`M${short(a - 0.36)} ${short(b)}v-.72a.36 .36 0 0 1 .72 0v.72a.36 .17 0 0 1 -.72 0z`}
-        fill={colour(0.62, 0.13, SHIRTS[index % SHIRTS.length]!)}
-      />
-      <circle cx={short(a)} cy={short(b - 1.32)} r=".3" fill={SKINS[index % SKINS.length]} />
-      <path
-        d={`M${short(a - 0.31)} ${short(b - 1.32)}a.31 .33 0 0 1 .62 -.03q-.32 -.16 -.62 .03z`}
-        fill="#2b2420"
-      />
-    </g>
-  );
-}
-
-const BACKS: Record<Side, readonly [x: number, y: number, w: number, d: number]> = {
-  n: [-0.36, -0.44, 0.72, 0.12],
-  s: [-0.36, 0.32, 0.72, 0.12],
-  w: [-0.44, -0.36, 0.12, 0.72],
-  e: [0.32, -0.36, 0.12, 0.72],
-};
-
-function chair(paint: Painter, side: Side, x: number, y: number, hue: number, sitting: ReactNode) {
-  const cloth = [colour(0.7, 0.13, hue), colour(0.58, 0.13, hue), colour(0.5, 0.12, hue)] as const;
-  const [bx, by, bw, bd] = BACKS[side];
-  const back = paint.box([x + bx, y + by, 0.4], [bw, bd, 0.85], cloth);
-  const isBackBehind = side === 'n' || side === 'w';
-  return (
-    <g data-seat={sitting ? 'taken' : 'free'}>
-      {paint.box([x - 0.07, y - 0.07, 0], [0.14, 0.14, 0.36], ['#777', '#666', '#555'])}
-      {isBackBehind && back}
-      {paint.box([x - 0.36, y - 0.36, 0.36], [0.72, 0.72, 0.14], cloth)}
-      {sitting}
-      {!isBackBehind && back}
-    </g>
-  );
-}
-
 const METAL = ['#4a5059', '#2c3037', '#1c1f24'] as const;
-const LEGS = ['#ddd', '#b9b2a8', '#a49d92'] as const;
-const WOOD = [colour(0.93, 0.03, 70), colour(0.78, 0.06, 65), colour(0.7, 0.06, 60)] as const;
+const PAPER = '#fff';
 
 /** Up to 16 seats go around one table, more in rows towards the front. */
-function measure(capacity: number) {
+export function measure(capacity: number) {
   const seats = Math.min(capacity, MOST_SEATS);
   const isTable = seats <= LARGEST_TABLE;
   // From 5 seats, one at each end of the table.
   const ends = isTable && seats > 4 ? 2 : 0;
   const perSide = Math.ceil((seats - ends) / 2);
-  const table = perSide * 1.12 + 0.5;
+  const isRound = seats <= ROUND_TABLE;
+  const table = isRound ? 2.3 : perSide * 1.12 + 0.5;
   const columns = seats > 30 ? 12 : 10;
   const rows = Math.ceil(seats / columns);
   return {
     seats,
     isTable,
+    isRound,
     ends,
     perSide,
     table,
     columns,
     rows,
-    width: isTable ? table + (ends ? 4.6 : 3.6) : rows * 1.35 + 4,
+    width: isTable ? table + (isRound ? 4 : 4.6) : rows * 1.35 + 4,
     depth: isTable ? 6.2 : columns * 0.95 + 2,
   };
 }
@@ -177,263 +80,299 @@ export function frameOf(capacity: number, height = 3.5) {
   return [(left + right - w) / 2, (top + bottom - h) / 2, w, h].map(short).join(' ');
 }
 
+const LOW_WALL = 1.15;
+
+/** The room and how high each of its two walls is. */
+function sizeOf(capacity: number, place: Partial<Place>) {
+  const size = measure(capacity);
+  const { width = size.width, depth = size.depth, height = 3.5 } = place;
+  return {
+    size,
+    W: width,
+    D: depth,
+    left: place.isLeftLow ? LOW_WALL : height,
+    back: place.isBackLow ? LOW_WALL : height,
+  };
+}
+
+/** Everything the light is taken from while a room is dark. */
+export function outlineOf(capacity: number, place: Partial<Place> = {}) {
+  const { W, D, left, back } = sizeOf(capacity, place);
+  const { flats } = painter(place.x ?? 0, place.z ?? 0, place.y);
+  return flats(
+    [
+      [
+        [-0.18, D, left],
+        [-0.18, -0.18, left],
+        [-0.18, -0.18, back],
+        [W, -0.18, back],
+        [W, 0, -0.35],
+        [W, D, -0.35],
+        [0, D, -0.35],
+      ],
+    ],
+    'var(--dark-room)',
+  );
+}
+
 /** A room cut open: two walls, its seats and its equipment. No image files, only its own data. */
-export function roomShapes(look: RoomLook, place: Place) {
-  const { hue, equipment, seated } = look;
-  const size = measure(look.capacity);
-  const { seats, isTable, ends, perSide, table, columns, rows } = size;
-  const {
-    x: ox = 0,
-    z: oz = 0,
-    width: W = size.width,
-    depth: D = size.depth,
-    height: H = 3.5,
-  } = place;
+export function roomShapes(room: RoomData, place: Place) {
+  const { hue, equipment, seated, sky = 'day' } = room;
+  const { size, W, D, left: leftWall, back: backWall } = sizeOf(room.capacity, place);
+  const { seats, isTable, isRound, ends, perSide, table, columns, rows } = size;
   const isAlone = place.width === undefined;
-  const paint = painter(ox, oz);
-  const { at, flat, box } = paint;
+  const look = lookOf(hue);
+  const paint = painter(place.x ?? 0, place.z ?? 0, place.y);
+  const { at, flat, flats, box, disc, drum } = paint;
   const middle = D / 2;
+  const around = (turn: number) => (hue + turn + 360) % 360;
   const k = (l: number, c: number) => colour(l, c, hue);
+  const cloth = around(look.chair);
+  const rug = (l: number, c: number) => colour(l, c, around(look.rug));
   const device = (type: string, drawing: ReactNode) =>
     equipment.includes(type) && <g data-device={type}>{drawing}</g>;
   const seat = (side: Side, x: number, y: number, index: number) => (
     <Fragment key={index}>
-      {chair(paint, side, x, y, hue, index < seated && person(paint, x, y, index))}
+      {chair(paint, side, x, y, cloth, index < seated && person(paint, x, y, index))}
     </Fragment>
   );
-  const glow = (x: number, y: number, rx: number, ry: number) => (
-    <ellipse
-      data-glow
-      cx={short(x)}
-      cy={short(y)}
-      rx={short(rx)}
-      ry={short(ry)}
-      fill={`url(#${place.light})`}
-      opacity=".6"
-    />
-  );
-
-  const windowCount = Math.max(1, Math.floor((W - 1.6) / 2.3));
-  const windowGap = (W - windowCount * 1.55) / (windowCount + 1);
-  const windows = Array.from({ length: windowCount }, (_, i) => {
-    const x = windowGap + i * (1.55 + windowGap);
+  const glow = ([x, y, z]: Point, rx: number, ry: number) => {
+    const [cx, cy] = at(x, y, z);
     return (
-      <Fragment key={i}>
-        {flat(
-          [
-            [x, 0, 1.2],
-            [x + 1.55, 0, 1.2],
-            [x + 1.55, 0, 2.8],
-            [x, 0, 2.8],
-          ],
-          colour(0.97, 0.03, 230),
-          '#fff',
-        )}
-        {flat(
-          [
-            [x + 0.2, 0, 1.3],
-            [x + 0.6, 0, 1.3],
-            [x + 1.3, 0, 2.7],
-            [x + 0.9, 0, 2.7],
-          ],
-          'rgb(180 215 245 / 55%)',
-        )}
-      </Fragment>
+      <ellipse
+        data-glow
+        cx={short(cx)}
+        cy={short(cy)}
+        rx={short(rx)}
+        ry={short(ry)}
+        fill={`url(#${place.light})`}
+        opacity=".6"
+      />
     );
-  });
+  };
 
   // The screen on the left-hand wall: a wide white one for a projector, otherwise the TV.
   const isBeam = equipment.includes(PROJECTOR);
-  const screenWidth = isBeam ? Math.min(D - 1.6, 4.4) : 2.7;
-  const [low, high] = isBeam ? [1, 3.05] : [1.25, 2.75];
+  const half = (isBeam ? Math.min(D - 2.4, 4.2) : 2.7) / 2;
+  const [low, high] = isBeam ? [1, 3.05] : [1.25, 2.8];
   const onWall = (a: number, b: number, z1: number, z2: number, x: number, fill: string) =>
-    flat(
-      [
-        [x, middle + a, z1],
-        [x, middle + b, z1],
-        [x, middle + b, z2],
-        [x, middle + a, z2],
-      ],
-      fill,
-    );
-  const half = screenWidth / 2;
+    flat(onLeft(middle + a, middle + b, z1, z2, x), fill);
   const screen = device(
     isBeam ? PROJECTOR : TV,
     <>
-      {onWall(
-        -half - 0.12,
-        half + 0.12,
-        low - 0.12,
-        high + 0.12,
-        0.05,
-        isBeam ? '#fff' : '#15181d',
-      )}
+      {onWall(-half - 0.1, half + 0.1, low - 0.1, high + 0.1, 0.05, isBeam ? '#fff' : '#15181d')}
       {onWall(-half, half, low, high, 0.07, '#23272e')}
       <g data-glow>
-        {onWall(-half, half, low, high, 0.07, k(0.94, 0.04))}
-        {onWall(-half + 0.3, 0.1, high - 0.45, high - 0.31, 0.08, k(0.55, 0.15))}
-        {onWall(-half + 0.3, half - 0.5, high - 0.8, high - 0.68, 0.08, k(0.8, 0.06))}
-        {onWall(-half + 0.3, half - 1, high - 1.08, high - 0.96, 0.08, k(0.8, 0.06))}
+        {onWall(-half, half, low, high, 0.07, colour(0.95, 0.03, cloth))}
+        {flats(
+          [
+            onLeft(middle - half + 0.25, middle + 0.1, high - 0.5, high - 0.34, 0.08),
+            ...[0.5, 0.75, 0.35, 0.9].map((up, i) => {
+              const from = middle - half + 0.3 + i * 0.5;
+              return onLeft(from, from + 0.32, low + 0.2, low + 0.2 + up * 0.8, 0.08);
+            }),
+          ],
+          colour(0.6, 0.13, cloth),
+        )}
       </g>
     </>,
   );
-
-  const board = W - 2.3;
-  const plantAt = at(0.75, 0.75, 0.62);
-  const leaf = (dx: number, turn: number, l: number) => (
-    <ellipse
-      cx={short(plantAt[0] + dx)}
-      cy={short(plantAt[1] - 0.45)}
-      rx=".18"
-      ry=".6"
-      fill={colour(l, 0.12, 150)}
-      transform={`rotate(${turn} ${short(plantAt[0] + dx)} ${short(plantAt[1] - 0.1)})`}
-    />
-  );
+  const hasBoard = equipment.includes(WHITEBOARD);
+  const board = W - 2.4;
 
   return (
     <>
-      {box([0, 0, -0.35], [W, D, 0.35], [k(0.86, 0.05), k(0.7, 0.07), k(0.62, 0.07)])}
-      {flat(
-        [
-          [0, 0, 0],
-          [0, D, 0],
-          [0, D, H],
-          [0, 0, H],
-        ],
-        k(0.9, 0.055),
-      )}
-      {flat(
-        [
-          [0, 0, 0],
-          [W, 0, 0],
-          [W, 0, H],
-          [0, 0, H],
-        ],
-        k(0.95, 0.035),
-      )}
-      {flat(
-        [
-          [0, 0, H],
-          [0, D, H],
-          [-0.18, D, H],
-          [-0.18, -0.18, H],
-          [W, -0.18, H],
-          [W, 0, H],
-        ],
-        k(0.8, 0.07),
-      )}
-      {windows}
-      {isTable &&
-        flat(
-          [
-            [1.5, 1, 0],
-            [W - 1, 1, 0],
-            [W - 1, D - 1, 0],
-            [1.5, D - 1, 0],
-          ],
-          k(0.8, 0.085),
+      {box([0, 0, -0.35], [W, D, 0.35], [floorColour(), '#b9a78f', '#a39079'])}
+      {floorPattern()}
+      {flat(onLeft(0, D, 0, leftWall), k(0.88, 0.045))}
+      {flat(onBack(0, W, 0, backWall), k(0.945, 0.028))}
+      {look.wall === 'slats' &&
+        !place.isLeftLow &&
+        flats(
+          Array.from({ length: Math.floor((D - 0.2) / 0.34) }, (_, i) =>
+            onLeft(0.18 + i * 0.34, 0.35 + i * 0.34, 0.1, leftWall - 0.12, 0.02),
+          ),
+          '#c08f5f',
+          0.8,
         )}
-      {screen}
-      {device(WEBCAM, box([0.05, middle - 0.28, high + 0.12], [0.3, 0.56, 0.24], METAL))}
+      {look.wall === 'half' && (
+        <>
+          {flat(onLeft(0, D, 0, 1.1), k(0.68, 0.075))}
+          {flat(onBack(0, W, 0, 1.1), k(0.76, 0.07))}
+        </>
+      )}
+      {flats(
+        [
+          [
+            [0, 0, leftWall],
+            [0, D, leftWall],
+            [-0.18, D, leftWall],
+            [-0.18, -0.18, leftWall],
+          ],
+          [
+            [0, 0, backWall],
+            [W, 0, backWall],
+            [W, -0.18, backWall],
+            [-0.18, -0.18, backWall],
+          ],
+        ],
+        k(0.76, 0.06),
+      )}
+      {!place.isBackLow &&
+        windows(paint, look.extra === 'shelf' && isAlone ? 2.4 : 0.5, W - 0.2, W, sky)}
+      {isAlone && extra()}
+      {!place.isLeftLow && screen}
+      {!place.isLeftLow &&
+        device(WEBCAM, box([0.05, middle - 0.28, high + 0.12], [0.3, 0.56, 0.24], METAL))}
       {device(
         WHITEBOARD,
         <>
           {box([board, 0.5, 0.1], [1.9, 0.1, 2.3], ['#cfd4da', '#9aa1ab', '#aeb4bd'])}
-          {flat(
+          {flat(onBack(board + 0.1, board + 1.8, 0.5, 2.3, 0.61), '#fff')}
+          {flats(
             [
-              [board + 0.1, 0.61, 0.5],
-              [board + 1.8, 0.61, 0.5],
-              [board + 1.8, 0.61, 2.3],
-              [board + 0.1, 0.61, 2.3],
+              onBack(board + 0.3, board + 1.3, 1.9, 2.02, 0.62),
+              onBack(board + 0.3, board + 1.55, 1.6, 1.68, 0.62),
+              onBack(board + 0.3, board + 0.9, 1.3, 1.38, 0.62),
             ],
-            '#fff',
-          )}
-          {flat(
-            [
-              [board + 0.35, 0.62, 1.8],
-              [board + 1.3, 0.62, 1.8],
-              [board + 1.3, 0.62, 1.92],
-              [board + 0.35, 0.62, 1.92],
-            ],
-            k(0.6, 0.15),
+            colour(0.6, 0.15, 260),
           )}
         </>,
       )}
-      {isAlone && (
-        <>
-          {box([0.51, 0.5, 0], [0.48, 0.48, 0.55], ['#fff', '#e3e3e3', '#cfcfcf'])}
-          {leaf(0, 0, 0.5)}
-          {leaf(-0.12, -34, 0.56)}
-          {leaf(0.12, 34, 0.64)}
-        </>
-      )}
+      {isAlone && !hasBoard && plant(paint, W - 0.6, 0.95)}
       {isTable ? aroundTable() : inRows()}
+      {/* The whiteboard takes its corner, so it moves to the front. */}
+      {isAlone && hasBoard && plant(paint, 0.55, D - 0.55)}
     </>
   );
 
+  function floorColour() {
+    return { boards: '#e6c89f', carpet: rug(0.8, 0.035), stone: '#e6e2da' }[look.floor];
+  }
+
+  function floorPattern() {
+    if (look.floor === 'boards') {
+      const boards = Array.from({ length: Math.ceil(D / 0.7) - 1 }, (_, i) => (i + 1) * 0.7);
+      return flats(
+        boards.map((y) => onFloor(0, W, y, y + 0.04)),
+        '#d0ab7e',
+      );
+    }
+    const tiles: ReturnType<typeof onFloor>[] = [];
+    for (let i = 0; i * 1.3 < W; i++) {
+      for (let j = i % 2; j * 1.3 < D; j += 2) {
+        const [x, y] = [i * 1.3, j * 1.3];
+        tiles.push(onFloor(x, Math.min(W, x + 1.3), y, Math.min(D, y + 1.3)));
+      }
+    }
+    return flats(tiles, look.floor === 'carpet' ? rug(0.76, 0.04) : '#d8d3c9', 0.55);
+  }
+
+  /** Only decoration; none of it looks like equipment. */
+  function extra() {
+    if (look.extra === 'shelf') return bookshelf(paint, 0.4);
+    if (look.extra === 'arch') {
+      return (
+        <>
+          {onWall(-middle + 0.4, -middle + 1.2, 1.5, 2.8, 0.05, PAPER)}
+          {onWall(-middle + 0.48, -middle + 1.12, 1.6, 2.1, 0.06, colour(0.7, 0.13, cloth))}
+          {onWall(-middle + 0.48, -middle + 0.8, 2.1, 2.6, 0.06, colour(0.82, 0.1, 80))}
+        </>
+      );
+    }
+    return (
+      <>
+        {onWall(-middle + 0.4, -middle + 1.2, 1.5, 2.8, 0.05, PAPER)}
+        {flats(
+          [
+            onLeft(0.76, 0.84, 1.65, 2.6, 0.06),
+            onLeft(0.56, 1.04, 2.1, 2.2, 0.06),
+            onLeft(0.62, 0.98, 2.35, 2.45, 0.06),
+          ],
+          colour(0.55, 0.1, 150),
+        )}
+      </>
+    );
+  }
+
   function aroundTable() {
-    const tx = (W - table) / 2 + (ends ? 0.2 : 0.35);
-    const ty = middle - 0.95;
+    const tx = (W - table) / 2 + (ends ? 0.2 : 0.3);
     const centre = tx + table / 2;
-    const step = table / perSide;
+    const top = isRound ? 0.98 : 1.01;
     // People take turns on both sides, so that a few of them face each other.
     const far: [Side, number, number, number][] = [];
     const near: [Side, number, number, number][] = [];
-    let next = 0;
-    for (let i = 0; i < perSide; i++) {
-      far.push(['n', tx + step * (i + 0.5), ty - 0.55, next++]);
-      if (next < seats - ends) near.push(['s', tx + step * (i + 0.5), ty + 2.45, next++]);
-    }
-    if (ends) {
+    if (isRound) {
+      far.push(['n', centre, middle - 1.6, 0], ['w', centre - 1.6, middle, 2]);
+      near.push(['s', centre, middle + 1.6, 1], ['e', centre + 1.6, middle, 3]);
+    } else {
+      const step = table / perSide;
+      let next = 0;
+      for (let i = 0; i < perSide; i++) {
+        far.push(['n', tx + step * (i + 0.5), middle - 1.5, next++]);
+        if (next < seats - ends) near.push(['s', tx + step * (i + 0.5), middle + 1.5, next++]);
+      }
       far.push(['w', tx - 0.6, middle, next++]);
       near.push(['e', tx + table + 0.6, middle, next++]);
     }
     // What is further away is painted first.
     const chairs = (list: typeof far) =>
-      list.toSorted((a, b) => a[1] + a[2] - b[1] - b[2]).map((one) => seat(...one));
-    const [lx, ly] = at(centre, middle, H + 0.1);
+      list
+        .filter(([, , , index]) => index < seats)
+        .toSorted((a, b) => a[1] + a[2] - b[1] - b[2])
+        .map((one) => seat(...one));
+    const [light, , shade] = look.table;
     return (
       <>
+        {isRound ? (
+          disc([centre, middle, 0], 2.2, rug(0.82, 0.06))
+        ) : (
+          <>
+            {flat(onFloor(tx - 0.9, tx + table + 0.9, 1.05, D - 1.05), rug(0.76, 0.075))}
+            {flat(onFloor(tx - 0.7, tx + table + 0.7, 1.22, D - 1.22), rug(0.82, 0.06))}
+          </>
+        )}
         {chairs(far)}
-        {box([tx + 0.25, middle - 0.3, 0], [0.4, 0.6, 0.85], LEGS)}
-        {box([tx + table - 0.65, middle - 0.3, 0], [0.4, 0.6, 0.85], LEGS)}
-        {box([tx, ty, 0.85], [table, 1.9, 0.16], WOOD)}
-        {glow(lx, at(centre, middle, 1)[1], table * 0.5 + 0.7, table * 0.27 + 0.4)}
-        {device(SPEAKER, box([centre - 0.75, middle - 0.25, 1.01], [0.5, 0.5, 0.18], METAL))}
+        {isRound ? (
+          <>
+            {drum([centre, middle, 0], 0.28, 0.85, ['#888', '#8d8379'])}
+            {drum([centre, middle, 0.85], 1.12, 0.13, [light, look.table[1]])}
+          </>
+        ) : (
+          <>
+            {flats(
+              [tx + 0.3, tx + table - 0.65].map((x) => onBack(x, x + 0.35, 0, 0.85, middle + 0.3)),
+              shade,
+            )}
+            {box([tx, middle - 0.95, 0.85], [table, 1.9, 0.16], look.table)}
+          </>
+        )}
+        {glow([centre, middle, top], isRound ? 1.3 : table * 0.45, isRound ? 0.7 : 0.95)}
+        {flats([onFloor(centre - 0.75, centre - 0.33, middle - 0.6, middle - 0.3, top)], PAPER)}
+        {drum([centre - 0.1, middle + 0.45, top], 0.09, 0.16, ['#6b4a32', '#f4f1ec'])}
+        {device(SPEAKER, drum([centre - 0.5, middle, top], 0.28, 0.12, ['#4a5059', '#2c3037']))}
         {device(
           PROJECTOR,
-          box(
-            [centre + 0.15, middle - 0.35, 1.01],
-            [0.75, 0.65, 0.3],
-            ['#fff', '#d7dbe0', '#c2c7ce'],
-          ),
+          box([centre + 0.2, middle - 0.3, top], [0.7, 0.6, 0.28], ['#fff', '#d7dbe0', '#c2c7ce']),
         )}
         {chairs(near)}
-        <path
-          d={`M${short(lx)} ${short(ly - 1.5)}V${short(ly - 0.35)}`}
-          stroke="#6b7078"
-          strokeWidth=".07"
-        />
-        <path d={`M${short(lx - 0.75)} ${short(ly)}q.75 -.85 1.5 0z`} fill="#3b3f46" />
-        <ellipse data-glow cx={short(lx)} cy={short(ly)} rx=".75" ry=".17" fill="#ffe08a" />
+        {!place.isLeftLow && !place.isBackLow && lamp(paint, centre, middle, leftWall + 0.1)}
       </>
     );
   }
 
   function inRows() {
     const step = (D - 1.4) / columns;
-    const [lx, ly] = at(W / 2, middle, 0);
     return (
       <>
-        {box([0.7, middle - 1.9, 0], [1.3, 3.8, 0.3], WOOD)}
+        {box([0.7, middle - 1.9, 0], [1.3, 3.8, 0.3], look.table)}
         {device(SPEAKER, box([0.9, middle - 1.6, 0.3], [0.5, 0.5, 1.2], METAL))}
         {box(
           [1.1, middle + 0.9, 0.3],
           [0.5, 0.6, 1.1],
-          [k(0.7, 0.13), k(0.58, 0.13), k(0.5, 0.12)],
+          [colour(0.7, 0.13, cloth), colour(0.58, 0.13, cloth), colour(0.5, 0.12, cloth)],
         )}
-        {glow(lx, ly, (W + D) * 0.38, (W + D) * 0.21)}
+        {glow([W / 2, middle, 0], (W + D) * 0.38, (W + D) * 0.21)}
         {Array.from({ length: seats }, (_, i) =>
           seat(
             'e',

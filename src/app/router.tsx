@@ -5,6 +5,8 @@ import { EquipmentPage } from '../features/equipment/equipment-page';
 import { BookPage } from '../features/booking/book-page';
 import { RoomBookingPage } from '../features/booking/room-booking-page';
 import { useSession } from '../features/auth/session';
+import { CheckInPage } from '../features/check-in/check-in-page';
+import { CodePage } from '../features/check-in/code-page';
 import { CalendarPage } from '../features/meetings/calendar-page';
 import { MeetingPage } from '../features/meetings/meeting-page';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
@@ -67,6 +69,15 @@ export const router = createBrowserRouter([
               { path: 'book', Component: BookPage },
               { path: 'book/:id', Component: RoomBookingPage },
               { path: 'rooms/:id', Component: OneRoom },
+              { path: 'rooms/:id/check-in', Component: CheckInPage },
+              {
+                path: 'rooms/:id/check-in-code',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <CodePage />
+                  </RequireRole>
+                ),
+              },
               {
                 path: 'rooms/new',
                 element: (

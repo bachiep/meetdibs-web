@@ -6,8 +6,6 @@ type ApiRoomList = paths['/api/v1/rooms']['get']['responses'][200]['content']['a
 
 type ApiRoomInput = paths['/api/v1/rooms']['post']['requestBody']['content']['application/json'];
 
-export const PAGE_SIZE = 20;
-
 export const Room = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -29,10 +27,7 @@ export type Status = Room['status'];
 export const roomsKey = ['rooms'] as const;
 export const roomKey = (id: string) => [...roomsKey, 'one', id] as const;
 
-export const listRooms = (company: string, page: number) =>
-  callApi(`/rooms?page=${page}&pageSize=${PAGE_SIZE}`, RoomList, { company });
-
-/** For choosing a room: every page, however many there are. */
+/** Every page, however many there are. */
 export async function listAllRooms(company: string): Promise<Room[]> {
   const rooms: Room[] = [];
   for (let page = 1; ; page++) {

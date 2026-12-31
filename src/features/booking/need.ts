@@ -2,7 +2,8 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { fromVietnam, toVietnam } from '../../shared/time';
-import { Search, type ScheduleRoom } from './booking-api';
+import { statusNames, type Room } from '../../shared/rooms-api';
+import { Search, type Meeting, type ScheduleRoom } from './booking-api';
 
 export type Need = Omit<Search, 'equipment'> & { equipment: { typeId: string; count: number }[] };
 export const asSearch = (need: Need): Search => ({
@@ -11,7 +12,7 @@ export const asSearch = (need: Need): Search => ({
 });
 /** The same need in an address, to keep it from page to page. */
 export function asQuery(need: Need): URLSearchParams {
-  const { date, time, minutes, people, equipment } = asSearch(need);
+  const { date, time, minutes, people, equipment, meeting } = asSearch(need);
   const query = new URLSearchParams({
     date,
     time,
@@ -19,7 +20,23 @@ export function asQuery(need: Need): URLSearchParams {
     people: String(people),
   });
   for (const item of equipment) query.append('equipment', item);
+  if (meeting) query.set('meeting', meeting);
   return query;
+}
+/** What a meeting has now, as the start for moving it. */
+export function needOf(meeting: Meeting, room: Pick<Room, 'equipment'> | undefined): Need {
+  const counts = new Map<string, number>();
+  for (const { typeId, type } of meeting.equipment) {
+    const inRoom = room?.equipment.find((one) => one.type === type)?.count ?? 0;
+    counts.set(typeId, (counts.get(typeId) ?? inRoom) + 1);
+  }
+  return {
+    ...toVietnam(new Date(meeting.startAt)),
+    minutes: (Date.parse(meeting.endAt) - Date.parse(meeting.startAt)) / 60_000,
+    people: meeting.expectedAttendees,
+    equipment: Array.from(counts, ([typeId, count]) => ({ typeId, count })),
+    meeting: meeting.id,
+  };
 }
 export const dayAfter = (date: string, n = 1) =>
   new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
@@ -37,6 +54,11 @@ export function nowAtQuarter() {
     today: toVietnam(new Date(ms)),
     next: toVietnam(new Date(Math.ceil(ms / 900000) * 900000)),
   };
+}
+/** From the quarter of an hour that is running, for using a room at once. */
+export function rightNow(now: Date, minutes: number, people: number): Need {
+  const { date, time } = toVietnam(now);
+  return { date, time: clock(Math.floor(minute(time) / 15) * 15), minutes, people, equipment: [] };
 }
 function initial(params: URLSearchParams, { today, next }: ReturnType<typeof nowAtQuarter>): Need {
   const get = (field: keyof Search) => Search.shape[field].safeParse(params.get(field)).data;
@@ -57,6 +79,7 @@ function initial(params: URLSearchParams, { today, next }: ReturnType<typeof now
     minutes: Number(get('minutes') ?? 60),
     people: Number(get('people') ?? 2),
     equipment: Array.from(items, ([typeId, count]) => ({ typeId, count })),
+    meeting: Search.shape.meeting.safeParse(params.get('meeting') ?? undefined).data,
   };
 }
 /** Lives with the loaded data of a company, so another company or person never gets it. */
@@ -80,11 +103,12 @@ export function useNeed() {
   const client = useQueryClient();
   const need = initial(params.size > 0 ? params : kept(client, now), now);
   const asked = params.toString();
+  const isMove = need.meeting !== undefined;
   useEffect(() => {
-    if (!asked) return;
+    if (!asked || isMove) return;
     client.setQueryDefaults(keptKey, { gcTime: Infinity });
     client.setQueryData(keptKey, asked);
-  }, [client, asked]);
+  }, [client, asked, isMove]);
   function change(patch: Partial<Need>) {
     setParams(asQuery({ ...need, ...patch }), {
       replace: true,
@@ -95,19 +119,40 @@ export function useNeed() {
   return [need, change] as const;
 }
 export type DayRoom = Omit<ScheduleRoom, 'busy'> & { busy: { start: number; end: number }[] };
-export function onDay(date: string, rooms: ScheduleRoom[], tomorrow: ScheduleRoom[]): DayRoom[] {
+/** When the rooms are taken on a day. The meeting that is being moved does not count. */
+export function onDay(
+  date: string,
+  rooms: ScheduleRoom[],
+  tomorrow: ScheduleRoom[],
+  moving?: string,
+): DayRoom[] {
   const zero = fromVietnam(date, '00:00').getTime();
   const offset = (s: string) => (Date.parse(s) - zero) / 60000;
   const later = new Map(tomorrow.map((r) => [r.id, r.busy]));
   return rooms.map((r) => ({
     ...r,
-    busy: [...r.busy, ...(later.get(r.id) ?? []).filter((b) => offset(b.startAt) >= 1440)].map(
-      (b) => ({ start: offset(b.startAt), end: offset(b.endAt) }),
-    ),
+    busy: [...r.busy, ...(later.get(r.id) ?? []).filter((b) => offset(b.startAt) >= 1440)]
+      .filter(({ meeting }) => meeting === null || meeting.id !== moving)
+      .map((b) => ({ start: offset(b.startAt), end: offset(b.endAt) })),
   }));
 }
 export const taken = (r: DayRoom, start: number, length: number) =>
   r.busy.find((b) => b.start < start + length && b.end > start);
+/** Whether a room can be used for as long as `need` says, and until when that stays so. */
+export function roomNow(
+  room: DayRoom,
+  need: Pick<Need, 'time' | 'minutes'>,
+): { isFree: boolean; text: string } {
+  if (room.status !== 'ACTIVE') return { isFree: false, text: statusNames[room.status] };
+  const start = minute(need.time);
+  const busy = taken(room, start, need.minutes);
+  if (busy) {
+    const text = busy.start <= start ? `Bận tới ${clock(busy.end)}` : null;
+    return { isFree: false, text: text ?? `Có người đặt ${clock(busy.start)}` };
+  }
+  const next = room.busy.find((one) => one.start >= start + need.minutes && one.start < 1440);
+  return { isFree: true, text: next ? `Trống tới ${clock(next.start)}` : 'Trống tới hết ngày' };
+}
 export function freeRooms(rooms: DayRoom[], need: Need) {
   const start = minute(need.time);
   return rooms.filter(

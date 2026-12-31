@@ -37,3 +37,11 @@ export function formatRange(startAt: string, endAt: string): string {
     ? `${startDay}, ${time.format(start)}–${time.format(end)}`
     : `${startDay}, ${time.format(start)} – ${endDay}, ${time.format(end)}`;
 }
+
+/** For example "1 giờ 5 phút". */
+export function lengthText(minutes: number): string {
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return [hours > 0 && `${hours} giờ`, (rest > 0 || hours === 0) && `${rest} phút`]
+    .filter(Boolean)
+    .join(' ');
+}
