@@ -29,6 +29,10 @@ export function toVietnam(moment: Date): { date: string; time: string } {
 
 export const formatWeekday = (date: string) => weekday.format(fromVietnam(date, '12:00'));
 
+/** For example `29/12/2026, 09:00`. */
+export const formatMoment = (moment: string) =>
+  `${day.format(new Date(moment))}, ${time.format(new Date(moment))}`;
+
 /** For example `29/12/2026, 09:00–10:00`. Always Vietnam time, whatever the device is set to. */
 export function formatRange(startAt: string, endAt: string): string {
   const [start, end] = [new Date(startAt), new Date(endAt)];

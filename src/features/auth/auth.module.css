@@ -90,6 +90,23 @@
   font-size: 14px;
 }
 
+.long {
+  overflow-wrap: anywhere;
+}
+
+.consent {
+  display: grid;
+  gap: var(--s2);
+}
+
+.consent > a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: inherit;
+  font-weight: 600;
+}
+
 .look {
   display: grid;
   justify-items: start;

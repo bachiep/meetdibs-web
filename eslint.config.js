@@ -5,6 +5,7 @@ const featureUses = {
   booking: ['auth', 'rules'],
   'check-in': ['auth', 'booking'],
   equipment: ['upcoming'],
+  invitations: ['auth', 'users'],
   meetings: ['auth', 'booking', 'rules'],
   rooms: ['auth', 'booking', 'rules', 'upcoming'],
   today: ['auth', 'booking', 'meetings'],

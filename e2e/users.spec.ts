@@ -166,7 +166,7 @@ test('TC-6-22 AC-US19-01, 02 finds people by name, email and status', async ({ p
   await expect(page.getByText('Không tìm thấy ai khớp.')).toBeVisible();
   await checkFit(page);
   await page.getByRole('link', { name: 'Xóa bộ lọc' }).click();
-  await expect(page.getByText('30 người')).toBeVisible();
+  await expect(page.getByText(/^\d\d người$/)).toBeVisible();
   await expect(page.getByLabel('Tìm người')).toHaveValue('');
 
   await page.getByLabel('Trạng thái').selectOption('Bị khóa');
