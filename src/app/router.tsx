@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate, useLocation, useParams } from 'react-router';
 import { AccountPage } from '../features/auth/account-page';
+import { ForgotPasswordPage } from '../features/auth/forgot-password-page';
 import { LoginPage } from '../features/auth/login-page';
+import { ResetPasswordPage } from '../features/auth/reset-password-page';
 import { EquipmentPage } from '../features/equipment/equipment-page';
 import { BookPage } from '../features/booking/book-page';
 import { RoomBookingPage } from '../features/booking/room-booking-page';
@@ -53,6 +55,8 @@ export const router = createBrowserRouter([
     ErrorBoundary: Broken,
     children: [
       { path: '/login', Component: LoginPage },
+      { path: '/forgot-password', Component: ForgotPasswordPage },
+      { path: '/reset-password', Component: ResetPasswordPage },
       {
         Component: SignedIn,
         children: [

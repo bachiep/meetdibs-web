@@ -6,6 +6,7 @@ import { PageTitle } from '../../shared/ui/page';
 import { Tag } from '../../shared/ui/tag';
 import { Segmented } from '../../shared/ui/segmented';
 import styles from './auth.module.css';
+import { ChangePassword } from './change-password';
 import { CompanyList } from './company-list';
 import { roleNames } from './role-names';
 import { useAccount, useSession } from './session';
@@ -77,6 +78,7 @@ export function AccountPage() {
           />
         )}
       </section>
+      <ChangePassword />
       <SignOutButtons everywhere />
     </section>
   );
