@@ -1,0 +1,46 @@
+.page {
+  display: grid;
+  gap: var(--s4);
+  max-width: 680px;
+  min-height: 100dvh;
+  align-content: start;
+  margin: 0 auto;
+  padding: 40px var(--s4) 64px;
+  line-height: 1.6;
+}
+
+.page h1 {
+  font-size: 32px;
+}
+
+.page h2 {
+  margin-top: var(--s4);
+  font-size: 18px;
+}
+
+.page ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.brand a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: inherit;
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}

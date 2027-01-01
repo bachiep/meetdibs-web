@@ -9,6 +9,9 @@ import { RoomBookingPage } from '../features/booking/room-booking-page';
 import { useSession } from '../features/auth/session';
 import { CheckInPage } from '../features/check-in/check-in-page';
 import { CodePage } from '../features/check-in/code-page';
+import { AcceptPage } from '../features/invitations/accept-page';
+import { InvitationsPage } from '../features/invitations/invitations-page';
+import { PrivacyPage } from '../features/auth/privacy-notice';
 import { CalendarPage } from '../features/meetings/calendar-page';
 import { MeetingPage } from '../features/meetings/meeting-page';
 import { EditRoomPage, NewRoomPage } from '../features/rooms/room-form';
@@ -57,6 +60,8 @@ export const router = createBrowserRouter([
       { path: '/login', Component: LoginPage },
       { path: '/forgot-password', Component: ForgotPasswordPage },
       { path: '/reset-password', Component: ResetPasswordPage },
+      { path: '/invitation', Component: AcceptPage },
+      { path: '/privacy', Component: PrivacyPage },
       {
         Component: SignedIn,
         children: [
@@ -119,6 +124,14 @@ export const router = createBrowserRouter([
                 element: (
                   <RequireRole role="ADMIN">
                     <UsersPage />
+                  </RequireRole>
+                ),
+              },
+              {
+                path: 'users/invitations',
+                element: (
+                  <RequireRole role="ADMIN">
+                    <InvitationsPage />
                   </RequireRole>
                 ),
               },

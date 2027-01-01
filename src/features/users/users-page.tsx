@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { CircleDot, Pencil, ShieldCheck } from 'lucide-react';
+import { CircleDot, Pencil, ShieldCheck, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useCompany } from '../../shared/company';
@@ -43,7 +43,7 @@ const readSearch = (address: URLSearchParams): UserSearch => ({
 });
 
 export function UsersPage() {
-  const { company } = useCompany();
+  const { company, inCompany } = useCompany();
   const [address, setAddress] = useSearchParams();
   const search = readSearch(address);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -57,7 +57,12 @@ export function UsersPage() {
 
   return (
     <section className={styles.page}>
-      <PageHead title="Người dùng" note={users.data && `${users.data.total} người`} />
+      <PageHead title="Người dùng" note={users.data && `${users.data.total} người`}>
+        <ButtonLink kind="primary" to={inCompany('/users/invitations')}>
+          <UserPlus />
+          Mời nhân viên
+        </ButtonLink>
+      </PageHead>
       {saved !== null && <Notice kind="done">{saved}</Notice>}
       {users.data ? (
         <>

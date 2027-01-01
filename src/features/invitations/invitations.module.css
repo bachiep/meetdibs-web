@@ -1,0 +1,50 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  max-width: 560px;
+}
+
+.roles {
+  display: grid;
+  gap: 6px;
+}
+
+.roles > p {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.refused {
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.sent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+
+.sent h2 {
+  font-size: 20px;
+}
+
+@media (min-width: 700px) {
+  .roles fieldset {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
