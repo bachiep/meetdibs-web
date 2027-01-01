@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  asPage,
   actionsOn,
   actOnPerson,
   ADMIN,
@@ -60,6 +61,24 @@ test('TC-1-20 a person keeps at least one role', async ({ page }) => {
 
 test('TC-1-21 the last administrator stays', async ({ page }) => {
   await signIn(page, ADMIN.email);
+  // The sample admin is the owner. Simulate a non-owner receiving the last-admin refusal.
+  await page.route('**/api/v1/users?*', async (route) => {
+    const response = await route.fetch();
+    const result = (await response.json()) as { items: { email: string; isOwner: boolean }[] };
+    for (const person of result.items) if (person.email === ADMIN.email) person.isOwner = false;
+    await route.fulfill({ response, json: result });
+  });
+  await page.route('**/api/v1/users/*/roles', (route) =>
+    route.fulfill({
+      status: 409,
+      json: {
+        code: 'INVALID_STATE',
+        message: 'Phải còn ít nhất một quản trị viên đang hoạt động.',
+        details: {},
+        requestId: 'e2e',
+      },
+    }),
+  );
   const dialog = await openRoles(page, ADMIN.name);
   await dialog.getByLabel('Người đặt lịch').check();
   await dialog.getByLabel('Quản trị viên').uncheck();
@@ -77,14 +96,13 @@ test('TC-1-22 giving up the role takes effect at once', async ({ page, browser }
   const second = await browser.newPage();
   await signIn(second, ORGANIZER.email);
   try {
-    const dialog = await openRoles(page, ADMIN.name);
+    const dialog = await openRoles(second, ORGANIZER.name);
     await dialog.getByLabel('Người đặt lịch').check();
     await dialog.getByLabel('Quản trị viên').uncheck();
     await dialog.getByRole('button', { name: 'Lưu' }).click();
-    await expect(heading(page, 'Bạn không có quyền xem trang này')).toBeVisible();
-    await expect(adminEntries(page)).toHaveCount(0);
+    await expect(heading(second, 'Bạn không có quyền xem trang này')).toBeVisible();
+    await expect(adminEntries(second)).toHaveCount(0);
   } finally {
-    await setRoles(second, ADMIN.name, ['ADMIN']);
     await setRoles(page, ORGANIZER.name, ['ORGANIZER']);
     await second.close();
   }
@@ -250,8 +268,19 @@ test('BR-30 nobody can lock themselves or the owner out', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Khóa hoặc ngừng dùng' })).toHaveCount(0);
 });
 
-test('people change their own name', async ({ page }) => {
+test('TC-6-44 AC-KT02-08 AC-US17-01 the profile reflects a new name immediately', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width < 700 ? 360 : 1366, height: 844 });
   await signIn(page, 'nv19@meetdibs.test', '/account');
+  await expect(page.getByRole('heading', { name: 'Hiển thị', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bảo mật', level: 2 })).toBeVisible();
+  await page.getByRole('button', { name: 'Tối', exact: true }).click();
+  await page.getByRole('button', { name: 'Tắt bớt', exact: true }).click();
+  await page.getByRole('button', { name: 'Đổi mật khẩu' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(page.getByRole('button', { name: 'Đăng xuất mọi thiết bị' })).toBeVisible();
+  await checkFit(page);
   const rename = async (to: string) => {
     await page.getByRole('button', { name: 'Đổi họ tên' }).click();
     const dialog = page.getByRole('dialog', { name: 'Đổi họ tên' });
@@ -259,6 +288,7 @@ test('people change their own name', async ({ page }) => {
     await checkFit(page);
     await dialog.getByRole('button', { name: 'Lưu' }).click();
     await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('definition').filter({ hasText: to })).toBeVisible();
     await page.reload();
     await expect(page.getByRole('definition').filter({ hasText: to })).toBeVisible();
   };
@@ -286,3 +316,87 @@ async function tabTo(page: Page, name: string) {
   }
   throw new Error(`Tab never reached "${name}"`);
 }
+
+test('TC-6-43 AC-US19-01 counts and filtered pages survive reloads', async ({ page }) => {
+  await signIn(page, ADMIN.email, '/users');
+  const groups = page.getByRole('navigation', { name: 'Nhóm người dùng' });
+  const users = async (status: string) => {
+    const response = await page.request.get('/api/v1/users?page=1&pageSize=20&status=' + status, {
+      headers: asPage(page),
+    });
+    return ((await response.json()) as { total: number }).total;
+  };
+  await expect(actionsOn(page, ORGANIZER.name)).toBeVisible();
+  const active = groups.getByRole('link', {
+    name: 'Đang dùng ' + (await users('ACTIVE')),
+    exact: true,
+  });
+  const locked = groups.getByRole('link', {
+    name: 'Đang khóa ' + (await users('LOCKED')),
+    exact: true,
+  });
+  await locked.click();
+  await expect(actionsOn(page, 'La Quốc Việt')).toBeVisible();
+  await active.click();
+  await expect(page.getByRole('columnheader', { name: 'Phòng ban' })).toBeVisible();
+  await page.getByLabel('Tìm người').fill('meetdibs.test');
+  await expect(page).toHaveURL(/q=meetdibs.test/);
+  await page.getByRole('link', { name: 'Trang sau' }).click();
+  await page.reload();
+  await expect(active).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByLabel('Tìm người')).toHaveValue('meetdibs.test');
+  await expect(page.getByText('Trang 2/2')).toBeVisible();
+  await page.getByLabel('Trạng thái').selectOption('Ngừng dùng');
+  await expect(page).toHaveURL(/status=INACTIVE/);
+  const result = await page.request.get('/api/v1/invitations?page=1&pageSize=20', {
+    headers: asPage(page),
+  });
+  const count = ((await result.json()) as { total: number }).total;
+  const invites = groups.getByRole('link', { name: 'Lời mời ' + count, exact: true });
+  await invites.click();
+  await page.reload();
+  await expect(invites).toHaveAttribute('aria-current', 'page');
+  await expect(heading(page, 'Mời nhân viên')).toBeVisible();
+});
+
+test('AC-KT23-06 a company owner keeps admin and can edit other roles', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  const dialog = await openRoles(page, ADMIN.name);
+  const admin = dialog.getByLabel('Quản trị viên');
+  await expect(admin).toBeChecked();
+  await expect(admin).toBeDisabled();
+  await expect(dialog.getByText('Chủ công ty luôn giữ vai trò quản trị viên.')).toBeVisible();
+  await dialog.getByLabel('Người đặt lịch').check();
+  await expect(admin).toBeChecked();
+  await dialog.getByLabel('Người đặt lịch').uncheck();
+  await checkFit(page);
+});
+test('TC-2-147 AC-US17-01 users and account fit long names in both themes', async ({ page }) => {
+  const fullName = 'N'.repeat(100);
+  await page.route('**/api/v1/users?*', async (route) => {
+    const response = await route.fetch();
+    const json = (await response.json()) as { items: { fullName: string }[] };
+    if (json.items[0]) json.items[0].fullName = fullName;
+    await route.fulfill({ response, json });
+  });
+  await page.route('**/api/v1/auth/me', async (route) => {
+    const response = await route.fetch();
+    const json = (await response.json()) as { fullName: string };
+    await route.fulfill({ response, json: { ...json, fullName } });
+  });
+  await signIn(page, ADMIN.email, '/users');
+  const widths = page.viewportSize()!.width < 700 ? [360, 390] : [768, 1366];
+  for (const path of ['/users', '/account']) {
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((value) => localStorage.setItem('theme', value), theme);
+      await page.goto(await inCompany(page, path));
+      await expect(
+        page.getByRole(path === '/users' ? 'row' : 'definition').filter({ hasText: fullName }),
+      ).toBeVisible();
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 844 });
+        await checkFit(page);
+      }
+    }
+  }
+});

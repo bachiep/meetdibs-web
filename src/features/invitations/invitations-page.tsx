@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { RotateCw, Undo2 } from 'lucide-react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useCompany } from '../../shared/company';
 import { formatMoment } from '../../shared/time';
 import { ButtonLink } from '../../shared/ui/button';
@@ -10,6 +10,7 @@ import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageHead } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import rows from '../../shared/ui/rows.module.css';
+import { Slider } from '../../shared/ui/slider';
 import { Table } from '../../shared/ui/table';
 import { Tag } from '../../shared/ui/tag';
 import { useSubmit } from '../../shared/use-submit';
@@ -24,6 +25,7 @@ import {
   type Invitation,
 } from './invitations-api';
 import styles from './invitations.module.css';
+import { listUsers, usersKey } from '../users/users-api';
 import { InviteForm } from './invite-form';
 
 const states: Record<Invitation['state'], { name: string; kind: 'good' | 'warn' | 'flat' }> = {
@@ -33,6 +35,49 @@ const states: Record<Invitation['state'], { name: string; kind: 'good' | 'warn' 
   EXPIRED: { name: 'Hết hạn', kind: 'warn' },
 };
 const SENDING_MS = 4000;
+
+function useCount(company: string, status: 'ACTIVE' | 'LOCKED') {
+  const search = { status, page: 1, q: '' };
+  return useQuery({ queryKey: [...usersKey, search], queryFn: () => listUsers(company, search) })
+    .data?.total;
+}
+
+export function PeopleTabs({ invited = false }: { invited?: boolean }) {
+  const { company, inCompany } = useCompany();
+  const [address] = useSearchParams();
+  const active = useCount(company, 'ACTIVE');
+  const locked = useCount(company, 'LOCKED');
+  const page = invited ? readPage(address.get('page')) : 1;
+  const invites = useQuery({
+    queryKey: [...invitationsKey, page],
+    queryFn: () => listInvitations(company, page),
+  });
+  const q = address.get('q');
+  return (
+    <nav aria-label="Nhóm người dùng" className={styles.groups}>
+      <Slider className={styles.thumb} />
+      {(
+        [
+          ['ACTIVE', 'Đang dùng', active],
+          ['LOCKED', 'Đang khóa', locked],
+        ] as const
+      ).map(([status, label, count]) => (
+        <Link
+          key={status}
+          aria-current={!invited && address.get('status') === status ? 'page' : undefined}
+          to={
+            inCompany('/users') + '?' + new URLSearchParams({ status, ...(q && { q }) }).toString()
+          }
+        >
+          {label} <span>{count ?? '–'}</span>
+        </Link>
+      ))}
+      <Link aria-current={invited ? 'page' : undefined} to={inCompany('/users/invitations')}>
+        Lời mời <span>{invites.data?.total ?? '–'}</span>
+      </Link>
+    </nav>
+  );
+}
 
 export function InvitationsPage() {
   const { company, inCompany } = useCompany();
@@ -68,6 +113,7 @@ export function InvitationsPage() {
       >
         <ButtonLink to={inCompany('/users')}>Về danh sách</ButtonLink>
       </PageHead>
+      <PeopleTabs invited />
       <InviteForm />
       <section className={styles.sent}>
         <h2>Lời mời chưa nhận</h2>
