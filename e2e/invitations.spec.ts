@@ -120,7 +120,10 @@ test('TC-N2-15 AC-KT02-01, 05, 07 a new person agrees, then gets an account', as
   await checkFit(notice);
   await notice.close();
 
-  await page.route('**/auth/accept-invitation', (route) => route.fulfill({ json: { items: [] } }));
+  // Nobody is really signed in by this, so the page has to hear the same when it asks again.
+  for (const path of ['**/auth/accept-invitation', '**/me/companies']) {
+    await page.route(path, (route) => route.fulfill({ json: { items: [] } }));
+  }
   await page.getByLabel('Tôi đã đọc và đồng ý').check();
   await join.click();
   await expect(heading(page, 'Bạn chưa thuộc công ty nào')).toBeVisible();
