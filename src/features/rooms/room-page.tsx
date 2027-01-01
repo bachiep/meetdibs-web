@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleDot, Pencil, QrCode } from 'lucide-react';
+import { ArrowLeft, CircleDot, Layers, Pencil, QrCode, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { useCompany } from '../../shared/company';
@@ -7,7 +7,8 @@ import { Button, ButtonLink } from '../../shared/ui/button';
 import { Notice } from '../../shared/ui/notice';
 import { PageTitle } from '../../shared/ui/page';
 import { hueOf, RoomPicture } from '../../shared/ui/room-picture';
-import { useSession } from '../auth/session';
+import { useRoomAgenda } from './room-agenda';
+import { mayBook, useSession } from '../auth/session';
 import { EquipmentList } from '../../shared/ui/equipment-list';
 import { DeviceGuides } from '../rules/device-guides';
 import { HouseRules } from '../rules/house-rules';
@@ -23,81 +24,110 @@ function RoomDetails({ room }: { room: Room }) {
   const { user } = useSession();
   const { company, inCompany } = useCompany();
   const { isSaved } = (useLocation().state ?? {}) as { isSaved?: boolean };
+  const { link, state, agenda } = useRoomAgenda(room, mayBook(user));
   const client = useQueryClient();
   const [isChanging, setChanging] = useState(false);
   const [isChanged, setChanged] = useState(false);
   return (
-    <section className={styles.page}>
-      <PageTitle>{room.name}</PageTitle>
+    <section data-board className={styles.detailPage}>
+      <ButtonLink to={inCompany('/rooms')}>
+        <ArrowLeft /> Tất cả phòng
+      </ButtonLink>
       {isChanged ? (
         <Notice kind="done">Đã đổi trạng thái.</Notice>
       ) : (
         isSaved && <Notice kind="done">Đã lưu phòng.</Notice>
       )}
       <div className={styles.facts}>
-        <div
-          className={styles.plan}
-          style={{ viewTransitionName: 'var(--room-transition, selected-room)' }}
-        >
-          <RoomPicture
-            hue={hueOf(room.id)}
-            capacity={room.capacity}
-            equipment={room.equipment.map(({ type }) => type)}
-            lit={room.status === 'ACTIVE'}
-          />
-        </div>
-        <dl className={styles.details}>
-          <div>
-            <dt>Trạng thái</dt>
-            <dd>
-              <StatusTag status={room.status} />
-            </dd>
+        <article className={styles.summary}>
+          <div
+            className={styles.plan}
+            style={{ viewTransitionName: 'var(--room-transition, selected-room)' }}
+          >
+            <RoomPicture
+              hue={hueOf(room.id)}
+              capacity={room.capacity}
+              equipment={room.equipment.map(({ type }) => type)}
+              lit={state?.isFree ?? room.status === 'ACTIVE'}
+            />
           </div>
-          <div>
-            <dt>Vị trí</dt>
-            <dd>{room.location ?? 'Chưa có'}</dd>
+          <div className={styles.info}>
+            <header>
+              <PageTitle>{room.name}</PageTitle>
+              {state && <span>{state.text}</span>}
+            </header>
+            <dl className={styles.details}>
+              <div>
+                <dt>Trạng thái</dt>
+                <dd>
+                  <StatusTag status={room.status} />
+                </dd>
+              </div>
+              <div>
+                <dt>Vị trí</dt>
+                <dd>
+                  <Layers />
+                  {room.location ?? 'Chưa có'}
+                </dd>
+              </div>
+              <div>
+                <dt>Sức chứa</dt>
+                <dd>
+                  <Users />
+                  {room.capacity} người
+                </dd>
+              </div>
+              <div className={styles.kit}>
+                <dt>Thiết bị trong phòng</dt>
+                <dd>
+                  {room.equipment.length > 0 ? (
+                    <EquipmentList items={room.equipment} />
+                  ) : (
+                    'Không có'
+                  )}
+                </dd>
+              </div>
+              {room.description !== null && (
+                <div className={styles.description}>
+                  <dt>Mô tả</dt>
+                  <dd>{room.description}</dd>
+                </div>
+              )}
+            </dl>
+            {link && (
+              <ButtonLink kind="lamp" to={link}>
+                Đặt phòng này
+              </ButtonLink>
+            )}
           </div>
-          <div>
-            <dt>Sức chứa</dt>
-            <dd>{room.capacity} người</dd>
-          </div>
-          <div>
-            <dt>Thiết bị trong phòng</dt>
-            <dd>
-              {room.equipment.length > 0 ? <EquipmentList items={room.equipment} /> : 'Không có'}
-            </dd>
-          </div>
-          {room.description !== null && (
-            <div>
-              <dt>Mô tả</dt>
-              <dd className={styles.description}>{room.description}</dd>
-            </div>
+        </article>
+        <div className={styles.side}>
+          {agenda}
+          {user?.roles.includes('ADMIN') && (
+            <section className={styles.panel}>
+              <h2>Quản lý phòng</h2>
+              <div className={styles.actions}>
+                <ButtonLink to={inCompany(`/rooms/${room.id}/edit`)}>
+                  <Pencil />
+                  Sửa phòng
+                </ButtonLink>
+                <Button
+                  onClick={() => {
+                    setChanged(false);
+                    setChanging(true);
+                  }}
+                >
+                  <CircleDot />
+                  Đổi trạng thái
+                </Button>
+                <ButtonLink to={inCompany(`/rooms/${room.id}/check-in-code`)}>
+                  <QrCode />
+                  Mã nhận phòng
+                </ButtonLink>
+              </div>
+            </section>
           )}
-        </dl>
-      </div>
-      <div className={styles.actions}>
-        {user?.roles.includes('ADMIN') && (
-          <>
-            <ButtonLink to={inCompany(`/rooms/${room.id}/edit`)}>
-              <Pencil />
-              Sửa phòng
-            </ButtonLink>
-            <Button
-              onClick={() => {
-                setChanged(false);
-                setChanging(true);
-              }}
-            >
-              <CircleDot />
-              Đổi trạng thái
-            </Button>
-            <ButtonLink to={inCompany(`/rooms/${room.id}/check-in-code`)}>
-              <QrCode />
-              Mã nhận phòng
-            </ButtonLink>
-          </>
-        )}
-        <ButtonLink to={inCompany('/rooms')}>Tất cả phòng</ButtonLink>
+        </div>
       </div>
       <div className={styles.advice}>
         <DeviceGuides types={room.equipment.map(({ type }) => type)} />
