@@ -63,6 +63,7 @@ export const sample = (title: string, startAt: string, endAt: string, more: obje
   room: { id: '00000000-0000-7000-8000-000000000001', name: 'Hoa Lan', location: 'Tầng 3' },
   organizer: { id: '00000000-0000-7000-8000-000000000002', fullName: 'Lê Văn Chi' },
   myResponse: 'ACCEPTED',
+  participants: [],
   checkIn: {
     opensAt: new Date(Date.parse(startAt) - 10 * 60_000).toISOString(),
     deadline: new Date(Date.parse(startAt) + 15 * 60_000).toISOString(),

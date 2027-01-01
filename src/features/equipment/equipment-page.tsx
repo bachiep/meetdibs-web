@@ -12,6 +12,7 @@ import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
 import { Pages, readPage } from '../../shared/ui/pages';
 import rows from '../../shared/ui/rows.module.css';
 import { roomsKey, statusNames, type Status } from '../../shared/rooms-api';
+import { LONGEST_SEARCH } from '../../shared/ui/search-field';
 import { StatusTag } from '../../shared/ui/status-tag';
 import { StatusDialog } from '../upcoming/status-dialog';
 import { DeviceDialog } from './device-dialog';
@@ -25,7 +26,7 @@ import {
   type Device,
   type DeviceSearch,
 } from '../../shared/equipment-api';
-import { EquipmentFilter, LONGEST_SEARCH, type Filter } from './equipment-filter';
+import { EquipmentFilter, type Filter } from './equipment-filter';
 import styles from './equipment.module.css';
 import { PlaceDialog } from './place-dialog';
 

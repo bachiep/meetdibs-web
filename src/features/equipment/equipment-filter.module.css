@@ -4,23 +4,6 @@
   gap: var(--s4);
 }
 
-.search {
-  position: relative;
-  max-width: 420px;
-}
-
-.search > svg {
-  position: absolute;
-  z-index: 1;
-  bottom: 14px;
-  left: 14px;
-  color: var(--muted);
-}
-
-.search input {
-  padding-left: 44px;
-}
-
 .types {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));

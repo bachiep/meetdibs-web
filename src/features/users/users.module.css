@@ -3,6 +3,34 @@
   gap: var(--s6);
 }
 
+.filter {
+  display: grid;
+  gap: var(--s3);
+}
+
+@media (min-width: 700px) {
+  .filter {
+    grid-template-columns: minmax(0, 420px) 200px;
+  }
+}
+
+.found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  transition: opacity 0.2s;
+}
+
+/* Still the answer to the search before. */
+.found[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.effect {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .person {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

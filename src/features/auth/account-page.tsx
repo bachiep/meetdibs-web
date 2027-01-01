@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { useCompany } from '../../shared/company';
 import { useMotion } from '../../shared/motion';
 import { useTheme } from '../../shared/theme';
 import { Avatar } from '../../shared/ui/avatar';
 import { PageTitle } from '../../shared/ui/page';
+import { Button } from '../../shared/ui/button';
 import { Tag } from '../../shared/ui/tag';
 import { Segmented } from '../../shared/ui/segmented';
 import styles from './auth.module.css';
+import { ChangeName } from './change-name';
 import { ChangePassword } from './change-password';
 import { CompanyList } from './company-list';
 import { roleNames } from './role-names';
@@ -18,6 +21,7 @@ export function AccountPage() {
   const { company } = useCompany();
   const [theme, setTheme] = useTheme();
   const [motion, setMotion] = useMotion();
+  const [isNaming, setNaming] = useState(false);
   if (!user) return null;
 
   return (
@@ -29,6 +33,9 @@ export function AccountPage() {
           <div>
             <dt>Họ tên</dt>
             <dd>{user.fullName}</dd>
+            <dd className={styles.change}>
+              <Button onClick={() => setNaming(true)}>Đổi họ tên</Button>
+            </dd>
           </div>
           <div>
             <dt>Email</dt>
@@ -44,6 +51,7 @@ export function AccountPage() {
           </div>
         </dl>
       </div>
+      {isNaming && <ChangeName fullName={user.fullName} onClose={() => setNaming(false)} />}
       <section className={styles.companies}>
         <h2>Công ty của tôi</h2>
         <CompanyList companies={companies ?? []} here={company} mark={<span>Đang mở</span>} />

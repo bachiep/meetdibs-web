@@ -70,15 +70,19 @@ export async function setRoles(page: Page, name: string, roles: string[]) {
   expect(response.ok()).toBe(true);
 }
 
-/** Opens the role dialog, going through the pages until the person is found. */
+export const actionsOn = (page: Page, name: string) =>
+  page.getByRole('button', { name: `Thao tác với ${name}`, exact: true });
+
+/** Finds somebody in the list of people and picks one of the actions of their menu. */
+export async function actOnPerson(page: Page, name: string, action: string) {
+  await page.goto(`/users?q=${encodeURIComponent(name)}`);
+  await actionsOn(page, name).click();
+  await page.getByRole('button', { name: action, exact: true }).click();
+  return page.getByRole('dialog');
+}
+
 export async function openRoles(page: Page, name: string) {
-  const button = page.getByRole('button', { name: `Đổi vai trò của ${name}` });
-  for (let number = 1; number <= 3; number++) {
-    await page.goto(`/users?page=${number}`);
-    await page.getByRole('table').waitFor();
-    if (await button.isVisible()) break;
-  }
-  await button.click();
+  await actOnPerson(page, name, 'Đổi vai trò');
   return page.getByRole('dialog', { name: `Vai trò của ${name}` });
 }
 

@@ -21,8 +21,8 @@ const Upcoming = z.object({
 }) satisfies z.ZodType<ApiUpcoming>;
 export type Upcoming = z.infer<typeof Upcoming>;
 
-/** Meetings that have not ended yet in a room, or that rely on a device. */
-export const listUpcoming = (company: string, kind: 'rooms' | 'equipment', id: string) =>
+/** Meetings that have not ended yet in a room, that rely on a device, or that somebody organizes. */
+export const listUpcoming = (company: string, kind: 'rooms' | 'equipment' | 'users', id: string) =>
   callApi(`/${kind}/${id}/upcoming-bookings`, Upcoming, { company });
 
 /** Meetings in a room with more people than `capacity`. */

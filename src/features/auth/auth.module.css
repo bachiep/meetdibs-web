@@ -134,6 +134,10 @@
   overflow-wrap: anywhere;
 }
 
+.details .change {
+  margin-top: var(--s2);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

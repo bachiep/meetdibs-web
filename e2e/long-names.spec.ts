@@ -57,6 +57,10 @@ test('TC-2-93 long names of people stay inside the screen', async ({ page }) => 
   await page.goto('/users');
   await page.getByText(LONG).first().waitFor();
   await checkFit(page);
-  await page.getByRole('button', { name: 'Đổi vai trò' }).first().click();
+  await page
+    .getByRole('button', { name: `Thao tác với ${LONG}` })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Đổi vai trò', exact: true }).first().click();
   await checkDialog(page.getByRole('dialog'));
 });

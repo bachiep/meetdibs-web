@@ -147,6 +147,7 @@ export function BookingForm({
             requestKey: draft.requestKey,
             title: draft.title.trim(),
             meetingUrl: draft.link.trim() || null,
+            inviteeIds: [],
             ...wanted,
           });
       return { ...result, people: saved.people };
