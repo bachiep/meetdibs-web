@@ -47,6 +47,101 @@ const row = (page: Page, name: string) =>
     .filter({ has: page.getByRole('link', { name, exact: true }) });
 const numbers = (page: Page) => page.getByRole('group', { name: 'Số liệu hôm nay' });
 
+test('TC-2-144 AC-KT12-03 overview counts each open room once and keeps meeting titles private', async ({
+  page,
+}) => {
+  const rooms = [
+    room(1, 'Cam', [
+      ['10:00', '11:30'],
+      ['16:00', '18:15'],
+    ]),
+    room(2, 'Đào'),
+    room(3, 'Sen', [['10:00', '11:00']], 'MAINTENANCE'),
+    room(4, 'Đã đóng', [], 'INACTIVE'),
+  ];
+  Object.assign(rooms[0]!.busy[0]!, { meeting: { id: rooms[0]!.id, title: 'Kế hoạch nội bộ' } });
+  await openWith(page, rooms, '/manage');
+  await expect(numbers(page)).toContainText('1 phòng đang có lịch');
+  await expect(numbers(page)).toContainText('1 phòng đang trống');
+  await expect(numbers(page)).toContainText('1 đang bảo trì');
+  await expect(numbers(page)).toContainText('3 lượt đặt hôm nay');
+  const board = page.getByRole('region', { name: 'Hôm nay, theo phòng' });
+  await expect(board.getByRole('link')).toHaveCount(3);
+  await expect(board.getByRole('img', { name: 'Bận 10:00–11:30, Bận 16:00–18:15' })).toBeVisible();
+  await expect(board.getByText('Đã đóng')).toHaveCount(0);
+  await expect(board).not.toContainText('Kế hoạch nội bộ');
+  await expect(board.getByRole('link', { name: /Cam/ })).toHaveAttribute(
+    'href',
+    await inCompany(page, '/rooms/' + rooms[0]!.id),
+  );
+});
+
+test('TC-2-147 AC-US17-01 overview fits long names on every screen', async ({ page }, info) => {
+  await openWith(page, [room(1, 'A'.repeat(100)), room(2, LONG, [], 'MAINTENANCE')], '/manage');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => localStorage.setItem('theme', t), theme);
+    await page.reload();
+    await expect(numbers(page)).toBeVisible();
+    for (const width of info.project.name === 'phone' ? [360, 390] : [768, 1366]) {
+      await page.setViewportSize({ width, height: 844 });
+      await checkFit(page);
+    }
+  }
+});
+
+test('TC-2-145 AC-US14-02 AC-US18-05 overview separates empty, failed and actionable sources', async ({
+  page,
+}) => {
+  const fixing = room(1, 'Sen', [], 'MAINTENANCE');
+  let state: 'full' | 'empty' | 'failed' = 'full';
+  await page.route('**/api/v1/rooms/*/upcoming-bookings', (route) =>
+    route.fulfill({ json: { items: [], total: state === 'empty' ? 0 : 2 } }),
+  );
+  await page.route('**/api/v1/invitations?*', (route) =>
+    route.fulfill({
+      json: { items: [], total: state === 'empty' ? 0 : 1, quota: { used: 1, max: 30 } },
+    }),
+  );
+  await page.route('**/api/v1/equipment?*', (route) => {
+    if (state === 'failed') return route.abort();
+    const filtered = new URL(route.request().url()).searchParams.get('status') === 'MAINTENANCE';
+    return route.fulfill({
+      json: { items: [], total: !filtered ? 200 : state === 'empty' ? 0 : 105, byType: [] },
+    });
+  });
+  await openWith(page, [fixing], '/manage');
+  const tasks = page.getByRole('region', { name: 'Cần xử lý' });
+  await expect(tasks.getByRole('link', { name: /Sen.*2 cuộc họp/ })).toHaveAttribute(
+    'href',
+    await inCompany(page, '/rooms/' + fixing.id),
+  );
+  await expect(tasks.getByRole('link', { name: /1 lời mời chưa nhận/ })).toHaveAttribute(
+    'href',
+    await inCompany(page, '/users/invitations'),
+  );
+  await expect(tasks.getByRole('link', { name: /105 thiết bị đang bảo trì/ })).toHaveAttribute(
+    'href',
+    await inCompany(page, '/equipment'),
+  );
+  state = 'empty';
+  await page.reload();
+  await expect(tasks).toContainText('Không có việc cần xử lý.');
+  state = 'failed';
+  await page.reload();
+  await expect(tasks).toContainText('Chưa tải được thiết bị');
+  await expect(tasks).toContainText('1 lời mời chưa nhận');
+  await expect(tasks).not.toContainText('0 thiết bị');
+  await expect(numbers(page)).toContainText('1 đang bảo trì');
+  state = 'full';
+  await tasks.getByRole('button', { name: 'Thử lại' }).click();
+  await expect(tasks).toContainText('105 thiết bị đang bảo trì');
+  await page.route('**/api/v1/rooms/schedule?*', (route) => route.abort());
+  await page.reload();
+  await expect(tasks).toContainText('Chưa tải được lịch phòng');
+  await expect(tasks).toContainText('1 lời mời chưa nhận');
+  await expect(numbers(page)).toHaveCount(0);
+});
+
 test('TC-2-131 AC-US10-02 the numbers of now add up, and a closed room stands apart', async ({
   page,
 }) => {

@@ -52,13 +52,15 @@ export interface DeviceSearch {
   q: string;
   /** Empty for every type. */
   typeId: string;
+  status?: Status;
   page: number;
 }
 
-export function listDevices(company: string, { q, typeId, page }: DeviceSearch) {
+export function listDevices(company: string, { q, typeId, page, status }: DeviceSearch) {
   const search = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
   if (q) search.set('q', q);
   if (typeId) search.set('typeId', typeId);
+  if (status) search.set('status', status);
   return callApi(`/equipment?${search}`, DeviceList, { company });
 }
 

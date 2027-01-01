@@ -673,6 +673,15 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["ACTIVE", "MAINTENANCE", "INACTIVE"]
+            }
+          },
+          {
             "name": "Company-Id",
             "in": "header",
             "required": true,

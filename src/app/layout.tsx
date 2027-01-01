@@ -1,4 +1,4 @@
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Settings2, Sun } from 'lucide-react';
 import { Fragment } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { useSession, type Company } from '../features/auth/session';
@@ -28,9 +28,9 @@ export function Layout({ company, companies }: { company: Company; companies: Co
   const { pathname } = useLocation();
 
   const isAdmin = user?.roles.includes('ADMIN') ?? false;
-  const own = isAdmin ? managed : [];
+  const own = isAdmin ? [manage, ...managed] : [];
   const everyone = [today, findRoom, myMeetings];
-  const here = placeOf([...everyone, ...own, manage, account], inCompany(''), pathname);
+  const here = placeOf([...everyone, ...own, account], inCompany(''), pathname);
   const link = ({ to, label, Icon }: Place, look?: string) => (
     <Link
       viewTransition
@@ -63,7 +63,7 @@ export function Layout({ company, companies }: { company: Company; companies: Co
             ))}
             {isAdmin && (
               <p className={styles.group}>
-                <span>{manage.label}</span>
+                <span>Quản lý</span>
               </p>
             )}
             {own.map((place) => (
@@ -79,8 +79,8 @@ export function Layout({ company, companies }: { company: Company; companies: Co
                 // "true": a page inside this group, not the group's own page.
                 aria-current={here === manage ? 'page' : here && managed.includes(here)}
               >
-                <manage.Icon />
-                <span>{manage.label}</span>
+                <Settings2 />
+                <span>Quản lý</span>
               </Link>
             )}
             {link(account, styles.last)}

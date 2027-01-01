@@ -55,7 +55,7 @@ export const menuLink = (page: Page, name: string) =>
 export const adminEntries = (page: Page) =>
   page
     .getByRole('navigation', { name: 'Chính' })
-    .getByRole('link', { name: /^(Thiết bị|Người dùng|Quản lý)$/ });
+    .getByRole('link', { name: /^(Thiết bị|Người dùng|Quản lý|Tổng quan)$/ });
 
 /** Sets roles straight through the API, to prepare a test or to put things back. */
 export async function setRoles(page: Page, name: string, roles: string[]) {

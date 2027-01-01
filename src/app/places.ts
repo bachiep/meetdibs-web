@@ -4,9 +4,9 @@ import {
   CircleUser,
   DoorOpen,
   House,
+  LayoutDashboard,
   Projector,
   ScrollText,
-  Settings2,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,7 +35,7 @@ export const managed: Place[] = [
   { to: '/rules', label: 'Nội quy', Icon: ScrollText },
   { to: '/users', label: 'Người dùng', Icon: Users },
 ];
-export const manage: Place = { to: '/manage', label: 'Quản lý', Icon: Settings2 };
+export const manage: Place = { to: '/manage', label: 'Tổng quan', Icon: LayoutDashboard };
 
 /** The place a page belongs to: the longest address it starts with, after `home`. */
 export const placeOf = (places: Place[], home: string, pathname: string): Place | undefined =>

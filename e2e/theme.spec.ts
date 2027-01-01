@@ -99,6 +99,7 @@ test('TC-2-101 the keyboard reaches every menu entry, and each has a name', asyn
     'Hôm nay',
     'Đặt phòng',
     'Lịch của tôi',
+    'Tổng quan',
     'Phòng',
     'Thiết bị',
     'Nội quy',
