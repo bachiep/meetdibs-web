@@ -46,6 +46,15 @@
   gap: 18px;
 }
 
+.form > a {
+  justify-content: center;
+}
+
+.passwords {
+  display: grid;
+  gap: 18px;
+}
+
 .form > button {
   min-height: 54px;
   font-size: 16px;
