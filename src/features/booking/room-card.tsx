@@ -70,10 +70,11 @@ export function RoomCard({
   best,
   expanded,
   choose,
+  compactRow = false,
   sky = 'day',
   more,
   actions,
-}: RoomCardProps & { sky?: Sky; more?: ReactNode; actions?: ReactNode }) {
+}: RoomCardProps & { compactRow?: boolean; sky?: Sky; more?: ReactNode; actions?: ReactNode }) {
   const to = useCompany().inCompany(`/book/${room.id}?${asQuery(need)}`);
   const moving = useViewTransitionState(to);
   const client = useQueryClient();
@@ -93,6 +94,14 @@ export function RoomCard({
           : busy
             ? 'Bận tới ' + clock(busy.end)
             : 'Không khả dụng';
+  if (compactRow)
+    return (
+      <li className={styles.row}>
+        <Link to={to}>{room.name}</Link>
+        <span>{room.capacity} chỗ</span>
+        <span className={lit ? styles.free : undefined}>{status}</span>
+      </li>
+    );
   const bar = <Timeline room={room} need={need} expanded={expanded} choose={choose} />;
   return (
     <li className={styles.card} data-large={actions ? '' : undefined}>
@@ -102,7 +111,7 @@ export function RoomCard({
           style={{ viewTransitionName: moving ? 'selected-room' : undefined }}
         >
           <Picture room={room} lit={lit} sky={sky} />
-          {best && <strong>Vừa nhất</strong>}
+          {best && !actions && <strong>Vừa nhất</strong>}
         </div>
       )}
       <div className={styles.text}>
@@ -116,6 +125,7 @@ export function RoomCard({
           >
             {room.name}
           </Link>
+          {best && actions && <strong>Vừa nhất</strong>}
           <span className={lit ? styles.free : undefined}>{status}</span>
         </div>
         {expanded ? (
@@ -136,8 +146,8 @@ export function RoomCard({
         {expanded && best && <strong>Vừa nhất</strong>}
         {more}
         {!expanded && bar}
-        {actions}
       </div>
+      {actions}
       {expanded && bar}
     </li>
   );

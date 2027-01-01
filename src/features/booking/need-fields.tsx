@@ -1,4 +1,5 @@
-import { CalendarDays, Minus, Plus } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { CalendarDays, Minus, Plus, SlidersHorizontal, Users } from 'lucide-react';
 import { Slider } from '../../shared/ui/slider';
 import { EquipmentNeeds } from './equipment-needs';
 import { dayAfter, type Need } from './need';
@@ -16,18 +17,43 @@ interface PeopleFieldProps {
   setRaw: (s: string) => void;
 }
 
-export function NeedFields(props: DayFieldProps & PeopleFieldProps) {
+export function NeedFields(props: DayFieldProps & PeopleFieldProps & { compact: boolean }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const { need, change, dateError, peopleError } = props;
   return (
-    <>
+    <div
+      className={styles.fields}
+      data-compact={props.compact || undefined}
+      onKeyDown={(e) => {
+        if (props.compact && open && e.key === 'Escape') {
+          setOpen(false);
+          trigger.current?.focus();
+        }
+      }}
+    >
       <div className={styles.row}>
         <DayField {...props} />
         <PeopleField {...props} />
+        {props.compact && (
+          <button
+            type="button"
+            className={styles.toggle}
+            ref={trigger}
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <SlidersHorizontal size={17} /> Thiết bị
+            {need.equipment.length > 0 && ` (${need.equipment.length})`}
+          </button>
+        )}
       </div>
       {dateError && <p id="dateError">{dateError}</p>}
       {peopleError && <p id="peopleError">{peopleError}</p>}
-      <EquipmentNeeds value={need.equipment} onChange={(equipment) => change({ equipment })} />
-    </>
+      {(!props.compact || open) && (
+        <EquipmentNeeds value={need.equipment} onChange={(equipment) => change({ equipment })} />
+      )}
+    </div>
   );
 }
 
@@ -76,7 +102,10 @@ export function DayField({ need, change, today, dateError }: DayFieldProps) {
 export function PeopleField({ peopleError, raw, setRaw }: PeopleFieldProps) {
   return (
     <div className={styles.people}>
-      <label htmlFor="people">Số người</label>
+      <label htmlFor="people">
+        <Users aria-hidden="true" />
+        <span>Số người</span>
+      </label>
       <div>
         <button
           type="button"

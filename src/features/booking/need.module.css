@@ -186,3 +186,76 @@
     scrollbar-width: none;
   }
 }
+
+.people label svg {
+  display: none;
+}
+.fields[data-compact] .days {
+  gap: 5px;
+  background: none;
+}
+.fields[data-compact] .days :is(button, label) {
+  border-radius: 14px;
+  background: var(--tint);
+}
+.fields[data-compact] .pill::after {
+  inset: 0;
+  border-radius: 14px;
+  background: var(--ink);
+}
+.fields[data-compact] .days :is(button[aria-pressed='true'], label[aria-current]) {
+  color: var(--panel);
+  background: none;
+}
+.fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.fields[data-compact] .row {
+  gap: 10px 14px;
+}
+.toggle {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 124px;
+}
+.toggle[aria-expanded='true'] {
+  background: var(--track);
+}
+.fields[data-compact] .chips {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.fields[data-compact] .chosen button {
+  width: 44px;
+}
+@media (max-width: 760px) {
+  .fields[data-compact] .people label span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .fields[data-compact] .people label svg {
+    display: block;
+  }
+  .fields[data-compact] .people {
+    gap: 5px;
+  }
+  .fields[data-compact] .row {
+    gap: 8px;
+  }
+  .fields[data-compact] .days {
+    width: 100%;
+  }
+  .toggle {
+    flex: 1;
+  }
+}
