@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import {
   useCallback,
   useMemo,
@@ -19,6 +19,7 @@ import { mayBook, useSession } from '../auth/session';
 import type { MyMeeting } from '../booking/booking-api';
 import { useMeeting } from '../booking/use-meeting';
 import { dayAfter, minute } from '../booking/need';
+import { Unanswered } from './unanswered';
 import { DayList } from './day-list';
 import { MeetingRoom, MeetingSummary } from './meeting-summary';
 import { useMyMeetings } from './use-meetings';
@@ -47,6 +48,7 @@ export function CalendarPage() {
   const { user } = useSession();
   const [params, setParams] = useSearchParams();
   const isWide = useMedia(WEEK);
+  const isRoomy = useMedia(ROOMY);
   const { date: today, time } = toVietnam(useNow());
 
   const thisWeek = mondayOf(today);
@@ -76,6 +78,7 @@ export function CalendarPage() {
         )}
       </PageHead>
       <div className={styles.calendar}>
+        {(!isRoomy || !data?.items.length) && <Unanswered calendar />}
         {!data ? (
           error ? (
             <LoadFailed error={error} onRetry={() => void refetch()} />
@@ -95,6 +98,7 @@ export function CalendarPage() {
         ) : isWide ? (
           <Week
             key={monday}
+            isRoomy={isRoomy}
             meetings={data.items}
             days={days}
             now={{ date: today, minutes: minute(time) }}
@@ -110,14 +114,15 @@ export function CalendarPage() {
 /** The seven days, with one meeting beside them, or in a box when there is no place for it. */
 function Week({
   meetings,
+  isRoomy,
   ...week
-}: { meetings: MyMeeting[] } & Pick<WeekGridProps, 'days' | 'now'>) {
-  const isRoomy = useMedia(ROOMY);
+}: { meetings: MyMeeting[]; isRoomy: boolean } & Pick<WeekGridProps, 'days' | 'now'>) {
+  const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<MyMeeting | null>(null);
   // Chosen once: the reader keeps what is open, also when it is cancelled meanwhile.
-  const [chosen, setChosen] = useState(
-    () => meetings.find((meeting) => !isOff(meeting) && !isOver(meeting.state))?.id,
-  );
+  const next = () => meetings.find((m) => !isOff(m) && !isOver(m.state))?.id;
+  const [chosen, setChosen] = useState(next);
+  const [explicit, setExplicit] = useState(false);
   const shown = meetings.find(({ id }) => id === chosen);
   return (
     <div className={styles.wide}>
@@ -125,7 +130,9 @@ function Week({
         <WeekGrid
           {...week}
           chosen={isRoomy ? (chosen ?? '') : undefined}
-          onChoose={(meeting) => {
+          onChoose={(meeting, button) => {
+            trigger.current = button;
+            setExplicit(isRoomy);
             setChosen(meeting.id);
             if (!isRoomy) setOpen(meeting);
           }}
@@ -133,17 +140,33 @@ function Week({
         <p className={styles.legend}>Màu của mỗi ô là màu của phòng họp.</p>
       </div>
       {isRoomy ? (
-        <aside className={styles.board} aria-label="Chi tiết cuộc họp">
-          {shown ? (
-            <>
-              {/* One element for every meeting, so that a change is read out. */}
-              <h2 aria-live="polite">{shown.title}</h2>
-              <Details key={shown.id} id={shown.id} />
-            </>
-          ) : (
-            <p className={styles.quiet}>Chọn một cuộc họp để xem chi tiết.</p>
-          )}
-        </aside>
+        <div className={styles.sidebar}>
+          <aside className={styles.board} aria-label="Chi tiết cuộc họp">
+            {explicit && (
+              <Button
+                kind="icon"
+                aria-label="Đóng chi tiết"
+                onClick={() => {
+                  setChosen(next());
+                  setExplicit(false);
+                  trigger.current?.focus();
+                }}
+              >
+                <X />
+              </Button>
+            )}
+            {shown ? (
+              <>
+                {/* One element for every meeting, so that a change is read out. */}
+                <h2 aria-live="polite">{shown.title}</h2>
+                <Details key={shown.id} id={shown.id} />
+              </>
+            ) : (
+              <p className={styles.quiet}>Chọn một cuộc họp để xem chi tiết.</p>
+            )}
+          </aside>
+          <Unanswered calendar />
+        </div>
       ) : (
         open && <MeetingBox meeting={open} onClose={() => setOpen(null)} />
       )}

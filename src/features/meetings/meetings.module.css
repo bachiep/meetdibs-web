@@ -408,3 +408,56 @@ dialog .picture {
     gap: 40px;
   }
 }
+
+.sidebar {
+  min-width: 0;
+}
+.sidebar aside {
+  position: relative;
+}
+.sidebar aside > button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  background: var(--panel);
+  box-shadow: var(--lift);
+}
+.sidebar aside .picture {
+  order: -1;
+  height: 160px;
+}
+.sidebar aside h2 {
+  font-size: 20px;
+}
+.inlineResponse {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.inlineResponse .actions > * {
+  flex: 1;
+  padding-inline: 6px;
+  font-size: 14px;
+}
+.inlineResponse .actions svg {
+  display: none;
+}
+
+.sidebar aside {
+  gap: 10px;
+  padding: 12px 16px 16px;
+}
+.sidebar .summary,
+.sidebar .facts {
+  gap: 6px;
+  font-size: 14px;
+}
+.sidebar .facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.sidebar .actions > a {
+  padding-inline: 10px;
+}

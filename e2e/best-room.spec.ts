@@ -129,7 +129,13 @@ test('TC-2-127 no large room on the timeline, nor while a meeting moves', async 
   const day = dayAfter(freeMonday(2), 2);
   await page.goto(`/book?date=${day}&time=15:00&minutes=60&people=2`);
   await expect(large(page)).toHaveCount(1);
-  const all = await cards(page).count();
+  // Availability can arrive before the day schedule adds occupied and maintenance rooms.
+  const { rooms } = await read<{ rooms: { capacity: number; status: string }[] }>(
+    page,
+    `/rooms/schedule?date=${day}`,
+  );
+  const all = rooms.filter((room) => room.status === 'MAINTENANCE' || room.capacity >= 2).length;
+  await expect(cards(page)).toHaveCount(all);
   await page.getByRole('button', { name: 'Dòng thời gian' }).click();
   await expect(large(page)).toHaveCount(0);
   await expect(cards(page)).toHaveCount(all);
