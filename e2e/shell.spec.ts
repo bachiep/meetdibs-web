@@ -4,7 +4,9 @@ import { ADMIN, checkFit, heading, ORGANIZER, signIn } from './helpers';
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Chính' }).getByRole('link');
 const isPhone = (page: Page) => page.viewportSize()!.width <= 760;
 
-test('TC-2-88 an administrator reaches every page from the menu', async ({ page }) => {
+test('TC-2-88 TC-2-146 AC-US17-01 an administrator reaches every page from the menu', async ({
+  page,
+}) => {
   await signIn(page, ADMIN.email);
   if (isPhone(page)) {
     await expect(menu(page)).toHaveText([
@@ -15,7 +17,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
       'Tài khoản',
     ]);
     await menu(page).filter({ hasText: 'Quản lý' }).click();
-    await expect(heading(page, 'Quản lý')).toBeVisible();
+    await expect(heading(page, 'Tổng quan')).toBeVisible();
     const places = page.getByRole('navigation', { name: 'Quản lý' }).getByRole('link');
     await expect(places).toHaveText(['Phòng', 'Thiết bị', 'Nội quy', 'Người dùng']);
     await checkFit(page);
@@ -27,6 +29,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
       'Hôm nay',
       'Đặt phòng',
       'Lịch của tôi',
+      'Tổng quan',
       'Phòng',
       'Thiết bị',
       'Nội quy',
@@ -43,7 +46,7 @@ test('TC-2-88 an administrator reaches every page from the menu', async ({ page 
   }
 });
 
-test('TC-2-89 an organizer sees no administrator entries', async ({ page }) => {
+test('TC-2-89 TC-2-146 AC-US19-03 an organizer sees no administrator entries', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   await expect(menu(page)).toHaveText(['Hôm nay', 'Đặt phòng', 'Lịch của tôi', 'Tài khoản']);
   await page.goto('/manage');

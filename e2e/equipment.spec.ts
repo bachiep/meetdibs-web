@@ -87,7 +87,7 @@ test('TC-2-69 the equipment list fits the screen and is easy to tap', async ({ p
   const viaManage = adminEntries(page).filter({ hasText: 'Quản lý' });
   await expect(adminEntries(page).first()).toBeVisible();
   if (await viaManage.isVisible()) await viaManage.click();
-  await page.getByRole('link', { name: 'Thiết bị' }).click();
+  await page.getByRole('link', { name: 'Thiết bị', exact: true }).click();
   await expect(heading(page, 'Thiết bị')).toBeVisible();
   await page.getByRole('list').waitFor();
   await checkFit(page);

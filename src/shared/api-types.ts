@@ -570,6 +570,7 @@ export interface paths {
                     pageSize?: number;
                     q?: string;
                     typeId?: string;
+                    status?: "ACTIVE" | "MAINTENANCE" | "INACTIVE";
                 };
                 header: {
                     "Company-Id": string;
