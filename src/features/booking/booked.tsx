@@ -17,6 +17,7 @@ export function Booked({ meeting, isEarlier, people, room }: BookedMeeting & { r
   const { title, startAt, endAt, equipment } = meeting;
   const { date } = toVietnam(new Date(startAt));
   const at = (moment: string) => toVietnam(new Date(moment)).time;
+  const busy = meeting.participants.filter(({ isBusy }) => isBusy);
   const brought = equipment.map(({ type }) => type);
   return (
     <section data-board className={styles.columns}>
@@ -38,6 +39,12 @@ export function Booked({ meeting, isEarlier, people, room }: BookedMeeting & { r
             Cuộc họp này đã được đặt từ lần bấm trước. Phần bạn sửa sau đó chưa được lưu.
           </Notice>
         )}
+        {busy.length > 0 && (
+          <Notice kind="warning">
+            {busy.map(({ fullName }) => fullName).join(', ')} đang có cuộc họp khác vào giờ này. Lời
+            mời vẫn được gửi.
+          </Notice>
+        )}
         <dl className={styles.facts}>
           <div>
             <dt>Nhận phòng</dt>
@@ -45,6 +52,12 @@ export function Booked({ meeting, isEarlier, people, room }: BookedMeeting & { r
               từ {at(meeting.checkIn.opensAt)} đến {at(meeting.checkIn.deadline)}
             </dd>
           </div>
+          {meeting.participants.length > 0 && (
+            <div>
+              <dt>Đã mời</dt>
+              <dd>{meeting.participants.map(({ fullName }) => fullName).join(', ')}</dd>
+            </div>
+          )}
           {equipment.length > 0 && (
             <div>
               <dt>Bạn tự lấy</dt>

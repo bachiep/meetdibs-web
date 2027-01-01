@@ -8,6 +8,8 @@ type ApiMeeting =
   paths['/api/v1/meetings']['post']['responses'][201]['content']['application/json'];
 type ApiMeetings =
   paths['/api/v1/meetings']['get']['responses'][200]['content']['application/json'];
+type ApiPeople =
+  paths['/api/v1/users/search']['get']['responses'][200]['content']['application/json'];
 type ApiFreeDevices =
   paths['/api/v1/equipment/availability']['get']['responses'][200]['content']['application/json'];
 type ApiAvailability =
@@ -167,6 +169,39 @@ export type Meeting = z.infer<typeof Meeting>;
 
 export const getMeeting = (company: string, id: string) =>
   callApi(`/meetings/${encodeURIComponent(id)}`, Meeting, { company });
+
+const People = z.object({
+  items: z.array(
+    z.object({
+      id: z.uuid(),
+      fullName: z.string(),
+      email: z.string(),
+      department: z.string().nullable(),
+    }),
+  ),
+}) satisfies z.ZodType<ApiPeople>;
+export type Person = z.infer<typeof People>['items'][number];
+
+/** Who can be invited; at most ten. */
+export const findPeople = (company: string, q: string) =>
+  callApi(`/users/search?${new URLSearchParams({ q })}`, People, { company });
+
+/** Meetings to come that still wait for an answer of whoever is signed in. */
+export const unansweredMeetings = (company: string) =>
+  callApi('/meetings/unanswered', MyMeetings, { company });
+
+export const inviteToMeeting = (company: string, id: string, inviteeIds: string[]) =>
+  callApi(`/meetings/${id}/participants`, Meeting, {
+    company,
+    method: 'POST',
+    body: { inviteeIds },
+  });
+
+export const uninvite = (company: string, id: string, userId: string) =>
+  callApi(`/meetings/${id}/participants/${userId}`, Meeting, { company, method: 'DELETE' });
+
+export const respond = (company: string, id: string, response: 'ACCEPTED' | 'DECLINED') =>
+  callApi(`/meetings/${id}/response`, Meeting, { company, method: 'PUT', body: { response } });
 
 export type MeetingChanges =
   paths['/api/v1/meetings/{id}']['patch']['requestBody']['content']['application/json'];

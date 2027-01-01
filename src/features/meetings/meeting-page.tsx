@@ -9,6 +9,8 @@ import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageState, PageTitle } from '../../shared/ui/page';
 import { useMeeting } from '../booking/use-meeting';
 import { DeviceGuides } from '../rules/device-guides';
+import { Guests } from './guests';
+import { MyResponse } from './my-response';
 import { MeetingActions } from './meeting-actions';
 import { RoomClaim } from './room-claim';
 import { MeetingRoom, MeetingSummary } from './meeting-summary';
@@ -41,8 +43,10 @@ export function MeetingPage() {
           <PageTitle>{meeting.title}</PageTitle>
           {isSaved && <Notice kind="done">Đã lưu thay đổi.</Notice>}
           <MeetingSummary meeting={meeting} />
+          <MyResponse meeting={meeting} />
           <RoomClaim meeting={meeting} />
           <MeetingActions meeting={meeting} onSaved={setSaved} />
+          <Guests meeting={meeting} />
           <DeviceGuides types={meeting.equipment.map(({ type }) => type)} />
         </div>
       </div>

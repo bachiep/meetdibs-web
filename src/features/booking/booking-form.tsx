@@ -30,6 +30,7 @@ import {
   periodOf,
   WRONG_LINK,
   type Meeting,
+  type Person,
 } from './booking-api';
 import { BookingMessage } from './booking-message';
 import { devicesFor, deviceText } from './devices';
@@ -48,6 +49,7 @@ import {
 } from './need';
 import { DayField, PeopleField } from './need-fields';
 import { DEVICE_GONE, problemOf } from './problem';
+import { GuestPicker } from './guest-picker';
 import { RoomHero } from './room-hero';
 import { TimePicker } from './time-picker';
 import { useRefresh } from './use-meeting';
@@ -60,6 +62,7 @@ export interface Draft {
   requestKey: string;
   title: string;
   link: string;
+  guests: Person[];
   /** Sent, but the answer never came: the meeting may be there or not. */
   isUnsure: boolean;
 }
@@ -147,7 +150,7 @@ export function BookingForm({
             requestKey: draft.requestKey,
             title: draft.title.trim(),
             meetingUrl: draft.link.trim() || null,
-            inviteeIds: [],
+            inviteeIds: draft.guests.map(({ id }) => id),
             ...wanted,
           });
       return { ...result, people: saved.people };
@@ -343,6 +346,21 @@ export function BookingForm({
                   </ul>
                 )}
               </div>
+              {!moving && (
+                <div className={styles.needs}>
+                  <h2>Người dự</h2>
+                  <GuestPicker
+                    chosen={draft.guests}
+                    onChange={(guests) => {
+                      forget();
+                      edit({ guests });
+                      // Everybody invited, and who invites them, needs a seat.
+                      if (guests.length + 1 > need.people) change({ people: guests.length + 1 });
+                    }}
+                    without={user ? [user.id] : []}
+                  />
+                </div>
+              )}
               {!moving && (
                 <Field
                   label="Link họp online, nếu có người dự từ xa"
