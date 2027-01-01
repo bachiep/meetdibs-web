@@ -317,6 +317,23 @@ async function tabTo(page: Page, name: string) {
   throw new Error(`Tab never reached "${name}"`);
 }
 
+test('TC-6-43 switching groups while typing keeps the new status and the search', async ({
+  page,
+}) => {
+  await signIn(page, ADMIN.email, '/users?status=LOCKED');
+  const groups = page.getByRole('navigation', { name: 'Nhóm người dùng' });
+  const active = groups.getByRole('link', { name: /^Đang dùng/ });
+  await expect(groups.getByRole('link', { name: /^Đang khóa/ })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.getByLabel('Tìm người').fill('meetdibs.test');
+  await active.click();
+  await expect(page).toHaveURL(/q=meetdibs.test/);
+  await expect(active).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByLabel('Trạng thái')).toHaveValue('ACTIVE');
+});
+
 test('TC-6-43 AC-US19-01 counts and filtered pages survive reloads', async ({ page }) => {
   await signIn(page, ADMIN.email, '/users');
   const groups = page.getByRole('navigation', { name: 'Nhóm người dùng' });
@@ -338,6 +355,7 @@ test('TC-6-43 AC-US19-01 counts and filtered pages survive reloads', async ({ pa
   await locked.click();
   await expect(actionsOn(page, 'La Quốc Việt')).toBeVisible();
   await active.click();
+  await expect(active).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('columnheader', { name: 'Phòng ban' })).toBeVisible();
   await page.getByLabel('Tìm người').fill('meetdibs.test');
   await expect(page).toHaveURL(/q=meetdibs.test/);
