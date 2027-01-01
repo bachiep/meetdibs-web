@@ -12,6 +12,7 @@ export function RoomBookingPage() {
     requestKey: crypto.randomUUID(),
     title: '',
     link: '',
+    guests: [],
     isUnsure: false,
   }));
   const [booked, setBooked] = useState<BookedMeeting | null>(null);

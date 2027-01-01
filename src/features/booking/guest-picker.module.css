@@ -1,0 +1,85 @@
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  width: 100%;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chosen button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--panel);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.chosen svg {
+  flex: none;
+  width: 16px;
+}
+
+.found {
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--tint);
+  list-style: none;
+}
+
+.found button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s2);
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.found button:hover {
+  background: var(--panel);
+}
+
+.found small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.quiet {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.quiet:empty {
+  display: none;
+}
