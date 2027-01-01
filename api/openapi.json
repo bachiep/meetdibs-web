@@ -5234,6 +5234,7 @@
               "BOOKING_LIMIT_REACHED",
               "HAS_UPCOMING_BOOKINGS",
               "IDEMPOTENCY_CONFLICT",
+              "BOOKING_ALREADY_TRANSFERRED",
               "RATE_LIMITED",
               "INTERNAL_ERROR"
             ]

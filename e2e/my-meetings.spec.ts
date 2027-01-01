@@ -32,6 +32,10 @@ const short = (date: string) => {
 const dayList = (page: Page, weekday: string, date: string) =>
   main(page).getByRole('list', { name: `${weekday} ${short(date)}` });
 
+/** A morning that is still to come, so that rooms can be looked for and no sample is on another day. */
+const TOMORROW = dayAfter(today(), 1);
+const atTen = (page: Page) => page.clock.setFixedTime(at(TOMORROW, '10:00'));
+
 /** What the list of meetings answers, whatever days are asked for. */
 async function answerMeetings(page: Page, items: object[]) {
   await page.route('**/api/v1/meetings?*', (route) => route.fulfill({ json: { items } }));
@@ -63,9 +67,10 @@ test('TC-3-66 TC-3-76 everyone starts on today, and only some can book', async (
     await own.close();
   }
 
+  await atTen(page);
   await signIn(page, GUEST, '/');
   const button = main(page).getByRole('link', { name: 'Đặt phòng', exact: true });
-  const later = sample('Họp giao ban', minutesFromNow(60), minutesFromNow(90));
+  const later = sample('Họp giao ban', at(TOMORROW, '11:00'), at(TOMORROW, '11:30'));
   for (const items of [[later], []]) {
     await page.unrouteAll();
     await answerMeetings(page, items);
@@ -100,13 +105,14 @@ test('TC-3-76 a link to a meeting opens it after signing in', async ({ page, bro
 test('TC-3-77 today shows the next meeting, how far away it is, or that there is none', async ({
   page,
 }) => {
+  await atTen(page);
   await signIn(page, ORGANIZER.email);
-  const over = sample('Đã xong', minutesFromNow(-90), minutesFromNow(-60), { state: 'ENDED' });
-  const declined = sample('Không dự', minutesFromNow(5), minutesFromNow(30), {
+  const over = sample('Đã xong', at(TOMORROW, '08:30'), at(TOMORROW, '09:00'), { state: 'ENDED' });
+  const declined = sample('Không dự', at(TOMORROW, '10:05'), at(TOMORROW, '10:30'), {
     myResponse: 'DECLINED',
   });
-  const soon = sample('Họp kế hoạch', minutesFromNow(10), minutesFromNow(70));
-  const running = sample('Họp kế hoạch', minutesFromNow(-5), minutesFromNow(55), {
+  const soon = sample('Họp kế hoạch', at(TOMORROW, '10:10'), at(TOMORROW, '11:10'));
+  const running = sample('Họp kế hoạch', at(TOMORROW, '09:55'), at(TOMORROW, '10:55'), {
     state: 'AWAITING_CHECK_IN',
   });
   const show = async (items: object[]) => {
