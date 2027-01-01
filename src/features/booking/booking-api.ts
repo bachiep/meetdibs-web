@@ -115,6 +115,7 @@ const MeetingState = z.enum([
   'UPCOMING',
 ]);
 const Place = z.object({ id: z.uuid(), name: z.string(), location: z.string().nullable() });
+const Response = z.enum(['PENDING', 'ACCEPTED', 'DECLINED']);
 const MyMeeting = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -124,7 +125,7 @@ const MyMeeting = z.object({
   room: Place,
   organizer: z.object({ id: z.uuid(), fullName: z.string() }),
   /** `null` for somebody who was not invited, such as the organizer. */
-  myResponse: z.enum(['PENDING', 'ACCEPTED', 'DECLINED']).nullable(),
+  myResponse: Response.nullable(),
   /** When the room can be claimed, and what became of that. */
   checkIn: z.object({
     opensAt: z.iso.datetime(),
@@ -147,6 +148,16 @@ export const Meeting = MyMeeting.extend({
   expectedAttendees: z.number().int(),
   equipment: z.array(
     z.object({ typeId: z.uuid(), type: z.string(), assetCode: z.string(), name: z.string() }),
+  ),
+  /** Everyone invited, by name. */
+  participants: z.array(
+    z.object({
+      id: z.uuid(),
+      fullName: z.string(),
+      response: Response,
+      /** Has another meeting at that time. `null` for who does not plan this one. */
+      isBusy: z.boolean().nullable(),
+    }),
   ),
   meetingUrl: z.string().nullable(),
   /** Goes up with each change, so that nobody overwrites what they have not seen. */

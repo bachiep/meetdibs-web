@@ -1,12 +1,7 @@
-import { Search } from 'lucide-react';
-import { useEffect, useRef } from 'react';
 import { DevicePicture } from '../../shared/ui/device-picture';
-import { Field } from '../../shared/ui/field';
 import { RoomPicture } from '../../shared/ui/room-picture';
+import { SearchField, useSearchText } from '../../shared/ui/search-field';
 import styles from './equipment-filter.module.css';
-
-export const LONGEST_SEARCH = 100;
-const TYPING_MS = 250;
 
 export interface Filter {
   q: string;
@@ -21,19 +16,8 @@ interface EquipmentFilterProps extends Filter {
 }
 
 export function EquipmentFilter({ q, typeId, types, onChange }: EquipmentFilterProps) {
-  const field = useRef<HTMLInputElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  // The field leads while somebody types in it; otherwise it follows the address.
-  useEffect(() => {
-    if (document.activeElement !== field.current) field.current!.value = q;
-  }, [q]);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  /** Takes what is in the field now, so that a search about to start is not lost. */
-  const show = (type: string) => {
-    clearTimeout(timer.current);
-    onChange({ q: field.current!.value.trim(), typeId: type });
-  };
+  const search = useSearchText(q, () => show(typeId));
+  const show = (type: string) => onChange({ q: search.read(), typeId: type });
   const cards = [
     {
       id: '',
@@ -52,22 +36,7 @@ export function EquipmentFilter({ q, typeId, types, onChange }: EquipmentFilterP
         show(typeId);
       }}
     >
-      <div className={styles.search}>
-        <Search />
-        <Field
-          label="Tìm thiết bị"
-          type="search"
-          placeholder="Tên, mã hoặc số sê-ri"
-          autoComplete="off"
-          maxLength={LONGEST_SEARCH}
-          ref={field}
-          defaultValue={q}
-          onChange={() => {
-            clearTimeout(timer.current);
-            timer.current = setTimeout(() => show(typeId), TYPING_MS);
-          }}
-        />
-      </div>
+      <SearchField label="Tìm thiết bị" placeholder="Tên, mã hoặc số sê-ri" {...search.input} />
       <div role="group" aria-label="Lọc theo loại" className={styles.types}>
         {cards.map(({ id, name, count }) => (
           <button key={id} type="button" aria-pressed={id === typeId} onClick={() => show(id)}>

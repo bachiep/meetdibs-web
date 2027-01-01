@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  actionsOn,
+  actOnPerson,
   ADMIN,
   adminEntries,
   checkFit,
@@ -18,7 +20,7 @@ test('TC-1-17 the page number survives a reload', async ({ page }) => {
   await expect(page).toHaveURL(await inCompany(page, '/users?page=2'));
   await page.reload();
   await expect(page.getByText('Trang 2/2')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Đổi vai trò/ })).toHaveCount(10);
+  await expect(page.getByRole('row', { name: /Thao tác với/ })).toHaveCount(10);
 });
 
 test('TC-1-18 a failed list can be loaded again', async ({ page }) => {
@@ -38,8 +40,7 @@ test('TC-1-19 a new administrator sees the user menu', async ({ page, browser })
   await dialog.getByLabel('Quản trị viên').check();
   await dialog.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByRole('status')).toHaveText(`Đã lưu vai trò của ${ORGANIZER.name}.`);
-  const button = page.getByRole('button', { name: `Đổi vai trò của ${ORGANIZER.name}` });
-  await expect(button).toBeFocused();
+  await expect(actionsOn(page, ORGANIZER.name)).toBeFocused();
   await other.reload();
   await expect(adminEntries(other).first()).toBeVisible();
   await other.close();
@@ -114,9 +115,14 @@ test('TC-1-24 signing in and changing a role with the keyboard only', async ({ p
   await expect(heading(page, 'Người dùng')).toBeVisible();
   await page.getByRole('table').waitFor();
 
-  const button = `Đổi vai trò của ${ORGANIZER.name}`;
+  const button = `Thao tác với ${ORGANIZER.name}`;
+  const openDialog = async () => {
+    await page.keyboard.press('Enter');
+    await tabTo(page, 'Đổi vai trò');
+    await page.keyboard.press('Enter');
+  };
   await tabTo(page, button);
-  await page.keyboard.press('Enter');
+  await openDialog();
   const dialog = page.getByRole('dialog');
   await tabTo(page, 'Người tham dự');
   await page.keyboard.press('Space');
@@ -125,7 +131,7 @@ test('TC-1-24 signing in and changing a role with the keyboard only', async ({ p
   await expect(page.locator('dialog')).toHaveCount(0); // removed, not only hidden
   await expect(page.getByRole('button', { name: button })).toBeFocused();
 
-  await page.keyboard.press('Enter');
+  await openDialog();
   await expect(dialog.getByLabel('Người tham dự')).not.toBeChecked();
   await tabTo(page, 'Người tham dự');
   await page.keyboard.press('Space');
@@ -147,6 +153,117 @@ test('TC-1-25 every page fits the screen and is easy to tap', async ({ page }) =
     await page.getByRole('heading', { level: 1 }).waitFor();
     await checkFit(page);
   }
+});
+
+test('TC-6-22 AC-US19-01, 02 finds people by name, email and status', async ({ page }) => {
+  await signIn(page, ADMIN.email, '/users?page=2');
+  await page.getByLabel('Tìm người').fill('minh anh');
+  await expect(page).toHaveURL(/\/users\?q=minh\+anh$/); // from the first page again
+  await expect(actionsOn(page, ORGANIZER.name)).toBeVisible();
+  await expect(page.getByText('1 người')).toBeVisible();
+
+  await page.getByLabel('Trạng thái').selectOption('Ngừng dùng');
+  await expect(page.getByText('Không tìm thấy ai khớp.')).toBeVisible();
+  await checkFit(page);
+  await page.getByRole('link', { name: 'Xóa bộ lọc' }).click();
+  await expect(page.getByText('30 người')).toBeVisible();
+  await expect(page.getByLabel('Tìm người')).toHaveValue('');
+
+  await page.getByLabel('Trạng thái').selectOption('Bị khóa');
+  await page.reload();
+  await expect(page.getByLabel('Trạng thái')).toHaveValue('LOCKED');
+  await expect(actionsOn(page, 'La Quốc Việt')).toBeVisible();
+  await expect(page.getByText('1 người')).toBeVisible();
+});
+
+test('AC-US19-05 changes the name and the department of somebody', async ({ page }) => {
+  await signIn(page, ADMIN.email);
+  const name = 'Cao Phương Thảo';
+  const save = async (from: string, to: string, department: string) => {
+    const dialog = await actOnPerson(page, from, 'Sửa');
+    await expect(dialog.getByLabel('Email')).toHaveAttribute('readonly');
+    await dialog.getByLabel('Họ tên').fill('  ');
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+    await expect(dialog.getByText('Nhập họ tên.')).toBeVisible();
+    await checkFit(page);
+    await dialog.getByLabel('Họ tên').fill(to);
+    await dialog.getByLabel('Phòng ban').selectOption(department);
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+    await expect(page.getByRole('status')).toHaveText(`Đã lưu ${to}.`);
+  };
+  await save(name, 'Cao Phương Thảo Mới', 'Nhân sự');
+  await page.goto('/users?q=nv20');
+  const row = page.getByRole('row', { name: /Cao Phương Thảo Mới/ });
+  await expect(row.getByText('Nhân sự')).toBeVisible();
+  await save('Cao Phương Thảo Mới', name, 'Chưa có');
+});
+
+test('AC-US19-04 shows the meetings before somebody is locked out', async ({ page, browser }) => {
+  const person = { email: 'nv10@meetdibs.test', name: 'Hồ Nhật Nam' };
+  const theirs = await browser.newPage();
+  await signIn(theirs, person.email);
+  await signIn(page, ADMIN.email);
+  const set = async (status: string) => {
+    const dialog = await actOnPerson(page, person.name, 'Khóa hoặc ngừng dùng');
+    await dialog.getByLabel(status).check();
+    return dialog;
+  };
+  await page.route('**/users/*/upcoming-bookings', (route) =>
+    route.fulfill({
+      json: {
+        total: 1,
+        items: [
+          {
+            meetingId: '00000000-0000-7000-8000-000000000001',
+            title: 'Họp giao ban',
+            organizerName: person.name,
+            roomName: 'Hoa Mai',
+            startAt: '2027-03-01T02:00:00.000Z',
+            endAt: '2027-03-01T03:00:00.000Z',
+            attendees: 4,
+          },
+        ],
+      },
+    }),
+  );
+  const dialog = await set('Bị khóa');
+  await expect(dialog.getByRole('alert')).toContainText('1 cuộc họp sắp tới');
+  await expect(dialog.getByText('Họp giao ban')).toBeVisible();
+  await checkFit(page);
+  try {
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+    await expect(page.getByRole('status')).toHaveText(`${person.name}: bị khóa.`);
+    await theirs.reload();
+    await expect(theirs.getByText(/Bạn đang bị khóa/)).toBeVisible();
+  } finally {
+    const again = await set('Đang hoạt động');
+    await again.getByRole('button', { name: 'Lưu' }).click();
+    await expect(page.getByRole('status')).toHaveText(`${person.name}: đang hoạt động.`);
+    await theirs.close();
+  }
+});
+
+test('BR-30 nobody can lock themselves or the owner out', async ({ page }) => {
+  await signIn(page, ADMIN.email, `/users?q=${ADMIN.email}`);
+  await actionsOn(page, ADMIN.name).click();
+  await expect(page.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Khóa hoặc ngừng dùng' })).toHaveCount(0);
+});
+
+test('people change their own name', async ({ page }) => {
+  await signIn(page, 'nv19@meetdibs.test', '/account');
+  const rename = async (to: string) => {
+    await page.getByRole('button', { name: 'Đổi họ tên' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Đổi họ tên' });
+    await dialog.getByLabel('Họ tên').fill(to);
+    await checkFit(page);
+    await dialog.getByRole('button', { name: 'Lưu' }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('definition').filter({ hasText: to })).toBeVisible();
+  };
+  await rename('Lương Đình Thắng Lợi');
+  await rename('Lương Đình Thắng');
 });
 
 /** Presses Tab until the named control has a visible focus ring. */

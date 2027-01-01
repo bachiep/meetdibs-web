@@ -23,6 +23,7 @@ const meeting: Meeting = {
   myResponse: null,
   expectedAttendees: 6,
   equipment: [webcam('W1')],
+  participants: [],
   version: 1,
   checkIn: {
     opensAt: '2027-01-12T01:50:00.000Z',

@@ -8,7 +8,7 @@ const featureUses = {
   meetings: ['auth', 'booking', 'rules'],
   rooms: ['auth', 'booking', 'rules', 'upcoming'],
   today: ['auth', 'booking', 'meetings'],
-  users: ['auth'],
+  users: ['auth', 'upcoming'],
 };
 
 const forbid = (files, regex, message) => ({
