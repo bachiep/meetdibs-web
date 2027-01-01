@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { checkFit, ORGANIZER, signIn } from './helpers';
+import { checkFit, menuLink, ORGANIZER, signIn } from './helpers';
 import { at, dayAfter, isPhone, sample, today } from './meetings';
 
 const main = (page: Page) => page.getByRole('main');
@@ -177,4 +177,137 @@ test('TC-3-93 on a phone the list opens at today', async ({ page }) => {
   await page.getByRole('link', { name: /Kế tiếp/ }).click();
   await page.goBack();
   await expect(page.getByRole('link', { name: /Kế tiếp/ })).toBeInViewport({ ratio: 1 });
+});
+
+test('TC-3-101 keeps the heading and invitations visible when today is the first day listed', async ({
+  page,
+}) => {
+  test.skip(!isPhone(), 'a list of days');
+  await signIn(page, ORGANIZER.email);
+  const meetings = two().map((m) => ({ ...m, myResponse: 'PENDING' }));
+  await page.route('**/meetings/unanswered', (route) =>
+    route.fulfill({ json: { items: meetings.slice(1) } }),
+  );
+  await openWith(page, meetings);
+  await expect(invitations(page)).toBeVisible();
+  await expect(page.getByText('Buổi chiều').last()).toBeAttached();
+  await expect(main(page).getByRole('heading', { name: 'Lịch của tôi' })).toBeInViewport({
+    ratio: 1,
+  });
+});
+
+test('TC-3-100 AC-KT12-01 closing details restores the next meeting and keyboard focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await signIn(page, ORGANIZER.email);
+  await openWith(page, two());
+  await cell(page, 'Buổi chiều').click();
+  await side(page).getByRole('button', { name: 'Đóng chi tiết' }).press('Enter');
+  await expect(cell(page, 'Buổi chiều')).toBeFocused();
+  await expect(side(page).getByRole('heading')).toHaveText('Kế tiếp');
+  await expect(cell(page, 'Kế tiếp')).toHaveAttribute('aria-pressed', 'true');
+});
+
+const invitations = (page: Page) => page.getByRole('region', { name: 'Chờ bạn trả lời' });
+async function invited(page: Page) {
+  await signIn(page, ORGANIZER.email);
+  const meetings = two()
+    .slice(1)
+    .map((m) => ({ ...m, myResponse: 'PENDING' }));
+  await page.route('**/meetings/unanswered', (route) =>
+    route.fulfill({ json: { items: meetings.filter((m) => m.myResponse === 'PENDING') } }),
+  );
+  await openWith(page, meetings);
+  await expect(invitations(page)).toBeVisible();
+  return meetings;
+}
+test('TC-3-101 AC-KT12-02 AC-US04-02 calendar and today share answers', async ({ page }) => {
+  const meetings = await invited(page);
+  await page.route('**/meetings/*/response', async (route) => {
+    const m = meetings.find((one) =>
+      route
+        .request()
+        .url()
+        .endsWith('/' + one.id + '/response'),
+    )!;
+    const payload = route.request().postDataJSON() as { response: string };
+    m.myResponse = payload.response;
+    await route.fulfill({
+      json: {
+        ...m,
+        description: null,
+        equipment: [],
+        version: 2,
+        expectedAttendees: 2,
+        meetingUrl: null,
+      },
+    });
+  });
+  const panel = invitations(page);
+  await panel.getByRole('button', { name: 'Đồng ý' }).first().click();
+  await expect(panel).not.toContainText('Kế tiếp');
+  await panel.getByRole('button', { name: 'Từ chối' }).click();
+  await expect(panel).toHaveCount(0);
+  expect(meetings.map((m) => m.myResponse)).toEqual(['ACCEPTED', 'DECLINED']);
+  await expect(main(page).getByRole('listitem').filter({ hasText: 'Buổi chiều' })).toContainText(
+    'Đã từ chối',
+  );
+  const next = page.waitForResponse('**/meetings/unanswered');
+  await menuLink(page, 'Hôm nay').click();
+  await next;
+  await expect(page.getByRole('heading', { name: /lời mời họp chưa trả lời/ })).toHaveCount(0);
+});
+test('TC-3-102 AC-US04-05 AC-US17-03 a failed answer stays beside its invitation', async ({
+  page,
+}) => {
+  const [first] = await invited(page);
+  const path = '**/meetings/' + first!.id + '/response';
+  const panel = invitations(page);
+  const invite = panel.getByRole('listitem').filter({ hasText: 'Kế tiếp' });
+  await page.route(path, (r) =>
+    r.fulfill({
+      status: 409,
+      json: {
+        code: 'CAPACITY_EXCEEDED',
+        message: 'Phòng chỉ có 4 chỗ.',
+        details: {},
+        requestId: 'x',
+      },
+    }),
+  );
+  await invite.getByRole('button', { name: 'Đồng ý' }).click();
+  await expect(invite.getByRole('alert')).toContainText('Phòng chỉ có 4 chỗ.');
+  await page.route(path, (r) => r.abort());
+  await invite.getByRole('button', { name: 'Đồng ý' }).click();
+  await expect(invite.getByRole('alert')).toContainText('Không kết nối được');
+  await expect(panel.getByRole('listitem')).toHaveCount(2);
+  await checkFit(page);
+});
+
+test('TC-2-147 AC-US17-01 long invitations stay distinct on the calendar', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  const meetings = two()
+    .slice(1)
+    .map((m) => ({
+      ...m,
+      myResponse: 'PENDING',
+      organizer: { ...m.organizer, fullName: 'N'.repeat(100) },
+      room: { ...m.room, name: 'P'.repeat(100) },
+    }));
+  await page.route('**/meetings/unanswered', (r) => r.fulfill({ json: { items: meetings } }));
+  await openWith(page, meetings);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => localStorage.setItem('theme', t), theme);
+    await page.reload();
+    const entries = invitations(page).getByRole('listitem');
+    await expect(entries).toHaveCount(2);
+    for (const width of isPhone() ? [360, 390] : [768, 1366]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(entries).toHaveCount(2);
+      await checkFit(page);
+      const a = (await entries.first().boundingBox())!;
+      expect((await entries.last().boundingBox())!.y).toBeGreaterThanOrEqual(a.y + a.height - 1);
+    }
+  }
 });
