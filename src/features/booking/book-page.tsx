@@ -112,6 +112,7 @@ function FindRoom({ isMove }: { isMove: boolean }) {
     }
   }
   const best = ranked[0];
+  const compact = !expanded && !isMove;
   const listOf = (cards: Card[]) =>
     cards.map(({ room, reason }) => {
       const card = {
@@ -122,10 +123,15 @@ function FindRoom({ isMove }: { isMove: boolean }) {
         checking: !!preview && need.equipment.length > 0,
         best: !preview && !!reason && room.id === best?.id,
       };
-      return best?.id === room.id && !expanded && !isMove ? (
+      return best?.id === room.id && compact ? (
         <BestRoom key={room.id} {...card} found={best} />
       ) : (
-        <RoomCard key={room.id} {...card} expanded={expanded} />
+        <RoomCard
+          compactRow={compact && !ids.has(room.id)}
+          key={room.id}
+          {...card}
+          expanded={expanded}
+        />
       );
     });
   const failure = [result, day, ...(after.isEnabled ? [after] : [])].find(
@@ -180,8 +186,9 @@ function FindRoom({ isMove }: { isMove: boolean }) {
         <button type="submit" hidden>
           Tìm phòng
         </button>
-        <NeedFields {...form.fields} dateError={dateError} />
+        <NeedFields compact={compact} {...form.fields} dateError={dateError} />
         <TimePicker
+          compact={compact}
           need={need}
           rooms={
             canSearch ? rooms.filter((r) => r.status === 'ACTIVE' && r.capacity >= need.people) : []
@@ -217,12 +224,16 @@ function FindRoom({ isMove }: { isMove: boolean }) {
         <ul className={styles.timeline}>{listOf([...fitting, ...others])}</ul>
       ) : (
         <>
-          {fitting.length > 0 && <ul className={styles.grid}>{listOf(fitting)}</ul>}
+          {fitting.length > 0 && (
+            <ul className={styles.grid} data-compact={compact || undefined}>
+              {listOf(fitting)}
+            </ul>
+          )}
           {others.length > 0 && (
             <>
               {/* While dragging, some of them may light up. */}
               <h2 className={styles.busy}>{preview ? 'Các phòng khác' : 'Đang bận giờ này'}</h2>
-              <ul className={styles.grid}>{listOf(others)}</ul>
+              <ul className={compact ? styles.rows : styles.grid}>{listOf(others)}</ul>
             </>
           )}
         </>

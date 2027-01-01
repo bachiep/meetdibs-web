@@ -6,7 +6,7 @@ import { ButtonLink } from '../../shared/ui/button';
 import { skyAt } from '../../shared/ui/room-look';
 import { mayBook, useSession } from '../auth/session';
 import type { Availability } from './booking-api';
-import { asQuery } from './need';
+import { asQuery, hoursOf } from './need';
 import { RoomCard, type RoomCardProps } from './room-card';
 import { whyFits } from './why-fits';
 import styles from './room-card.module.css';
@@ -53,11 +53,11 @@ export function BestRoom({
               preventScrollReset
               onClick={keep}
             >
-              Tiếp tục đặt
+              Đặt {hoursOf(need)}
             </ButtonLink>
           )}
           <ButtonLink to={to} onClick={keep}>
-            Xem lịch phòng
+            Xem phòng
           </ButtonLink>
         </div>
       }

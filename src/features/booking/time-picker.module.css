@@ -230,3 +230,35 @@
     line-height: 26px;
   }
 }
+
+.compact .hist {
+  height: 44px;
+}
+.compact .when {
+  margin: 0 0 6px;
+}
+@media (min-width: 1100px) {
+  .compact {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+  .compact .when {
+    margin: 0;
+  }
+  .compact .when strong {
+    font-size: 23px;
+  }
+  .compact .scrub {
+    grid-area: 1/2;
+  }
+  .compact p {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .compact .hist {
+    height: 36px;
+  }
+}

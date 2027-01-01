@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { checkFit, heading, ORGANIZER, signIn } from './helpers';
+import { checkFit, heading, inCompany, ORGANIZER, signIn } from './helpers';
 import { at, book, dayAfter, freeMonday, idOf, isPhone, read, today } from './meetings';
 
 /** Only attends meetings. */
@@ -14,7 +14,7 @@ const cards = (page: Page) =>
     });
 /** The large one: the only card that leads on to booking in words. */
 const large = (page: Page) =>
-  cards(page).filter({ has: page.getByRole('link', { name: 'Xem lịch phòng' }) });
+  cards(page).filter({ has: page.getByRole('link', { name: 'Xem phòng' }) });
 
 type Busy = [from: string, to: string][];
 const room = (n: number, name: string, busy: Busy = [], capacity = 6) => ({
@@ -34,7 +34,10 @@ async function answer(page: Page, rooms: ReturnType<typeof room>[]) {
     const query = new URL(route.request().url()).searchParams;
     const [from, to] = [query.get('startAt')!, query.get('endAt')!];
     const free = rooms
-      .filter(({ busy }) => busy.every((one) => one.endAt <= from || one.startAt >= to))
+      .filter(
+        ({ busy, status }) =>
+          status === 'ACTIVE' && busy.every((one) => one.endAt <= from || one.startAt >= to),
+      )
       .map((one) => ({ ...one, builtIn: [], toBring: [] }));
     return route.fulfill({ json: { rooms: free, noneBecause: free.length ? null : 'BUSY' } });
   });
@@ -75,20 +78,20 @@ test('TC-2-124 AC-US26-01 the first room is large, once, and counted', async ({
   const guest = await browser.newPage();
   await signIn(guest, GUEST);
   await guest.goto(`/book?${query}`);
-  await expect(guest.getByRole('link', { name: 'Xem lịch phòng' })).toBeVisible();
-  await expect(guest.getByRole('link', { name: 'Tiếp tục đặt' })).toHaveCount(0);
+  await expect(guest.getByRole('link', { name: 'Xem phòng' })).toBeVisible();
+  await expect(guest.getByRole('link', { name: /^Đặt \d/ })).toHaveCount(0);
   await guest.close();
 });
 
 test('TC-2-124 one way starts in the form, the other at the top of the page', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   await page.goto(`/book?date=${freeMonday(1)}&time=10:30&minutes=60&people=4`);
-  await page.getByRole('link', { name: 'Tiếp tục đặt' }).click();
+  await page.getByRole('link', { name: /^Đặt \d/ }).click();
   const title = page.getByLabel('Nội dung họp');
   await expect(title).toBeFocused();
   await expect(title).toBeInViewport({ ratio: 1 });
   await page.goBack();
-  await page.getByRole('link', { name: 'Xem lịch phòng' }).click();
+  await page.getByRole('link', { name: 'Xem phòng' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
@@ -189,4 +192,74 @@ test('TC-2-129 AC-US08-08 the light of a room follows what is asked, and the roo
   await expect(page.getByRole('alert')).toContainText('Hoa Mai chỉ có 8 chỗ');
   await expect(submit).toBeDisabled();
   await expect(heading(page, 'Hoa Mai')).toBeVisible();
+});
+
+test('TC-2-137 AC-US07-01 AC-US17-01 the timed booking action clears the bottom navigation', async ({
+  page,
+}) => {
+  const phone = isPhone();
+  await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1366, height: 820 });
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/book' + need('10:30'));
+  const action = large(page).getByRole('link', { name: /^Đặt / });
+  await expect(action).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const box = (await action.boundingBox())!;
+  const limit = phone
+    ? (await page
+        .getByRole('navigation')
+        .filter({ has: page.getByRole('link', { name: 'Đặt phòng' }) })
+        .first()
+        .boundingBox())!.y
+    : 820;
+  expect(box.y + box.height).toBeLessThanOrEqual(limit);
+  await expect(action).toHaveText('Đặt 10:30 – 11:30');
+  await expect(action).toBeInViewport({ ratio: 1 });
+});
+
+test('TC-2-140 AC-KT12-03 compact unavailable rooms keep their links and privacy', async ({
+  page,
+}) => {
+  await signIn(page, ORGANIZER.email);
+  const rooms = [
+    room(1, 'Mộc'),
+    ...['An', 'Lan', 'Sen'].map((name, i) => room(i + 2, name, [['10:00', '12:00']])),
+    { ...room(5, 'Mai'), status: 'MAINTENANCE' },
+  ];
+  await answer(page, rooms);
+  await page.goto('/book' + need('10:30'));
+  const roomPath = await inCompany(page, '/book/');
+  for (const r of rooms.slice(1)) {
+    const row = cards(page).filter({ has: page.getByRole('link', { name: r.name, exact: true }) });
+    await expect(row).toContainText('6 chỗ');
+    await expect(row).toContainText(r.name === 'Mai' ? 'Đang bảo trì' : 'Bận tới 12:00');
+    await expect(row.getByRole('link')).toHaveAttribute(
+      'href',
+      roomPath + r.id + '?' + new URLSearchParams(need('10:30')).toString(),
+    );
+    await expect(row.getByRole('img')).toHaveCount(0);
+    expect((await row.boundingBox())!.height).toBeLessThan(100);
+  }
+});
+
+test('TC-2-147 AC-US17-01 long room names fit the booking page across themes and widths', async ({
+  page,
+}) => {
+  await signIn(page, ORGANIZER.email);
+  const name = 'A'.repeat(100);
+  await answer(page, [
+    room(1, name),
+    room(2, 'B'.repeat(100)),
+    room(3, 'C'.repeat(100), [['10:00', '12:00']]),
+  ]);
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => localStorage.setItem('theme', t), theme);
+    await page.goto('/book' + need('10:30'));
+    await expect(page.locator('html')).toHaveCSS('color-scheme', theme);
+    await expect(large(page)).toContainText(name);
+    for (const width of isPhone() ? [360, 390] : [768, 1366]) {
+      await page.setViewportSize({ width, height: 844 });
+      await checkFit(page);
+    }
+  }
 });

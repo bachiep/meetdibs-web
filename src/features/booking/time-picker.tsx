@@ -17,6 +17,7 @@ const limit = (n: number, min: number, max: number) => Math.max(min, Math.min(ma
 export function TimePicker({
   need,
   rooms = [],
+  compact = false,
   room,
   past,
   error,
@@ -26,6 +27,7 @@ export function TimePicker({
   need: Need;
   /** The rooms that could be used; the bars show how many of them are free. */
   rooms?: DayRoom[];
+  compact?: boolean;
   /** Only this room: shows when it is taken instead. */
   room?: DayRoom | undefined;
   past: number;
@@ -111,7 +113,7 @@ export function TimePicker({
     );
   }
   return (
-    <div>
+    <div className={compact ? styles.compact : undefined}>
       <div className={styles.when}>
         <strong>{label}</strong>
         <div>

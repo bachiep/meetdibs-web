@@ -148,7 +148,7 @@ async function need(page: Page, type: string, count: string) {
   if (await add.isVisible()) await add.click();
   await page.getByLabel(type, { exact: true }).selectOption(count);
 }
-const openNeeds = (page: Page) => page.getByRole('group', { name: 'Thiết bị cần dùng' }).waitFor();
+const openNeeds = (page: Page) => equipmentButton(page).click();
 
 test('TC-2-85 finds rooms by equipment, says why, and keeps the choice', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
@@ -162,6 +162,7 @@ test('TC-2-85 finds rooms by equipment, says why, and keeps the choice', async (
   await room(page, 'Hoa Cúc').click();
   await expect(heading(page, 'Hoa Cúc')).toBeVisible();
   await page.goBack();
+  await openNeeds(page);
   await expect(page.getByLabel('Máy chiếu', { exact: true })).toHaveValue('1');
   await expect(card(page, 'Hoa Cúc')).toContainText('có sẵn máy chiếu');
 
@@ -206,4 +207,50 @@ test('TC-2-92 marks the room that fits best, and only that one', async ({ page }
   // The list shows the room layout without guests.
   await expect(cards.first().locator('[data-seat="taken"]')).toHaveCount(0);
   await expect(cards.last().locator('[data-seat="taken"]')).toHaveCount(0);
+});
+
+const equipmentButton = (page: Page) => page.getByRole('button', { name: /^Thiết bị/ });
+test('TC-2-138 AC-US07-01 equipment counts kinds and preserves quantities after back', async ({
+  page,
+}) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto('/book?date=' + dayFromNow(80) + '&time=10:00&minutes=60&people=4');
+  const button = equipmentButton(page);
+  await expect(button).toHaveText('Thiết bị');
+  await button.click();
+  await need(page, 'Webcam', '2');
+  await need(page, 'Máy chiếu', '1');
+  await button.click();
+  await expect(button).toHaveText('Thiết bị (2)');
+  await expect(page.getByRole('group', { name: 'Thiết bị cần dùng' })).toBeHidden();
+  const link = page.getByRole('link', { name: 'Xem phòng' });
+  await expect(link).toHaveAttribute('href', /equipment=.*%3A2.*equipment=.*%3A1/);
+  await link.click();
+  await expect(page).toHaveURL(/\/book\//);
+  await page.goBack();
+  await expect(button).toHaveText('Thiết bị (2)');
+  await button.click();
+  await expect(page.getByLabel('Webcam', { exact: true })).toHaveValue('2');
+  await expect(page.getByLabel('Máy chiếu', { exact: true })).toHaveValue('1');
+  await need(page, 'Máy chiếu', 'Không cần');
+  await need(page, 'Webcam', 'Không cần');
+  await expect(button).toHaveText('Thiết bị');
+});
+test('TC-2-139 AC-US17-01 keyboard disclosure restores focus after an equipment retry', async ({
+  page,
+}) => {
+  await signIn(page, ORGANIZER.email);
+  await page.route('**/equipment-types', (r) => r.fulfill({ status: 500, body: 'oops' }));
+  await page.goto('/book');
+  const button = equipmentButton(page);
+  await expect(button).toBeVisible();
+  expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await button.press('Enter');
+  const group = page.getByRole('group', { name: 'Thiết bị cần dùng' });
+  await expect(group.getByRole('alert')).toBeVisible();
+  await page.unroute('**/equipment-types');
+  await group.getByRole('button', { name: 'Thử lại' }).press('Enter');
+  await group.getByRole('button', { name: 'Thêm Webcam' }).press('Escape');
+  await expect(group).toBeHidden();
+  await expect(button).toBeFocused();
 });

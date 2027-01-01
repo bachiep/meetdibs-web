@@ -182,6 +182,7 @@ test('invalid filters stay empty during drag', async ({ page }) => {
 test('an obsolete device in a shared address can be removed', async ({ page }) => {
   await signIn(page, ORGANIZER.email);
   await page.goto('/book?equipment=' + sample.id + ':1');
+  await page.getByRole('button', { name: 'Thiết bị (1)' }).click();
   await page.getByRole('button', { name: 'Bỏ thiết bị không còn trong danh mục' }).click();
   await expect(page).not.toHaveURL(/equipment=/);
   await expect(page.getByText('Vừa nhất')).toBeVisible();
