@@ -44,7 +44,10 @@ export function DayList({ days, today }: { days: Day[]; today: string }) {
   useLayoutEffect(() => {
     const element = todayElement.current;
     // The part of a screen that the menu leaves free.
-    if (element && element.getBoundingClientRect().bottom > innerHeight * 0.85)
+    if (
+      element?.previousElementSibling &&
+      element.getBoundingClientRect().bottom > innerHeight * 0.85
+    )
       element.scrollIntoView();
     // Only when the list appears, not while somebody reads it.
   }, []);

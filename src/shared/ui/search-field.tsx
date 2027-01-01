@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react';
-import { useEffect, useRef, type ComponentProps } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { Field } from './field';
 import styles from './search-field.module.css';
 
@@ -10,6 +10,11 @@ const TYPING_MS = 250;
 export function useSearchText(q: string, onSearch: () => void) {
   const field = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // A filter may change between the keystroke and the delayed search.
+  const latestSearch = useRef(onSearch);
+  useLayoutEffect(() => {
+    latestSearch.current = onSearch;
+  }, [onSearch]);
   // The field leads while somebody types in it; otherwise it follows the address.
   useEffect(() => {
     if (document.activeElement !== field.current) field.current!.value = q;
@@ -27,7 +32,7 @@ export function useSearchText(q: string, onSearch: () => void) {
       defaultValue: q,
       onChange: () => {
         clearTimeout(timer.current);
-        timer.current = setTimeout(onSearch, TYPING_MS);
+        timer.current = setTimeout(() => latestSearch.current(), TYPING_MS);
       },
     },
   };

@@ -63,11 +63,14 @@ export function RolesForm({ user, onSaved, onClose }: RolesFormProps) {
               type="checkbox"
               label={roleNames[role]}
               checked={roles.includes(role)}
-              disabled={save.isSending}
+              disabled={save.isSending || (user.isOwner && role === 'ADMIN')}
               onChange={() => toggle(role)}
             />
           ))}
         </Choices>
+        {user.isOwner && (
+          <p className={styles.effect}>Chủ công ty luôn giữ vai trò quản trị viên.</p>
+        )}
         {isEmptyRefused && <Notice kind="error">Chọn ít nhất một vai trò.</Notice>}
         {save.error && <Notice kind="error">{save.error.message}</Notice>}
         <div className={styles.actions}>

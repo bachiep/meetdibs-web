@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CircleDot, Pencil, ShieldCheck, UserPlus } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useCompany } from '../../shared/company';
 import { Avatar } from '../../shared/ui/avatar';
@@ -42,7 +42,7 @@ const readSearch = (address: URLSearchParams): UserSearch => ({
   page: readPage(address.get('page')),
 });
 
-export function UsersPage() {
+export function UsersPage({ children }: { children: ReactNode }) {
   const { company, inCompany } = useCompany();
   const [address, setAddress] = useSearchParams();
   const search = readSearch(address);
@@ -56,7 +56,7 @@ export function UsersPage() {
   const close = () => setOpened(null);
 
   return (
-    <section className={styles.page}>
+    <section className={styles.page} data-board>
       <PageHead title="Người dùng" note={users.data && `${users.data.total} người`}>
         <ButtonLink kind="primary" to={inCompany('/users/invitations')}>
           <UserPlus />
@@ -65,14 +65,17 @@ export function UsersPage() {
       </PageHead>
       {saved !== null && <Notice kind="done">{saved}</Notice>}
       {users.data ? (
-        <>
-          <Filter
-            {...search}
-            // Without a page number: another list starts at its first page.
-            onChange={({ q, status }) =>
-              setAddress({ ...(q && { q }), ...(status && { status }) }, { replace: true })
-            }
-          />
+        <div className={styles.panel}>
+          <div className={styles.toolbar}>
+            {children}
+            <Filter
+              {...search}
+              // Without a page number: another list starts at its first page.
+              onChange={({ q, status }) =>
+                setAddress({ ...(q && { q }), ...(status && { status }) }, { replace: true })
+              }
+            />
+          </div>
           <div className={styles.found} aria-busy={users.isPlaceholderData}>
             <UserList
               users={users.data.items}
@@ -84,7 +87,7 @@ export function UsersPage() {
             />
             <Pages page={search.page} total={users.data.total} pageSize={PAGE_SIZE} />
           </div>
-        </>
+        </div>
       ) : users.error ? (
         <LoadFailed error={users.error} onRetry={() => void users.refetch()} />
       ) : (
@@ -131,7 +134,7 @@ function Filter({ q, status, onChange }: Sought & { onChange: (next: Sought) => 
         show(status);
       }}
     >
-      <SearchField label="Tìm người" placeholder="Họ tên hoặc email" {...text.input} />
+      <SearchField label="Tìm người" placeholder="Tên, email" {...text.input} />
       <SelectField
         label="Trạng thái"
         value={status}
@@ -140,7 +143,7 @@ function Filter({ q, status, onChange }: Sought & { onChange: (next: Sought) => 
         <option value="">Tất cả</option>
         {PersonStatus.options.map((option) => (
           <option key={option} value={option}>
-            {personStatusNames[option]}
+            {option === 'ACTIVE' ? 'Đang dùng' : personStatusNames[option]}
           </option>
         ))}
       </SelectField>
@@ -175,7 +178,7 @@ function UserList({ users, search, onOpen }: UserListProps) {
     );
   }
   return (
-    <Table label="Người dùng" columns={['Họ tên', 'Vai trò', 'Thao tác']}>
+    <Table label="Người dùng" columns={['Họ tên', 'Phòng ban', 'Vai trò', 'Thao tác']}>
       {users.map((user) => {
         // Who left or never came in gets in with an invitation, not by a change of status.
         const canChangeStatus =
@@ -190,10 +193,10 @@ function UserList({ users, search, onOpen }: UserListProps) {
                 <div>
                   <p className={rows.name}>{user.fullName}</p>
                   <p className={rows.muted}>{user.email}</p>
-                  {user.department && <p className={rows.muted}>{user.department.name}</p>}
                 </div>
               </div>
             </td>
+            <td>{user.department?.name ?? '—'}</td>
             <td>
               <div className={styles.roles}>
                 {user.status !== 'ACTIVE' && (

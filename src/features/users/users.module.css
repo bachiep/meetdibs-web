@@ -3,17 +3,6 @@
   gap: var(--s6);
 }
 
-.filter {
-  display: grid;
-  gap: var(--s3);
-}
-
-@media (min-width: 700px) {
-  .filter {
-    grid-template-columns: minmax(0, 420px) 200px;
-  }
-}
-
 .found {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -47,4 +36,109 @@
 .actions {
   display: flex;
   gap: var(--s2);
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  background: var(--panel);
+  border-radius: 24px;
+  box-shadow: var(--lift);
+  padding: 16px 20px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  flex: 1 1 400px;
+  max-width: 480px;
+  gap: 8px;
+}
+.filter input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.filter label {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.filter input,
+.filter select {
+  border: 0;
+  background: var(--tint);
+  border-radius: 26px;
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (min-width: 700px) {
+  .found table thead {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .found table thead tr,
+  .found table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1.3fr) 44px;
+    column-gap: 12px;
+  }
+  .found th {
+    color: var(--muted);
+    font-size: 13px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .found th:last-child {
+    clip-path: inset(50%);
+  }
+  .found table thead tr {
+    padding: 4px 8px;
+  }
+}
+@media (max-width: 699px) {
+  .panel {
+    padding: 12px;
+  }
+  .filter {
+    grid-template-columns: minmax(0, 1fr) 138px;
+    max-width: none;
+  }
+  .filter input {
+    font-size: 16px;
+  }
+  .filter select {
+    padding: 0 6px;
+  }
+  .found table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 6px;
+    padding-inline: 4px;
+  }
+  .found table td:first-child {
+    grid-column: 1;
+  }
+  .found table td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .found table td:nth-child(2),
+  .found table td:nth-child(3) {
+    grid-column: 1/-1;
+    margin-left: 52px;
+  }
+  .found table td:nth-child(2) {
+    color: var(--muted);
+    font-size: 14px;
+  }
 }
