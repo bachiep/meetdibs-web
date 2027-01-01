@@ -19,7 +19,7 @@ export interface WeekGridProps {
   now: { date: string; minutes: number };
   /** The one that is open beside the week. Without a place for that, there is none. */
   chosen?: string | undefined;
-  onChoose: (meeting: MyMeeting) => void;
+  onChoose: (meeting: MyMeeting, trigger: HTMLButtonElement) => void;
 }
 
 /** A week on a wide screen: a column for each day, as many hours as the meetings need. */
@@ -80,7 +80,7 @@ export function WeekGrid({ days, now, chosen, onChoose }: WeekGridProps) {
                 }
                 title={`${meeting.title}, ${clock(from)}–${clock(to)}, ${meeting.room.name}`}
                 aria-pressed={chosen === undefined ? undefined : chosen === meeting.id}
-                onClick={() => onChoose(meeting)}
+                onClick={(event) => onChoose(meeting, event.currentTarget)}
               >
                 <b>
                   {isOff(meeting) && `${stateText(meeting)}: `}

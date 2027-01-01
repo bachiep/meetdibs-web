@@ -45,3 +45,36 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+.card[data-calendar] {
+  padding: 18px 20px 8px;
+  margin: 0 0 18px;
+}
+.card[data-calendar] h2 {
+  justify-content: space-between;
+  font-size: 19px;
+}
+.card[data-calendar] h2 span {
+  background: var(--lamp);
+  color: var(--on-lamp);
+  border-radius: 99px;
+  min-width: 26px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 26px;
+}
+.card[data-calendar] a {
+  font-size: 15px;
+}
+.card[data-calendar] small {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.card[data-calendar] > p {
+  padding-bottom: 10px;
+}
+@media (min-width: 1180px) {
+  .card[data-calendar] {
+    margin: 18px 0 0;
+  }
+}
