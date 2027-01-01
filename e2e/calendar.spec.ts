@@ -306,8 +306,16 @@ test('TC-2-147 AC-US17-01 long invitations stay distinct on the calendar', async
       await page.setViewportSize({ width, height: 844 });
       await expect(entries).toHaveCount(2);
       await checkFit(page);
-      const a = (await entries.first().boundingBox())!;
-      expect((await entries.last().boundingBox())!.y).toBeGreaterThanOrEqual(a.y + a.height - 1);
+      // The list remounts when moving from above the calendar to the sidebar.
+      await expect
+        .poll(() =>
+          entries.evaluateAll((rows) => {
+            if (rows.length !== 2) return false;
+            const [first, last] = rows.map((row) => row.getBoundingClientRect());
+            return first!.height > 0 && last!.height > 0 && last!.top >= first!.bottom - 1;
+          }),
+        )
+        .toBe(true);
     }
   }
 });

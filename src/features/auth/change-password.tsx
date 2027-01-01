@@ -1,3 +1,4 @@
+import { KeyRound } from 'lucide-react';
 import { useRef, useState, type SyntheticEvent } from 'react';
 import { z } from 'zod';
 import { callApi } from '../../shared/api';
@@ -15,7 +16,10 @@ export function ChangePassword() {
   const [isSaved, setSaved] = useState(false);
   return (
     <section className={styles.look}>
-      <h2>Mật khẩu</h2>
+      <div>
+        <h3>Mật khẩu</h3>
+        <p className={styles.muted}>Đổi xong, các máy khác phải đăng nhập lại</p>
+      </div>
       {isSaved && <Notice kind="done">Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.</Notice>}
       <Button
         onClick={() => {
@@ -23,6 +27,7 @@ export function ChangePassword() {
           setOpen(true);
         }}
       >
+        <KeyRound />
         Đổi mật khẩu
       </Button>
       {isOpen && (
