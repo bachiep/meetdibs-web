@@ -150,7 +150,7 @@ test('TC-2-135 only a device that cannot be used stands out', async ({ page }) =
   }
 });
 
-test('TC-2-136 AC-US17-01 the pages of rooms and devices fit every screen', async ({
+test('TC-2-136 TC-2-147 AC-US17-01 the pages of rooms and devices fit every screen', async ({
   page,
 }, info) => {
   test.skip(info.project.name === 'phone', 'it sets the sizes itself');
@@ -168,9 +168,15 @@ test('TC-2-136 AC-US17-01 the pages of rooms and devices fit every screen', asyn
   await page.route(`**/api/v1/rooms/${rooms[0]!.id}`, (route) => route.fulfill({ json: rooms[0] }));
   for (const theme of ['light', 'dark']) {
     await page.evaluate((value) => localStorage.setItem('theme', value), theme);
-    for (const width of [360, 768, 1366]) {
+    for (const width of [360, 390, 768, 1366]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ['/book', `/book/${rooms[0]!.id}`, '/rooms', '/equipment']) {
+      for (const path of [
+        '/book',
+        `/book/${rooms[0]!.id}`,
+        '/rooms',
+        `/rooms/${rooms[0]!.id}`,
+        '/equipment',
+      ]) {
         await page.goto(path);
         await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
         await expect(page.getByRole('status', { name: 'Đang tải' })).toHaveCount(0);

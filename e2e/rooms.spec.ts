@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { at, dayAfter, idOf, today } from './meetings';
 import { ADMIN, checkFit, heading, menuLink, ORGANIZER, signIn } from './helpers';
 
 test('TC-2-58 everyone finds the rooms from the menu and opens one', async ({ page }) => {
@@ -52,4 +53,69 @@ test('TC-2-61 the room pages fit the screen and are easy to tap', async ({ page 
   await heading(page, 'Hoa Cúc').waitFor();
   await expect(page.getByText('Đang hoạt động')).toBeVisible();
   await checkFit(page);
+});
+
+test('TC-2-141 AC-KT12-03 AC-KT12-05 a free interval opens the right room, date and time', async ({
+  page,
+}) => {
+  await signIn(page, ADMIN.email);
+  const id = await idOf(page, '/rooms?pageSize=100', 'Hoa Lan');
+  const date = dayAfter(today(), 2);
+  await page.route('**/rooms/schedule?*', async (route) => {
+    const response = await route.fetch();
+    const data = (await response.json()) as { rooms: { id: string; busy: unknown[] }[] };
+    const room = data.rooms.find((r) => r.id === id)!;
+    room.busy =
+      new URL(route.request().url()).searchParams.get('date') === date
+        ? [
+            { startAt: at(date, '13:00'), endAt: at(date, '14:00'), meeting: null },
+            { startAt: at(date, '14:30'), endAt: at(date, '15:00'), meeting: null },
+          ]
+        : [];
+    await route.fulfill({ json: data });
+  });
+  await page.goto('/rooms/' + id);
+  const agenda = page.getByRole('region', { name: 'Lịch phòng' });
+  await agenda.getByRole('button').nth(2).click();
+  await expect(agenda.getByRole('listitem').filter({ hasText: '13:00' })).toHaveText(
+    /13:00\s*Đã đặt\s*tới 14:00/,
+  );
+  await expect(agenda.getByRole('link', { name: /14:00/ })).toHaveAttribute('href', /minutes=30/);
+  await page.unroute('**/rooms/schedule?*');
+  await agenda.getByRole('link', { name: /08:00/ }).click();
+  await expect(page).toHaveURL(new RegExp('/book/' + id + '\\?'));
+  await expect(page.getByLabel('Ngày', { exact: true })).toHaveValue(date);
+  await expect(page.getByLabel('Bắt đầu', { exact: true })).toHaveValue('08:00');
+});
+test('TC-2-142 AC-US10-01 AC-US17-03 maintenance and failed schedule keep management usable', async ({
+  page,
+}) => {
+  await signIn(page, ADMIN.email);
+  const id = await idOf(page, '/rooms?pageSize=100', 'Phượng Vỹ');
+  await page.goto('/rooms/' + id);
+  const agenda = page.getByRole('region', { name: 'Lịch phòng' });
+  await expect(agenda).toContainText('Đang bảo trì');
+  await expect(agenda.getByRole('link')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Đặt phòng này' })).toHaveCount(0);
+  await page.route('**/rooms/schedule?*', (r) => r.fulfill({ status: 500, body: 'oops' }));
+  await page.goto('/rooms/' + (await idOf(page, '/rooms?pageSize=100', 'Hoa Lan')));
+  await expect(agenda.getByRole('alert')).toBeVisible();
+  await expect(heading(page, 'Hoa Lan')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Đổi trạng thái' })).toBeEnabled();
+  await page.unroute('**/rooms/schedule?*');
+  await agenda.getByRole('button', { name: 'Thử lại' }).click();
+  await expect(agenda.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Đặt phòng này' })).toBeVisible();
+});
+test('TC-2-143 AC-US10-01 only administrators see room management', async ({ page, browser }) => {
+  await signIn(page, ADMIN.email);
+  const id = await idOf(page, '/rooms?pageSize=100', 'Hoa Lan');
+  await page.goto('/rooms/' + id);
+  await expect(page.getByRole('heading', { name: 'Quản lý phòng' })).toBeVisible();
+  const guest = await browser.newPage();
+  await signIn(guest, ORGANIZER.email);
+  await guest.goto('/rooms/' + id);
+  await expect(guest).toHaveURL(new RegExp('/book/' + id));
+  await expect(guest.getByRole('heading', { name: 'Quản lý phòng' })).toHaveCount(0);
+  await guest.close();
 });

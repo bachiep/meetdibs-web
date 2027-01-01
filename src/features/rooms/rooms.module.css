@@ -70,60 +70,218 @@
   inset: 0;
 }
 
-.plan {
-  height: clamp(270px, 40vw, 420px);
+.detailPage,
+.side,
+.advice,
+.facts,
+.panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
-
+.detailPage {
+  overflow-wrap: anywhere;
+}
+.detailPage > a {
+  justify-self: start;
+  background: var(--panel);
+}
+.facts,
+.advice {
+  align-items: start;
+}
+.panel,
+.summary,
+.advice > section {
+  background: var(--panel);
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: var(--lift);
+  min-width: 0;
+}
+.summary {
+  padding: 12px;
+}
+.plan {
+  height: clamp(220px, 24vw, 310px);
+}
+.info {
+  padding: 16px 12px 10px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.info header,
+.agendaHead,
+.details,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.info header,
+.agendaHead {
+  justify-content: space-between;
+}
+.info h1 {
+  font-size: clamp(26px, 2.4vw, 34px);
+  letter-spacing: -0.035em;
+}
+.info header span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.details,
+.details dd,
+.slots {
+  margin: 0;
+}
+.details {
+  font-size: 14px;
+  color: var(--muted);
+}
+.details dt {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.details dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.details svg {
+  width: 16px;
+  height: 16px;
+}
+.details .kit {
+  flex-basis: 100%;
+  border-radius: 14px;
+  background: var(--tint);
+  padding: 12px;
+  color: var(--ink);
+}
+.details .description {
+  white-space: pre-line;
+  flex-basis: 100%;
+}
+.panel h2,
+.advice h2 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(48px, 1fr));
+  gap: 5px;
+  flex: 1;
+  max-width: 270px;
+}
+.days button {
+  border: 0;
+  border-radius: 14px;
+  background: var(--tint);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  min-height: 48px;
+  color: var(--muted);
+  padding: 0 3px;
+  cursor: pointer;
+}
+.days small {
+  display: block;
+  font-size: 11px;
+}
+.days button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--panel);
+}
+.slots {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.slots li {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.slots time {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.slots li > :not(time) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+.slots .occupied {
+  background: repeating-linear-gradient(-60deg, var(--tint) 0 7px, var(--track) 7px 13px);
+}
+.slots a {
+  border: 1px dashed var(--muted);
+  text-decoration: none;
+  color: var(--ink);
+}
+.slots a:hover {
+  background: var(--tint);
+}
+.slots span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
 .room {
   display: grid;
   gap: var(--s4);
   max-width: 560px;
 }
-
-.facts {
-  display: grid;
-  gap: var(--s6);
-}
-
-.details {
-  margin: 0;
-  display: grid;
-  align-content: start;
-  gap: var(--s4);
-}
-
-.details dt {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.description {
-  white-space: pre-line;
-}
-
 .actions {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--s2);
 }
-
-.advice {
-  display: grid;
-  align-items: start;
-  gap: var(--s6);
+.panel .actions > * {
+  padding-inline: 14px;
+  font-size: 14px;
 }
-
-@media (min-width: 900px) {
-  .advice {
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  }
-
+@media (min-width: 1000px) {
   .facts {
-    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .advice {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .panel,
+  .advice > section {
+    padding: 16px;
+  }
+  .agendaHead {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .days {
+    max-width: none;
+  }
+  .info {
+    padding: 12px 8px 8px;
+  }
+  .slots li > :not(time) {
+    padding-inline: 10px;
   }
 }
