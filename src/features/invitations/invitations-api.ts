@@ -43,6 +43,7 @@ const Results = z.object({
         'ALREADY_MEMBER',
         'ALREADY_INVITED',
         'QUOTA_REACHED',
+        'RATE_LIMITED',
       ]),
     }),
   ),

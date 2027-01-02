@@ -1358,7 +1358,7 @@ export interface paths {
                             items: {
                                 email: string;
                                 /** @enum {string} */
-                                result: "INVITED" | "INVALID_EMAIL" | "ALREADY_MEMBER" | "ALREADY_INVITED" | "QUOTA_REACHED";
+                                result: "INVITED" | "INVALID_EMAIL" | "ALREADY_MEMBER" | "ALREADY_INVITED" | "QUOTA_REACHED" | "RATE_LIMITED";
                             }[];
                         };
                     };

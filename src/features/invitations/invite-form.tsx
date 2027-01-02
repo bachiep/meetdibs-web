@@ -17,6 +17,7 @@ const reasons: Record<Exclude<InviteResult['result'], 'INVITED'>, string> = {
   INVALID_EMAIL: 'không phải địa chỉ email',
   ALREADY_MEMBER: 'đã là nhân viên',
   ALREADY_INVITED: 'đang có lời mời còn hạn',
+  RATE_LIMITED: 'đã mời 3 lần trong một giờ, vui lòng thử lại sau',
   QUOTA_REACHED: 'công ty đã hết chỗ',
 };
 
