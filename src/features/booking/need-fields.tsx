@@ -47,6 +47,9 @@ export function NeedFields(props: DayFieldProps & PeopleFieldProps & { compact: 
             {need.equipment.length > 0 && ` (${need.equipment.length})`}
           </button>
         )}
+        <p className={styles.hint}>
+          Cột cao có nhiều phòng trống. <span>Kéo để đổi giờ.</span>
+        </p>
       </div>
       {dateError && <p id="dateError">{dateError}</p>}
       {peopleError && <p id="peopleError">{peopleError}</p>}

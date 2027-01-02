@@ -137,8 +137,10 @@ function Tracks({ rooms, now }: { rooms: DayRoom[]; now: number }) {
             title={name}
             to={inCompany('/rooms/' + id)}
           >
-            <b>{name}</b>
-            <small>{capacity} chỗ</small>
+            <span className={styles.room}>
+              <b>{name}</b>
+              <small>{capacity} chỗ</small>
+            </span>
             <span
               className={styles.track}
               role="img"

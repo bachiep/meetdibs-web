@@ -180,18 +180,48 @@ test('TC-6-22 AC-US19-01, 02 finds people by name, email and status', async ({ p
   await expect(actionsOn(page, ORGANIZER.name)).toBeVisible();
   await expect(page.getByText('1 người')).toBeVisible();
 
-  await page.getByLabel('Trạng thái').selectOption('Ngừng dùng');
+  const groups = page.getByRole('combobox', { name: 'Nhóm người dùng' });
+  await groups.selectOption({ label: 'Ngừng dùng' });
   await expect(page.getByText('Không tìm thấy ai khớp.')).toBeVisible();
   await checkFit(page);
   await page.getByRole('link', { name: 'Xóa bộ lọc' }).click();
   await expect(page.getByText(/^\d\d người$/)).toBeVisible();
   await expect(page.getByLabel('Tìm người')).toHaveValue('');
 
-  await page.getByLabel('Trạng thái').selectOption('Bị khóa');
+  await groups.selectOption('LOCKED');
   await page.reload();
-  await expect(page.getByLabel('Trạng thái')).toHaveValue('LOCKED');
+  await expect(groups).toHaveValue('LOCKED');
   await expect(actionsOn(page, 'La Quốc Việt')).toBeVisible();
   await expect(page.getByText('1 người')).toBeVisible();
+});
+
+test('R2 one switcher fits the people page and works with the keyboard', async ({ page }) => {
+  await signIn(page, ADMIN.email, '/users');
+  const groups = page.getByRole('combobox', { name: 'Nhóm người dùng' });
+  const widths = page.viewportSize()!.width < 700 ? [360, 390] : [1366];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(groups).toBeVisible();
+    await expect(page.getByRole('main').getByRole('combobox')).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: 'Nhóm người dùng' })).toHaveCount(0);
+    for (const name of [
+      /^Tất cả/,
+      /^Đang dùng/,
+      /^Đang khóa/,
+      /^Chưa kích hoạt/,
+      /^Ngừng dùng/,
+      /^Lời mời/,
+    ]) {
+      await expect(groups.getByRole('option', { name })).toHaveCount(1);
+    }
+    await checkFit(page);
+  }
+  await page.getByRole('searchbox', { name: 'Tìm người' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(groups).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(groups).toHaveValue('ACTIVE');
+  await expect(page).toHaveURL(/status=ACTIVE$/);
 });
 
 test('AC-US19-05 changes the name and the department of somebody', async ({ page }) => {
@@ -321,22 +351,18 @@ test('TC-6-43 switching groups while typing keeps the new status and the search'
   page,
 }) => {
   await signIn(page, ADMIN.email, '/users?status=LOCKED');
-  const groups = page.getByRole('navigation', { name: 'Nhóm người dùng' });
-  const active = groups.getByRole('link', { name: /^Đang dùng/ });
-  await expect(groups.getByRole('link', { name: /^Đang khóa/ })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  const groups = page.getByRole('combobox', { name: 'Nhóm người dùng' });
+  await expect(groups).toHaveValue('LOCKED');
   await page.getByLabel('Tìm người').fill('meetdibs.test');
-  await active.click();
-  await expect(page).toHaveURL(/q=meetdibs.test/);
-  await expect(active).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByLabel('Trạng thái')).toHaveValue('ACTIVE');
+  await groups.selectOption('ACTIVE');
+  await expect(page).toHaveURL(/q=meetdibs\.test&status=ACTIVE$/);
+  await expect(groups).toHaveValue('ACTIVE');
+  await expect(page.getByLabel('Tìm người')).toHaveValue('meetdibs.test');
 });
 
 test('TC-6-43 AC-US19-01 counts and filtered pages survive reloads', async ({ page }) => {
   await signIn(page, ADMIN.email, '/users');
-  const groups = page.getByRole('navigation', { name: 'Nhóm người dùng' });
+  const groups = page.getByRole('combobox', { name: 'Nhóm người dùng' });
   const users = async (status: string) => {
     const response = await page.request.get('/api/v1/users?page=1&pageSize=20&status=' + status, {
       headers: asPage(page),
@@ -344,37 +370,31 @@ test('TC-6-43 AC-US19-01 counts and filtered pages survive reloads', async ({ pa
     return ((await response.json()) as { total: number }).total;
   };
   await expect(actionsOn(page, ORGANIZER.name)).toBeVisible();
-  const active = groups.getByRole('link', {
-    name: 'Đang dùng ' + (await users('ACTIVE')),
-    exact: true,
-  });
-  const locked = groups.getByRole('link', {
-    name: 'Đang khóa ' + (await users('LOCKED')),
-    exact: true,
-  });
-  await locked.click();
+  await groups.selectOption({ label: 'Đang khóa ' + (await users('LOCKED')) });
   await expect(actionsOn(page, 'La Quốc Việt')).toBeVisible();
-  await active.click();
-  await expect(active).toHaveAttribute('aria-current', 'page');
+  await groups.selectOption({ label: 'Đang dùng ' + (await users('ACTIVE')) });
+  await expect(groups).toHaveValue('ACTIVE');
   await expect(page.getByRole('columnheader', { name: 'Phòng ban' })).toBeVisible();
   await page.getByLabel('Tìm người').fill('meetdibs.test');
   await expect(page).toHaveURL(/q=meetdibs.test/);
   await page.getByRole('link', { name: 'Trang sau' }).click();
   await page.reload();
-  await expect(active).toHaveAttribute('aria-current', 'page');
+  await expect(groups).toHaveValue('ACTIVE');
   await expect(page.getByLabel('Tìm người')).toHaveValue('meetdibs.test');
   await expect(page.getByText('Trang 2/2')).toBeVisible();
-  await page.getByLabel('Trạng thái').selectOption('Ngừng dùng');
-  await expect(page).toHaveURL(/status=INACTIVE/);
+  await groups.selectOption({ label: 'Ngừng dùng' });
+  await expect(page).toHaveURL(/q=meetdibs\.test&status=INACTIVE$/);
   const result = await page.request.get('/api/v1/invitations?page=1&pageSize=20', {
     headers: asPage(page),
   });
   const count = ((await result.json()) as { total: number }).total;
-  const invites = groups.getByRole('link', { name: 'Lời mời ' + count, exact: true });
-  await invites.click();
+  await groups.selectOption({ label: 'Lời mời ' + count });
   await page.reload();
-  await expect(invites).toHaveAttribute('aria-current', 'page');
+  await expect(groups).toHaveValue('invitations');
   await expect(heading(page, 'Mời nhân viên')).toBeVisible();
+  await page.goBack();
+  await expect(groups).toHaveValue('INACTIVE');
+  await expect(page.getByLabel('Tìm người')).toHaveValue('meetdibs.test');
 });
 
 test('AC-KT23-06 a company owner keeps admin and can edit other roles', async ({ page }) => {

@@ -46,17 +46,9 @@
   box-shadow: var(--lift);
   padding: 16px 20px;
 }
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-}
 .filter {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 160px;
-  flex: 1 1 400px;
   max-width: 480px;
   gap: 8px;
 }
