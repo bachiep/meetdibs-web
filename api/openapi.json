@@ -2223,7 +2223,8 @@
                               "INVALID_EMAIL",
                               "ALREADY_MEMBER",
                               "ALREADY_INVITED",
-                              "QUOTA_REACHED"
+                              "QUOTA_REACHED",
+                              "RATE_LIMITED"
                             ]
                           }
                         },
