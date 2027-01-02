@@ -1,18 +1,18 @@
 ---
-name: Báo lỗi
-about: Hành vi sai so với mong đợi
+name: Bug report
+about: Report behavior that differs from the expected result
 title: "[BUG] "
 labels: bug
 ---
 
-## Cách tái hiện
+## Steps to reproduce
 
 1.
 
-## Kết quả mong đợi
+## Expected result
 
-## Kết quả thực tế
+## Actual result
 
-## Môi trường và log
+## Environment and logs
 
-<!-- Xóa token, mật khẩu, email thật trước khi dán -->
+<!-- Remove tokens, passwords and real email addresses before sharing. -->
