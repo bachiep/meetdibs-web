@@ -44,6 +44,30 @@ async function answer(page: Page, rooms: ReturnType<typeof room>[]) {
 }
 const need = (time: string, more = '') => `?date=${DAY}&time=${time}&minutes=60&people=4${more}`;
 
+test('booking guidance stays visible without pushing desktop results down', async ({ page }) => {
+  await signIn(page, ORGANIZER.email);
+  await page.goto(`/book?date=${DAY}&time=10:30&minutes=60&people=4`);
+  const hint = page.getByText(/Cột .*cao.*phòng trống/);
+  await expect(hint).toBeVisible();
+  const start = page.getByRole('combobox', { name: 'Bắt đầu' });
+  await expect(start).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Kéo dài' })).toBeVisible();
+  if (!isPhone()) {
+    const top = (await hint.boundingBox())!;
+    expect(top.y + top.height).toBeLessThanOrEqual((await start.boundingBox())!.y);
+  } else {
+    const action = large(page).getByRole('link', { name: /^Đặt / });
+    await expect(action).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const button = (await action.boundingBox())!;
+    const menu = page
+      .getByRole('navigation')
+      .filter({ has: page.getByRole('link', { name: 'Đặt phòng' }) });
+    expect(button.y + button.height).toBeLessThanOrEqual((await menu.first().boundingBox())!.y);
+  }
+  await checkFit(page);
+});
+
 test('TC-2-124 AC-US26-01 the first room is large, once, and counted', async ({
   page,
   browser,

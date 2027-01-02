@@ -32,6 +32,17 @@
   gap: 12px 26px;
 }
 
+.hint {
+  flex: 1 1 192px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.hint span {
+  display: inline-block;
+}
+
 .days,
 .people div {
   position: relative;

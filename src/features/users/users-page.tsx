@@ -1,11 +1,10 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CircleDot, Pencil, ShieldCheck, UserPlus } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 import { useCompany } from '../../shared/company';
 import { Avatar } from '../../shared/ui/avatar';
 import { ButtonLink } from '../../shared/ui/button';
-import { SelectField } from '../../shared/ui/field';
 import { Menu } from '../../shared/ui/menu';
 import { Notice } from '../../shared/ui/notice';
 import { LoadFailed, Loading, PageHead, PageState } from '../../shared/ui/page';
@@ -42,7 +41,11 @@ const readSearch = (address: URLSearchParams): UserSearch => ({
   page: readPage(address.get('page')),
 });
 
-export function UsersPage({ children }: { children: ReactNode }) {
+interface UsersPageProps {
+  Groups: ComponentType<{ group: UserSearch['status']; readLiveSearch: () => string }>;
+}
+
+export function UsersPage({ Groups }: UsersPageProps) {
   const { company, inCompany } = useCompany();
   const [address, setAddress] = useSearchParams();
   const search = readSearch(address);
@@ -66,16 +69,17 @@ export function UsersPage({ children }: { children: ReactNode }) {
       {saved !== null && <Notice kind="done">{saved}</Notice>}
       {users.data ? (
         <div className={styles.panel}>
-          <div className={styles.toolbar}>
-            {children}
-            <Filter
-              {...search}
-              // Without a page number: another list starts at its first page.
-              onChange={({ q, status }) =>
-                setAddress({ ...(q && { q }), ...(status && { status }) }, { replace: true })
-              }
-            />
-          </div>
+          <Filter
+            {...search}
+            Groups={Groups}
+            // Without a page number: another list starts at its first page.
+            onSearch={(q) =>
+              setAddress(
+                { ...(q && { q }), ...(search.status && { status: search.status }) },
+                { replace: true },
+              )
+            }
+          />
           <div className={styles.found} aria-busy={users.isPlaceholderData}>
             <UserList
               users={users.data.items}
@@ -122,31 +126,24 @@ export function UsersPage({ children }: { children: ReactNode }) {
 
 type Sought = Pick<UserSearch, 'q' | 'status'>;
 
-function Filter({ q, status, onChange }: Sought & { onChange: (next: Sought) => void }) {
-  const text = useSearchText(q, () => show(status));
-  const show = (next: Sought['status']) => onChange({ q: text.read(), status: next });
+function Filter({
+  q,
+  status,
+  Groups,
+  onSearch,
+}: Sought & UsersPageProps & { onSearch: (q: string) => void }) {
+  const text = useSearchText(q, () => onSearch(text.read()));
   return (
     <form
       role="search"
       className={styles.filter}
       onSubmit={(event) => {
         event.preventDefault();
-        show(status);
+        onSearch(text.read());
       }}
     >
       <SearchField label="Tìm người" placeholder="Tên, email" {...text.input} />
-      <SelectField
-        label="Trạng thái"
-        value={status}
-        onChange={(event) => show(event.target.value as Sought['status'])}
-      >
-        <option value="">Tất cả</option>
-        {PersonStatus.options.map((option) => (
-          <option key={option} value={option}>
-            {option === 'ACTIVE' ? 'Đang dùng' : personStatusNames[option]}
-          </option>
-        ))}
-      </SelectField>
+      <Groups group={status} readLiveSearch={text.read} />
     </form>
   );
 }

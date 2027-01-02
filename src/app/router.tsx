@@ -10,7 +10,8 @@ import { useSession } from '../features/auth/session';
 import { CheckInPage } from '../features/check-in/check-in-page';
 import { CodePage } from '../features/check-in/code-page';
 import { AcceptPage } from '../features/invitations/accept-page';
-import { InvitationsPage, PeopleTabs } from '../features/invitations/invitations-page';
+import { InvitationsPage } from '../features/invitations/invitations-page';
+import { PeopleGroups } from '../features/invitations/people-groups';
 import { PrivacyPage } from '../features/auth/privacy-notice';
 import { CalendarPage } from '../features/meetings/calendar-page';
 import { MeetingPage } from '../features/meetings/meeting-page';
@@ -123,9 +124,7 @@ export const router = createBrowserRouter([
                 path: 'users',
                 element: (
                   <RequireRole role="ADMIN">
-                    <UsersPage>
-                      <PeopleTabs />
-                    </UsersPage>
+                    <UsersPage Groups={PeopleGroups} />
                   </RequireRole>
                 ),
               },

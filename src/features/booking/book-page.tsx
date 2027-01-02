@@ -198,9 +198,6 @@ function FindRoom({ isMove }: { isMove: boolean }) {
           onChange={form.setPreview}
           onDone={change}
         />
-        <p className={styles.hint}>
-          Cột càng cao càng nhiều phòng trống. Kéo khoảng vàng để đổi giờ.
-        </p>
       </form>
       {failure?.error && !timeError && !dateError && (
         <LoadFailed error={failure.error} onRetry={() => void failure.refetch()} />

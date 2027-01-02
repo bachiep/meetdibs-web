@@ -46,6 +46,21 @@ const row = (page: Page, name: string) =>
     .getByRole('listitem')
     .filter({ has: page.getByRole('link', { name, exact: true }) });
 const numbers = (page: Page) => page.getByRole('group', { name: 'Số liệu hôm nay' });
+const overviewWidths = (project: string) => (project === 'phone' ? [360, 390] : [768, 1366]);
+
+test('R3 overview offers management links when the sidebar is absent', async ({ page }, info) => {
+  await openWith(page, [], '/manage');
+  const extra = page.getByRole('navigation', { name: 'Quản lý' });
+  const main = page.getByRole('navigation', { name: 'Chính' });
+  for (const width of overviewWidths(info.project.name)) {
+    await page.setViewportSize({ width, height: 844 });
+    const menu = width <= 760 ? extra : main;
+    for (const name of ['Phòng', 'Thiết bị', 'Nội quy', 'Người dùng']) {
+      await expect(menu.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+    if (width > 760) await expect(extra).toBeHidden();
+  }
+});
 
 test('TC-2-144 AC-KT12-03 overview counts each open room once and keeps meeting titles private', async ({
   page,
@@ -82,12 +97,73 @@ test('TC-2-147 AC-US17-01 overview fits long names on every screen', async ({ pa
     await page.evaluate((t) => localStorage.setItem('theme', t), theme);
     await page.reload();
     await expect(numbers(page)).toBeVisible();
-    for (const width of info.project.name === 'phone' ? [360, 390] : [768, 1366]) {
+    for (const width of overviewWidths(info.project.name)) {
       await page.setViewportSize({ width, height: 844 });
       await checkFit(page);
     }
   }
 });
+
+for (const booked of [false, true]) {
+  test(`R3 overview aligns room details and time labels ${booked ? 'with bookings' : 'without bookings'}`, async ({
+    page,
+  }, info) => {
+    const large = 'Hội Trường Lớn';
+    const small = 'Hội Trường Nhỏ';
+    await openWith(
+      page,
+      [
+        { ...room(1, large, booked ? [['07:00', '09:00']] : []), capacity: 1000 },
+        room(2, small),
+        room(3, LONG, [], 'MAINTENANCE'),
+      ],
+      '/manage',
+    );
+    const board = page.getByRole('region', { name: 'Hôm nay, theo phòng' });
+    const tracks = board.getByRole('img');
+    await expect(tracks).toHaveCount(3);
+    await expect(board.getByRole('img', { name: 'Bảo trì' })).toBeVisible();
+    await expect(
+      board.getByRole('img', { name: booked ? 'Bận 07:00–09:00' : 'Trống' }).first(),
+    ).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const hours = booked
+      ? ['00:00', '06:00', '12:00', '18:00', '24:00']
+      : ['08:00', '10:30', '13:00', '15:30', '18:00'];
+    for (const width of overviewWidths(info.project.name)) {
+      await page.setViewportSize({ width, height: 844 });
+      const axis = (await tracks.first().boundingBox())!;
+      for (const name of [large, small, LONG]) {
+        const lane = board.getByRole('link', { name: new RegExp(name.trim()) });
+        const label = lane.getByText(name.trim(), { exact: true });
+        await expect(label).toBeVisible();
+        const track = (await lane.getByRole('img').boundingBox())!;
+        expect(track.x).toBeCloseTo(axis.x, 0);
+        expect(track.width).toBeCloseTo(axis.width, 0);
+        if (width > 760) {
+          const roomName = (await label.boundingBox())!;
+          const capacity = (await lane
+            .getByText(name === large ? '1000 chỗ' : '6 chỗ')
+            .boundingBox())!;
+          expect(capacity.y).toBeGreaterThanOrEqual(roomName.y + roomName.height);
+          expect(capacity.x + capacity.width).toBeLessThanOrEqual(track.x);
+        }
+      }
+      for (const [index, hour] of hours.entries()) {
+        if (width <= 760 && index % 2 === 1) continue;
+        const tick = await board.getByText(hour, { exact: true }).evaluate((label) => {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const { left, right } = range.getBoundingClientRect();
+          return { left, right };
+        });
+        const position =
+          index === 0 ? tick.left : index === 4 ? tick.right : (tick.left + tick.right) / 2;
+        expect(Math.abs(position - (axis.x + (axis.width * index) / 4))).toBeLessThan(1);
+      }
+    }
+  });
+}
 
 test('TC-2-145 AC-US14-02 AC-US18-05 overview separates empty, failed and actionable sources', async ({
   page,
