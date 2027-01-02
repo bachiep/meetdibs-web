@@ -1,18 +1,18 @@
 ---
 name: User story
-about: Một tính năng theo góc nhìn người dùng
+about: Describe a feature from the user's perspective
 title: "[US-xx] "
 labels: story
 ---
 
-**Là** … **tôi muốn** … **để** …
+**As a** … **I want** … **so that** …
 
-## Acceptance Criteria
+## Acceptance criteria
 
-- [ ] Luồng chính:
-- [ ] Trường hợp lỗi:
-- [ ] Phân quyền:
+- [ ] Happy path
+- [ ] Error cases
+- [ ] Permissions
 
-## Không làm
+## Out of scope
 
-## Ảnh hưởng tới DB / API / giao diện
+## Database, API and interface impact

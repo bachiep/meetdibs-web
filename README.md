@@ -1,80 +1,72 @@
 # MeetDibs Web
 
-Giao diện của MeetDibs, nền tảng đặt phòng họp nội bộ. API, database và phần giới thiệu dự án ở repo [meetdibs-api](https://github.com/bachiep/meetdibs-api).
+MeetDibs helps teams find available meeting rooms, book equipment and release unused rooms. This React and Vite application connects to [MeetDibs API](https://github.com/bachiep/meetdibs-api).
 
-**Trạng thái:** có đăng nhập, chọn và đổi công ty, tài khoản, danh sách người dùng, đổi vai trò, quản lý phòng, thiết bị và nội quy, tìm phòng trống, đặt phòng, trang Hôm nay, Lịch của tôi và chi tiết cuộc họp. Chưa có sửa, hủy cuộc họp và nhận phòng.
+Users can switch companies, see today's schedule and their own calendar, book rooms, edit or cancel meetings, and check in or out with a QR code. Administrators can review the company overview and manage users, roles, rooms, equipment and booking rules.
 
-React + Vite. Nginx phục vụ trang web và chuyển `/api` sang API, nên trình duyệt chỉ thấy một địa chỉ: cookie đăng nhập hoạt động bình thường, không cần CORS.
+## Run locally
 
-## Cấu trúc mã nguồn
-
-```text
-src/
-  main.tsx          Khởi động
-  app/              Đường dẫn, khung trang, menu, chặn theo vai trò
-  features/         Mỗi chức năng một thư mục: auth, today, booking, meetings, rooms, equipment,
-                    rules, users, upcoming (cuộc họp bị ảnh hưởng)
-  shared/           Phần từ hai chức năng trở lên cùng dùng: gọi API, giờ, giao diện sáng tối
-    ui/             Thành phần giao diện: nút, ô nhập, bảng, hộp thoại
-api/openapi.json    Bản chép mô tả API, dùng để sinh kiểu dữ liệu
-test/               Test hàm
-e2e/                Test trên trình duyệt thật, cỡ điện thoại và máy tính
-docker/             Cấu hình Nginx và kiểm tra nhanh sau khi chạy
-```
-
-- Mọi trang trong công ty nằm dưới `/c/<mã công ty>/`, nên hai tab mở được hai công ty. Hàm gọi API của công ty nhận mã công ty ở tham số đầu và gửi kèm header `Company-Id`.
-- Mỗi công ty có một `QueryClient` riêng, bỏ đi khi rời công ty (`src/app/in-company.tsx`). Dữ liệu của tài khoản, gồm phiên và danh sách công ty, nằm ở `QueryClient` ngoài cùng.
-- Chỉ gọi một chiều: `app` → `features` → `shared`.
-- Chức năng muốn dùng chức năng khác thì phải khai báo ở `featureUses` trong `eslint.config.js`, và không được gọi vòng. Không khai báo thì ESLint báo lỗi.
-
-## Cách chạy
-
-### Chạy cả hệ thống
-
-Cần Docker. Chạy `meetdibs-api` trước theo README của repo đó, rồi ở repo này:
+Start the API first using its [setup guide](https://github.com/bachiep/meetdibs-api#run-locally). In this repository, run:
 
 ```sh
 docker compose up -d --build --wait
 ```
 
-Mở http://localhost:8080.
+Open [localhost:8080](http://localhost:8080). Nginx serves the application and proxies `/api` to the backend. Both share one origin, so browser sessions work without CORS configuration.
 
-Tắt thì theo thứ tự ngược lại: `docker compose down` ở repo này trước, rồi ở `meetdibs-api`, vì mạng Docker của API không xóa được khi còn web nối vào.
+To stop the stack, run `docker compose down` here first, then in the API repository. The web container must disconnect before Docker can remove the API network.
 
-### Phát triển
+### Development
 
-Cần Node 24 (từ 24.7).
+Use Node.js 24 (24.7 or later in the 24.x series). Start `npm run dev` in the API repository, then run:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Mở http://localhost:5173. Các yêu cầu `/api` được chuyển sang API ở cổng 3000, nên cần chạy API trước bằng `npm run dev` ở repo `meetdibs-api`.
+Open [localhost:5173](http://localhost:5173). Vite proxies `/api` to port 3000.
 
-### Kiểm tra
+### Checks
 
 ```sh
 npm run lint
 npm run typecheck
 npm test
 npm run build
-./docker/smoke-test.sh http://localhost:8080   # khi cả hệ thống đang chạy
+./docker/smoke-test.sh http://localhost:8080   # requires the running stack
 ```
 
-Test trình duyệt cần cả hệ thống đang chạy và có dữ liệu mẫu (README của `meetdibs-api`). Test có đổi vai trò của tài khoản mẫu rồi trả lại như cũ, nên chỉ chạy trên dữ liệu mẫu:
+**Run browser tests only against an isolated stack with sample data.** Tests change and restore account roles. An interrupted run may leave changes behind. Seed the database using the API guide, then run:
 
 ```sh
-npx playwright install chromium   # lần đầu
+npx playwright install chromium   # first run only
 npm run test:e2e
 ```
 
-CI cũng chạy test này, với nhánh `develop` của repo `meetdibs-api`, nên phần API phải được merge trước. Riêng bước kiểm tra Nginx dùng `docker/fake-api.mjs` thay cho API.
+CI runs browser tests against the API's `develop` branch. Merge any required API changes first. The separate Nginx check uses `docker/fake-api.mjs`.
 
-### Khi API thay đổi
+## Project structure
 
-`api/openapi.json` là bản chép từ repo `meetdibs-api`. Chép bản mới vào rồi chạy `npm run api:types` để sinh lại kiểu dữ liệu; chỗ nào dùng sai API sẽ không biên dịch được.
+```text
+src/
+  main.tsx          Application entry point
+  app/              Routes, layout, navigation and role guards
+  features/         Feature modules including booking, meetings and administration
+  shared/           API client, time utilities and theme support
+    ui/             Buttons, inputs, tables and dialogs
+api/openapi.json    Copy of the API contract used for type generation
+test/               Unit tests
+e2e/                Browser tests for mobile and desktop
+docker/             Nginx configuration and smoke tests
+```
 
-## Đóng góp
+- Company routes start with `/c/<company-id>/` so different tabs can open different companies. Company API functions take the company ID first and send it in the `Company-Id` header.
+- Each company has a separate `QueryClient` that is discarded on exit (`src/app/in-company.tsx`). The outer client retains the session and company list.
+- Dependencies flow from `app` to `features` to `shared`. Declare cross-feature imports in `featureUses` in `eslint.config.js`. ESLint rejects undeclared dependencies and cycles.
 
-Xem [CONTRIBUTING.md](CONTRIBUTING.md).
+### Updating the API contract
+
+Copy the backend's `openapi.json` to `api/openapi.json` and run `npm run api:types`. Run `npm run typecheck` to catch incompatible calls.
+
+See the [contribution guide](CONTRIBUTING.md).

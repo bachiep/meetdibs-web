@@ -1,46 +1,38 @@
-# Quy ước phát triển
+# Contributing to MeetDibs Web
 
-## Nhánh
+## Branches
 
-| Nhánh | Mục đích |
+| Branch | Purpose |
 |---|---|
-| `main` | Bản đã phát hành |
-| `develop` | Tích hợp cho bản kế tiếp |
-| `feature/*`, `fix/*`, `docs/*` | Tách từ `develop`, merge lại qua PR |
-| `hotfix/*` | Tách từ `main`, merge về cả `main` và `develop` |
+| `main` | Released versions |
+| `develop` | Integration for the next release |
+| `feature/*`, `fix/*`, `docs/*` | Branch from `develop` and return through a pull request |
+| `hotfix/*` | Branch from `main` and merge into both `main` and `develop` |
 
-Không commit thẳng lên `main` và `develop`. Ngoại lệ duy nhất là commit khởi tạo repo.
+After repository initialization, never commit directly to `main` or `develop`. Update your local `develop` first. Run `git rebase develop` on unpublished branches and `git merge develop` on published branches. Never force-push. Resolve conflicts locally and rerun checks before opening or updating a pull request.
 
-## Đồng bộ và xử lý conflict
+## Commits and pull requests
 
-- Nhánh **chưa push**: `git rebase develop`.
-- Nhánh **đã push**: `git merge develop`. Không rebase, vì sẽ phải force push.
-- Giải quyết conflict ở máy và chạy lại test trước khi mở hoặc cập nhật PR.
+Use English for identifiers, comments, commits, public documentation, workflow labels, pull request titles and descriptions. Preserve localized interface text and exact examples when needed.
 
-## Commit
+Use Conventional Commits (`feat`, `fix`, `test`, `docs`, `refactor` or `chore`). Keep each commit focused on one logical change. Example: `feat(rooms): show why a room is unavailable`.
 
-Theo Conventional Commits: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`. Mỗi commit là một thay đổi logic hoàn chỉnh. Ví dụ: `feat(rooms): show why a room is unavailable`. Dòng cuối nội dung commit và PR ghi task đang làm: `Task: <mã task> <tên task>`.
+End each commit message and pull request description with `Task: <IOC number> <task name in English>`. Keep the original task number and acceptance criterion IDs.
 
-## Quy trình một thay đổi
+## Change workflow
 
-1. Có Acceptance Criteria rõ ràng.
-2. Viết test và chạy thấy đỏ đúng lý do.
-3. Viết code vừa đủ để test xanh, rồi refactor trong phạm vi.
-4. Chạy lint, typecheck, test và build.
-5. Tự đọc lại `git diff`, mở PR theo mẫu.
+1. Agree on acceptance criteria and scope.
+2. For behavior changes, write a failing test and confirm it fails for the intended reason.
+3. Implement the smallest change that passes the test, then refactor within scope.
+4. Run lint, type checking, tests and the build. For documentation-only changes, check links and commands and explain any skipped checks.
+5. Review `git diff`, complete the pull request template and include verification results.
 
-## Thay đổi cần cả hai repo
+## Changes across repositories
 
-API và giao diện nằm ở hai repo: `meetdibs-api` và `meetdibs-web`.
+Link the [API](https://github.com/bachiep/meetdibs-api) and [web](https://github.com/bachiep/meetdibs-web) pull requests to each other. Merge compatible API additions first, then the web changes. To remove a field or endpoint, remove its callers from the web application before removing it from the API.
 
-1. Merge PR của API trước. API mới phải còn chạy được với giao diện đang có.
-2. Merge PR của giao diện sau. Hai PR dẫn link tới nhau.
-3. Muốn bỏ một trường hay một đường dẫn của API: bỏ ở giao diện trước, ở API sau.
+## Code standards
 
-## Quy tắc code
-
-- TypeScript strict, không dùng `any`. Validate mọi dữ liệu vào từ bên ngoài.
-- Không xóa, bỏ qua hoặc nới lỏng test để CI xanh.
-- Không commit secret, dữ liệu thật hoặc địa chỉ server.
-
-Tên biến, bảng và API dùng tiếng Anh. Mô tả PR dùng tiếng Việt.
+- Use strict TypeScript, avoid `any` and validate external input.
+- Never delete, skip or weaken tests to make CI pass.
+- Keep secrets, real user data and server addresses out of commits.
